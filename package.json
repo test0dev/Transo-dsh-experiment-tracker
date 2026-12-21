@@ -1,0 +1,59 @@
+{
+  "name": "@transo/transo-experiment-tracker",
+  "version": "0.1.0",
+  "description": "实验跟踪系统，关联 Protocol、湿实验记录与最终报告",
+  "license": "MIT",
+  "author": "Transo",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./client": "./lib/client.js"
+  },
+  "files": [
+    "lib",
+    "examples",
+    "cordis.patch.yml",
+    "docs",
+    "src/client/images",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit"
+  },
+  "packageManager": "pnpm@10.33.4",
+  "devDependencies": {
+    "@deepseek-ai/dsh-client-ui-primitives": "0.2.0-rc.2",
+    "@noble/hashes": "2.4.0",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.3.0",
+    "lightningcss": "1.32.0",
+    "pdf-lib": "1.17.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.3.1",
+    "tsdown": "^0.22.2",
+    "typescript": "^5.8.2"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.0.0"
+  }
+}

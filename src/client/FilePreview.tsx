@@ -1,0 +1,110 @@
+import {fingerprint} from './fingerprint.ts'
+import {useEffect,useState} from 'react'
+import {MarkdownText} from '@deepseek-ai/dsh-client-ui-primitives'
+import type {Entry} from './directory.ts'
+import css from './files.module.css'
+
+// Read a bounded sample, preserving delimiters and line breaks inside quoted cells.
+export function parseTable(text:string,delimiter:string){
+  const rows:string[][]=[]
+  let row:string[]=[],value='',quoted=false
+  for(let i=0;i<=text.length&&rows.length<201;i++){
+    const c=text[i]
+    if(c==='"'){
+      if(quoted&&text[i+1]==='"'){value+='"';i++}
+      else quoted=!quoted
+    }else if(c===undefined||(!quoted&&(c==='\n'||c==='\r'||c===delimiter))){
+      if(row.length<40)row.push(value)
+      value=''
+      if(c!==delimiter){
+        if(row.length>1||row[0])rows.push(row)
+        row=[]
+        if(c==='\r'&&text[i+1]==='\n')i++
+      }
+    }else value+=c
+  }
+  return rows
+}
+
+const images:Record<string,string>={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',bmp:'image/bmp'}
+const texts=['md','markdown','txt','log','csv','tsv','json','yaml','yml','xml','py','r','js','ts','html','css']
+function PreviewBody({entry,zh,blob}:{entry:Entry,blob:Blob,zh:boolean}){
+  const t=(cn:string,en:string)=>zh?cn:en
+  const ext=entry.path.split('.').at(-1)!.toLowerCase()
+  const mime=Object.hasOwn(images,ext)?images[ext]:undefined
+  const supported=mime||texts.includes(ext)
+  const large=entry.size>(mime?16:2)*1024*1024
+  const [content,set]=useState<string>()
+  const [failed,fail]=useState(false)
+  const [zoom,toggle]=useState(false)
+  useEffect(()=>{
+    if(!supported||large)return
+    const controller=new AbortController()
+    let url:string|undefined
+    async function load(){
+      if(mime){
+        if(controller.signal.aborted)return
+        url=URL.createObjectURL(blob.slice(0,blob.size,mime))
+        set(url)
+      }else{
+        const text=await blob.text()
+        if(!controller.signal.aborted)set(text)
+      }
+    }
+    load().catch(()=>{if(!controller.signal.aborted)fail(true)})
+    return ()=>{controller.abort();if(url)URL.revokeObjectURL(url)}
+  },[blob,mime,supported,large])
+  if(!supported||large)return <p>{large?t('文件过大，无法预览。','Too large to preview.'):t('暂不支持此格式。','Unsupported format.')} {t('可复制路径在本机打开。','Copy the path to open locally.')}</p>
+  if(failed)return <p role="alert">{t('无法读取文件，请刷新目录后重试。','Cannot read file. Refresh the folder to retry.')}</p>
+  if(content===undefined)return <p>{t('正在加载…','Loading…')}</p>
+  if(!content)return <p>{t('空文件','Empty file')}</p>
+  if(mime)return <button className={css.image} aria-pressed={zoom} title={t('切换原始尺寸','Toggle actual size')} onClick={()=>toggle(!zoom)}>
+    <img src={content} alt={entry.path} onError={()=>fail(true)}/></button>
+  if(ext==='csv'||ext==='tsv'){
+    const rows=parseTable(content,ext==='csv'?',':'\t')
+    return <><small>{t('最多展示前 200 行数据、40 列','Preview up to 200 rows and 40 columns')}</small>
+      <table><tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,j)=>i?<td key={j}>{v}</td>:<th key={j}>{v}</th>)}</tr>)}</tbody></table></>
+  }
+  if((ext==='md'||ext==='markdown')&&!content.includes('![')&&content.length<200000)
+    return <MarkdownText text={content} labels={{code:{copyLabel:t('复制','Copy'),copiedLabel:t('已复制','Copied')},footnotes:t('脚注','Footnotes')}}/>
+  return <pre>{content}</pre>
+}
+
+export function FilePreview({entry,project,zh}:{entry:Entry,project:string,zh:boolean}){
+  const t=(cn:string,en:string)=>zh?cn:en
+  const [loaded,set]=useState<{entry:Entry,blob:Blob}>()
+  const [digest,show]=useState<{entry:Entry,hash:string}>()
+  const [failed,fail]=useState<Entry>()
+  useEffect(()=>{
+    const controller=new AbortController()
+    const {signal}=controller
+    async function read(){
+      let blob:Blob|undefined=entry.file
+      if(!blob){
+        const params=new URLSearchParams({project,file:entry.path})
+        const response=await fetch('/api/transo-experiment-tracker/example?'+params,{signal})
+        if(!response.ok)throw Error()
+        blob=await response.blob()
+      }
+      signal.throwIfAborted()
+      if(blob.size!==entry.size)throw Error()
+      set({entry,blob})
+      const hash=await fingerprint(blob,entry.modified,signal)
+      if(!signal.aborted)show({entry,hash})
+    }
+    read().catch(()=>{if(!signal.aborted)fail(entry)})
+    return ()=>controller.abort()
+  },[entry,project])
+  const iso=new Date(entry.modified).toISOString()
+  const hash=digest?.entry===entry?digest.hash:undefined
+  return <>
+    <div className={css.meta}>
+      <div><span>SHA-256</span><code>{hash??(failed===entry?t('计算失败','Unavailable'):t('计算中…','Computing…'))}</code></div>
+      <small title={iso}>{t('哈希 = SHA-256（文件原始内容 + 最后修改时间）','Hash = SHA-256(file bytes + modified time)')} · {iso}</small>
+    </div>
+    <div className={css.body}>
+      {loaded?.entry===entry?<PreviewBody key={entry.modified} entry={entry} zh={zh} blob={loaded.blob}/>:failed===entry?
+        <p role="alert">{t('无法读取文件，请重新读取项目目录。','Unable to read file. Reload the project folder.')}</p>:t('加载中…','Loading…')}
+    </div>
+  </>
+}
