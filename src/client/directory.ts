@@ -40,6 +40,7 @@ export function useDirectory(project:Project){
     fail('')
     const cached=local.get(project.path)
     if(cached){set(cached);return}
+    if(!project.path.startsWith('examples/')){set(undefined);fail('permission');return}
     const slug=project.path.split('/').at(-1)!
     fetch('/api/transo-experiment-tracker/example?project='+encodeURIComponent(slug),{signal:controller.signal})
       .then(async r=>{if(!r.ok)throw Error(String(r.status));return await r.json() as Directory})
@@ -47,5 +48,5 @@ export function useDirectory(project:Project){
       .catch(err=>{if(!controller.signal.aborted)fail(String(err).slice(0,90))})
     return ()=>controller.abort()
   },[project.path,version])
-  return {data,failed,reload:()=>refresh(v=>v+1),example:!local.has(project.path)}
+  return {data,failed,reload:()=>refresh(v=>v+1),example:project.path.startsWith('examples/')}
 }

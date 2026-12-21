@@ -6,6 +6,7 @@ import page from '../page.module.css'
 import { PlateSettings } from './PlateSettings.tsx'
 import { plateSample, plateSummary } from './model.ts'
 import { Button, Input, Segments, Dialog, usePreviewSize } from './Controls.tsx'
+import { ModulePage } from '../ModulePage.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { Board } from './Board.tsx'
 import {
@@ -38,7 +39,7 @@ function strings(zh: boolean) {
   }
   return { t, types }
 }
-export function Designs({ zh, exit }: { zh: boolean; exit: () => void }) {
+export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
   const library = zh ? '设计库' : 'Designs'
   const { t, types } = strings(zh)
   const [source] = useState(() => load(zh))
@@ -48,10 +49,6 @@ export function Designs({ zh, exit }: { zh: boolean; exit: () => void }) {
   const [id, open] = useState('')
   const [templates, showTemplates] = useState(false)
   const [more, showMore] = useState('')
-  const root = useRef<HTMLElement>(null)
-  useEffect(() => {
-    root.current?.scrollTo(0, 0)
-  }, [id, templates])
   const [filter, choose] = useState<Kind | 'all'>('all')
   const [query, search] = useState('')
   const [list, layout] = useState(false)
@@ -183,222 +180,225 @@ export function Designs({ zh, exit }: { zh: boolean; exit: () => void }) {
     ? t('本地存储不可用，当前修改仅在本页保留', 'Storage unavailable. Changes are temporary.')
     : t('本机保存', 'Local storage')
   return (
-    <section ref={root} className={page.frame}>
-      <div className={page.page + ' ' + s.root}>
-        {!templates && (
-          <div className={page.trail}>
-            <Button size="sm" onClick={() => (current ? open('') : exit())}>
-              ‹　{current ? library : t('实验管理', 'Experiments')}
-            </Button>
-            <small role="status" className={failed ? s.danger : undefined}>
-              {status}
-            </small>
-          </div>
-        )}
-        {current ? (
-          <Editor
-            stack={histories[id] ?? { past: [], future: [] }}
-            setStack={(stack) => setHistories((prev) => ({ ...prev, [id]: stack }))}
-            storageFailed={failed}
-            key={id}
-            data={current}
-            zh={zh}
-            update={update}
-          />
-        ) : templates ? (
-          <GelLibrary zh={zh} back={() => showTemplates(false)} />
-        ) : (
-          <>
-            <div className={page.header}>
+    <ModulePage hidden={hidden} className={s.root} positionKey={id || (templates ? 'templates' : 'library')}>
+      {current && (
+        <div className={page.trail}>
+          <Button size="sm" onClick={() => open('')}>
+            ‹　{library}
+          </Button>
+          <small role="status" className={failed ? s.danger : undefined}>
+            {status}
+          </small>
+        </div>
+      )}
+      {current ? (
+        <Editor
+          stack={histories[id] ?? { past: [], future: [] }}
+          setStack={(stack) => setHistories((prev) => ({ ...prev, [id]: stack }))}
+          storageFailed={failed}
+          key={id}
+          data={current}
+          zh={zh}
+          update={update}
+        />
+      ) : templates ? (
+        <GelLibrary zh={zh} back={() => showTemplates(false)} />
+      ) : (
+        <>
+          <div className={page.header}>
+            <div>
               <h1>
                 {library} <sup>{items.length}</sup>
               </h1>
-              <div className={s.inline}>
-                <Button variant="outline" onClick={() => showTemplates(true)}>
-                  {t('Marker / Ladder 模板库', 'Marker / Ladder library')}
-                </Button>
-                <Button variant="outline" onClick={() => insert(plateSample(zh))}>
-                  {t('＋ 孔板示例', '＋ Plate example')}
-                </Button>
-                <Button variant="primary" onClick={() => start(filter === 'all' ? 'plate' : filter)}>
-                  {t('＋ 新建设计', '＋ New design')}
-                </Button>
-              </div>
+              <small role="status" className={failed ? s.danger : undefined}>
+                {status}
+              </small>
             </div>
-            <div className={page.toolbar}>
-              <Segments
-                label={t('设计类型', 'Design type')}
-                value={filter}
-                options={(['all', ...kinds] as const).map((k) => ({
-                  value: k,
-                  label: k === 'all' ? t('全部', 'All') : types[k],
-                }))}
-                onChange={(k) => choose(k)}
-              />
-              <div className={s.inline}>
-                <Input
-                  className={s.search}
-                  type="search"
-                  value={query}
-                  placeholder={t('搜索名称、条件或备注', 'Search names, conditions or notes')}
-                  onChange={(e) => search(e.target.value)}
-                />
-                {sizePicker}
-                <Button variant="outline" onClick={() => layout(!list)}>
-                  {list ? t('▦ 卡片', '▦ Cards') : t('☰ 列表', '☰ List')}
-                </Button>
-              </div>
+            <div className={s.inline}>
+              <Button variant="outline" onClick={() => showTemplates(true)}>
+                {t('Marker / Ladder 模板库', 'Marker / Ladder library')}
+              </Button>
+              <Button variant="outline" onClick={() => insert(plateSample(zh))}>
+                {t('＋ 孔板示例', '＋ Plate example')}
+              </Button>
+              <Button variant="primary" onClick={() => start(filter === 'all' ? 'plate' : filter)}>
+                {t('＋ 新建设计', '＋ New design')}
+              </Button>
             </div>
-            {trash && (
-              <div className={s.notice}>
-                {t('已删除', 'Deleted')} · {trash.name}{' '}
-                <Button
-                  onClick={() => {
-                    save([...items, trash])
-                    discard(undefined)
-                    search('')
-                    choose('all')
-                  }}
-                >
-                  {t('撤销删除', 'Restore')}
-                </Button>
-              </div>
-            )}
-            <div className={list ? s.list : s.grid} data-size={previewSize}>
-              {visible.map((d) => (
-                <article key={d.id}>
-                  <button type="button" className={s.card} onClick={() => open(d.id)}>
-                    <div className={s.thumb}>
-                      <Board data={d} zh={zh} />
-                    </div>
-                    <div className={s.meta}>
-                      <small>
-                        {d.gel ? gelTitle(d.gel.family, zh) : types[d.kind]}
-                        {' · '}
-                        {d.kind === 'doc'
-                          ? d.notes.length + t(' 字', ' chars')
-                          : sizeLabel(d.kind, d.rows, d.cols, zh)}
-                      </small>
-                      <strong title={d.name}>{d.name}</strong>
-                      <small>
-                        <span>{new Date(d.updated).toLocaleDateString(zh ? 'zh-CN' : 'en-US')}</span>
-                        {d.kind !== 'doc' && <span>{countMarks(d) + ' / ' + d.marks.length}</span>}
-                      </small>
-                    </div>
-                  </button>
-                  {actions(d)}
-                </article>
-              ))}
-            </div>
-            {!visible.length && (
-              <div className={s.empty}>
-                {items.length
-                  ? t('没有匹配的设计', 'No matching designs')
-                  : t('新建设计，开始第一份草图', 'Create your first design')}
-              </div>
-            )}
-          </>
-        )}
-        {creating && (
-          <Dialog zh={zh} title={t('新建设计', 'New design')} close={() => create(undefined)}>
+          </div>
+          <div className={page.toolbar}>
             <Segments
               label={t('设计类型', 'Design type')}
-              value={creating}
-              options={kinds.map((k) => ({ value: k, label: types[k] }))}
-              onChange={(k) => {
-                create(k)
-                resize(defaults[k])
-              }}
+              value={filter}
+              options={(['all', ...kinds] as const).map((k) => ({
+                value: k,
+                label: k === 'all' ? t('全部', 'All') : types[k],
+              }))}
+              onChange={(k) => choose(k)}
             />
-            {creating === 'gel' && (
-              <div className={s.families}>
-                {(['protein', 'nucleic'] as const).map((f) => (
-                  <Button key={f} aria-pressed={family === f} onClick={() => setFamily(f)}>
-                    <div className={s.gelIcon} data-family={f}>
-                      {Array.from({ length: 6 }, (_, i) => (
-                        <span key={i} />
-                      ))}
-                    </div>
-                    {gelTitle(f, zh)}
-                    <small>{f === 'protein' ? 'Marker · kDa' : 'Ladder · bp / kb'}</small>
-                  </Button>
-                ))}
-              </div>
-            )}
-            <form
-              className={page.editor}
-              onSubmit={(e) => {
-                e.preventDefault()
-                insert(
-                  make(
-                    creating,
-                    name.trim() ||
-                      (creating === 'gel' ? gelTitle(family, zh) : types[creating]) +
-                        ' ' +
-                        (items.filter((x) => x.kind === creating).length + 1),
-                    zh,
-                    size,
-                    false,
-                    family,
-                  ),
-                )
-                create(undefined)
-              }}
-            >
-              <label>
-                {t('设计名称', 'Design name')}
-                <Input
-                  data-modal-autofocus=""
-                  maxLength={80}
-                  value={name}
-                  onChange={(e) => title(e.target.value)}
-                  placeholder={t('留空自动命名', 'Optional')}
-                />
-              </label>
-              {creating !== 'doc' && (
-                <label>
-                  {t('布局', 'Layout')}
-                  <select value={size} onChange={(e) => resize(+e.target.value)}>
-                    {sizes[creating].map(([r, c], i) => (
-                      <option key={i} value={i}>
-                        {sizeLabel(creating, r, c, zh)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <Button type="submit" variant="primary">
-                {t('创建并编辑', 'Create and edit')}
-              </Button>
-            </form>
-          </Dialog>
-        )}
-        {deleting && (
-          <Dialog zh={zh} title={t('删除设计？', 'Delete design?')} close={() => remove(undefined)}>
-            <p>{deleting.name}</p>
-            <p>
-              {t(
-                '离开设计库前，可撤销最近一次删除。',
-                'You can restore the last deletion before leaving Designs.',
-              )}
-            </p>
             <div className={s.inline}>
-              <Button onClick={() => remove(undefined)}>{t('取消', 'Cancel')}</Button>
-              <Button
-                className={s.danger}
-                onClick={() => {
-                  discard(deleting)
-                  save(items.filter((d) => d.id !== deleting.id))
-                  remove(undefined)
-                }}
-              >
-                {t('确认删除', 'Delete')}
+              <Input
+                className={s.search}
+                type="search"
+                value={query}
+                placeholder={t('搜索名称、条件或备注', 'Search names, conditions or notes')}
+                onChange={(e) => search(e.target.value)}
+              />
+              {sizePicker}
+              <Button variant="outline" onClick={() => layout(!list)}>
+                {list ? t('▦ 卡片', '▦ Cards') : t('☰ 列表', '☰ List')}
               </Button>
             </div>
-          </Dialog>
-        )}
-      </div>
-    </section>
+          </div>
+          {trash && (
+            <div className={s.notice}>
+              {t('已删除', 'Deleted')} · {trash.name}{' '}
+              <Button
+                onClick={() => {
+                  save([...items, trash])
+                  discard(undefined)
+                  search('')
+                  choose('all')
+                }}
+              >
+                {t('撤销删除', 'Restore')}
+              </Button>
+            </div>
+          )}
+          <div className={list ? s.list : s.grid} data-size={previewSize}>
+            {visible.map((d) => (
+              <article key={d.id}>
+                <button type="button" className={s.card} onClick={() => open(d.id)}>
+                  <div className={s.thumb}>
+                    <Board data={d} zh={zh} />
+                  </div>
+                  <div className={s.meta}>
+                    <small>
+                      {d.gel ? gelTitle(d.gel.family, zh) : types[d.kind]}
+                      {' · '}
+                      {d.kind === 'doc'
+                        ? d.notes.length + t(' 字', ' chars')
+                        : sizeLabel(d.kind, d.rows, d.cols, zh)}
+                    </small>
+                    <strong title={d.name}>{d.name}</strong>
+                    <small>
+                      <span>{new Date(d.updated).toLocaleDateString(zh ? 'zh-CN' : 'en-US')}</span>
+                      {d.kind !== 'doc' && <span>{countMarks(d) + ' / ' + d.marks.length}</span>}
+                    </small>
+                  </div>
+                </button>
+                {actions(d)}
+              </article>
+            ))}
+          </div>
+          {!visible.length && (
+            <div className={s.empty}>
+              {items.length
+                ? t('没有匹配的设计', 'No matching designs')
+                : t('新建设计，开始第一份草图', 'Create your first design')}
+            </div>
+          )}
+        </>
+      )}
+      {creating && (
+        <Dialog zh={zh} title={t('新建设计', 'New design')} close={() => create(undefined)}>
+          <Segments
+            label={t('设计类型', 'Design type')}
+            value={creating}
+            options={kinds.map((k) => ({ value: k, label: types[k] }))}
+            onChange={(k) => {
+              create(k)
+              resize(defaults[k])
+            }}
+          />
+          {creating === 'gel' && (
+            <div className={s.families}>
+              {(['protein', 'nucleic'] as const).map((f) => (
+                <Button key={f} aria-pressed={family === f} onClick={() => setFamily(f)}>
+                  <div className={s.gelIcon} data-family={f}>
+                    {Array.from({ length: 6 }, (_, i) => (
+                      <span key={i} />
+                    ))}
+                  </div>
+                  {gelTitle(f, zh)}
+                  <small>{f === 'protein' ? 'Marker · kDa' : 'Ladder · bp / kb'}</small>
+                </Button>
+              ))}
+            </div>
+          )}
+          <form
+            className={page.editor}
+            onSubmit={(e) => {
+              e.preventDefault()
+              insert(
+                make(
+                  creating,
+                  name.trim() ||
+                    (creating === 'gel' ? gelTitle(family, zh) : types[creating]) +
+                      ' ' +
+                      (items.filter((x) => x.kind === creating).length + 1),
+                  zh,
+                  size,
+                  false,
+                  family,
+                ),
+              )
+              create(undefined)
+            }}
+          >
+            <label>
+              {t('设计名称', 'Design name')}
+              <Input
+                data-modal-autofocus=""
+                maxLength={80}
+                value={name}
+                onChange={(e) => title(e.target.value)}
+                placeholder={t('留空自动命名', 'Optional')}
+              />
+            </label>
+            {creating !== 'doc' && (
+              <label>
+                {t('布局', 'Layout')}
+                <select value={size} onChange={(e) => resize(+e.target.value)}>
+                  {sizes[creating].map(([r, c], i) => (
+                    <option key={i} value={i}>
+                      {sizeLabel(creating, r, c, zh)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <Button type="submit" variant="primary">
+              {t('创建并编辑', 'Create and edit')}
+            </Button>
+          </form>
+        </Dialog>
+      )}
+      {deleting && (
+        <Dialog zh={zh} title={t('删除设计？', 'Delete design?')} close={() => remove(undefined)}>
+          <p>{deleting.name}</p>
+          <p>
+            {t(
+              '离开设计库前，可撤销最近一次删除。',
+              'You can restore the last deletion before leaving Designs.',
+            )}
+          </p>
+          <div className={s.inline}>
+            <Button onClick={() => remove(undefined)}>{t('取消', 'Cancel')}</Button>
+            <Button
+              className={s.danger}
+              onClick={() => {
+                discard(deleting)
+                save(items.filter((d) => d.id !== deleting.id))
+                remove(undefined)
+              }}
+            >
+              {t('确认删除', 'Delete')}
+            </Button>
+          </div>
+        </Dialog>
+      )}
+    </ModulePage>
   )
 }
 
@@ -427,6 +427,7 @@ function Editor({
     if (!root || importing) return
     function outside(e: PointerEvent) {
       if (
+        root?.closest('[hidden]') ||
         !(e.target instanceof Element) ||
         e.button !== 0 ||
         e.target.closest(
@@ -479,6 +480,7 @@ function Editor({
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       if (
+        editor.current?.closest('[hidden]') ||
         importing ||
         settings ||
         editing !== undefined ||

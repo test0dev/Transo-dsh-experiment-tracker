@@ -1,13 +1,19 @@
-.frame {
+.shell {
   --line:var(--dsw-alias-border-l4);
   --soft:var(--dsw-alias-bg-layer-1);
   --muted:var(--dsw-alias-label-secondary);
   --blue:var(--dsw-alias-state-business-primary);
-  width:100%;height:100%;min-height:0;overflow:auto;container-type:inline-size;
+  display:flex;flex-direction:column;
+  width:100%;height:100%;min-width:0;min-height:0;overflow:clip;container-type:inline-size;
+  --page-inset:20px 28px;
+  padding-top:calc(10px + var(--dsh-frame-top-clearance,0px));
+  box-sizing:border-box;
   background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);
   font-size:14px;line-height:1.6;overflow-wrap:anywhere;
 }
-.page {box-sizing:border-box;width:100%;padding:calc(10px + var(--dsh-frame-top-clearance,0px)) 28px 32px 20px}
+.frame {flex:1;min-width:0;min-height:0;overflow:auto;container-type:inline-size}
+.page {box-sizing:border-box;width:100%;padding-inline:var(--page-inset);padding-bottom:32px}
+.page.fill {height:100%;padding-bottom:0}
 .page h1 {font-size:20px;line-height:28px;font-weight:500;margin:0}
 .page strong {font-weight:500}
 .page small {display:block;font-size:12px;color:var(--muted)}
@@ -26,10 +32,7 @@
 .page progress {accent-color:var(--blue);height:10px;flex:1}
 .page details {border-bottom:1px solid var(--line);padding:14px 0}
 .page summary {cursor:pointer}
-.editor {display:grid;gap:12px;margin:15px 0}
-.editor>button {justify-self:end}
-.editor label {display:grid;gap:4px;max-width:100%}
-.editor .actions {align-items:end}
+.projectFolder {display:grid;justify-items:start;gap:6px;overflow-wrap:anywhere}
 .columns,.project,.ganttRow,.scale,.result {
   display:grid;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--line);align-items:center;
   grid-template-columns:minmax(0,1fr) 12% 12% 20%;background:transparent;color:inherit;font:inherit;
@@ -122,7 +125,7 @@
 @container(max-width:640px){
   .search{float:none;max-width:none}
   .columns,.project{padding-inline:2px;grid-template-columns:minmax(0,1fr) 44px 46px 66px}
-  .page{padding-inline:16px}
+  .page,.moduleNav{--page-inset:16px}
   .ganttRow,.scale{grid-template-columns:160px minmax(0,1fr) 96px}
   .grid{min-width:calc(256px + var(--days)*32px)}
   .identity{padding-inline:6px}
@@ -258,4 +261,38 @@
   .phaseRail [role=tablist]{display:flex}
   .phaseRail [role=tab]{width:auto;flex:none;white-space:nowrap}
   .phasePanel{padding:12px}
+}
+
+.moduleNav {
+  flex:none;
+  margin-inline:var(--page-inset);
+  display: flex;
+  gap: clamp(14px, 3cqw, 36px);
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.moduleNav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding: 12px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.moduleNav button:hover {color: var(--dsw-alias-label-primary)}
+.moduleNav button[aria-current] {color: var(--blue); border-bottom-color: currentColor}
+.moduleNav button:focus-visible {outline: 2px solid var(--blue); outline-offset: -3px}
+.moduleEmpty {margin: 14vh auto; text-align: center}
+.moduleEmpty p {color: var(--muted)}
+@container (max-width: 480px) {
+  .moduleNav {justify-content: space-between; gap: 8px}
+  .moduleNav button {flex-direction: column; gap: 4px; font-size: 13px; padding: 8px 0}
 }

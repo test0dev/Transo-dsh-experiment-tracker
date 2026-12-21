@@ -66,7 +66,7 @@ for (const family of ['protein', 'nucleic'] as const) {
         configurable: true,
         value: { getItem: (k: string) => JSON.stringify(k === templateKey ? [item] : [next]) },
       })
-      assert.deepEqual(readTemplates(), [item])
+      assert.deepEqual(readTemplates(), [{ ...item, ownerId: "local-owner" }])
       assert.deepEqual(load(true), { error: false, items: [next] })
     } finally {
       if (old) Object.defineProperty(globalThis, 'localStorage', old)

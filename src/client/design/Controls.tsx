@@ -1,4 +1,4 @@
-import { useState, type ReactNode, useId, type ComponentPropsWithoutRef } from 'react'
+import { useEffect, useState, type ReactNode, useId, type ComponentPropsWithoutRef } from 'react'
 import page from '../page.module.css'
 import { key } from './model.ts'
 import { Modal, Input as TextField, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives'
@@ -65,7 +65,7 @@ export function Dialog({
 type PreviewSize = 'small' | 'medium' | 'large'
 export function usePreviewSize(zh: boolean, gallery: 'designs' | 'templates') {
   const previewSizeKey = key + (gallery === 'templates' ? '.templates' : '') + '.preview-size'
-  const [previewSize, setPreviewSize] = useState<PreviewSize>(() => {
+  function readSize(): PreviewSize {
     try {
       const stored = localStorage.getItem(previewSizeKey)
       if (stored === 'small' || stored === 'large') return stored
@@ -73,11 +73,18 @@ export function usePreviewSize(zh: boolean, gallery: 'designs' | 'templates') {
       /* Storage is optional. */
     }
     return 'medium'
-  })
+  }
+  const [previewSize, setPreviewSize] = useState<PreviewSize>(readSize)
+  useEffect(() => {
+    const refresh = () => setPreviewSize(readSize())
+    window.addEventListener(previewSizeKey, refresh)
+    return () => window.removeEventListener(previewSizeKey, refresh)
+  }, [previewSizeKey])
   function resizePreviews(next: PreviewSize) {
     setPreviewSize(next)
     try {
       localStorage.setItem(previewSizeKey, next)
+      window.dispatchEvent(new Event(previewSizeKey))
     } catch {
       // Keep the preference for this session only.
     }

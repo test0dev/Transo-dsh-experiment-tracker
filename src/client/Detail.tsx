@@ -1,3 +1,4 @@
+import {localOwner,memberLabel} from './members.ts'
 import {Protocol} from './Protocol.tsx'
 import {useState, type FormEvent} from 'react'
 import {Button, Input, Modal, MarkdownText} from '@deepseek-ai/dsh-client-ui-primitives'
@@ -12,6 +13,7 @@ import css from './page.module.css'
 
 type Translate = (cn:string, en:string)=>string
 type Props = {
+  timers: React.ReactNode,
   project:Project,zh:boolean,actions:FileActions,beforeEdit:(file:string)=>void
   current: Experiment
   change: (patch:Partial<Experiment>, event:string)=>void
@@ -36,7 +38,7 @@ function FilePicker({project,files,t}:{project:Project,files:string[],t:Translat
 }
 const field=(form:FormData,key:string)=>String(form.get(key)??'').trim()
 
-export function Detail({current:e,change,labels,t,target,project,zh,actions,beforeEdit}:Props){
+export function Detail({timers,current:e,change,labels,t,target,project,zh,actions,beforeEdit}:Props){
   // Search results use the section numbers shared with demo.match.
   const sections=[1,2,0,3,4]
   const [tab,setTab]=useState(sections.indexOf(target.section))
@@ -76,7 +78,7 @@ export function Detail({current:e,change,labels,t,target,project,zh,actions,befo
       change({start,end,status,progress,summary:field(form,'summary')},[labels[status],progress+'%',start,end].filter(Boolean).join(' · '))
     }else if(editor==='note'){
       if(!draft.text.trim()&&!draft.pictures.length)return warn(t('请填写内容或添加图片','Enter text or attach an image'))
-      const entry={...draft,time:Date.now()}
+      const entry={...draft,ownerId:localOwner.id,time:Date.now()}
       change({logs:[entry,...e.logs]},t('追加日志','Log added'))
       setFilter('');selectLog(entry)
       setDraft({text:'',pictures:[]})
@@ -97,13 +99,14 @@ export function Detail({current:e,change,labels,t,target,project,zh,actions,befo
     <header className={css.header}>
       <div>
         <div className={css.titleLine}><h1>{e.name}</h1><ExperimentStatus status={e.status} labels={labels}/></div>
-        <small>{e.start?e.start+' – '+e.end:t('未排期','Unscheduled')}　·　{t('更新于','Updated')} {stamp(e.updated)}</small>
+        <small>{t('负责人','Owner')} {memberLabel(e.ownerId,zh)}　·　{e.start?e.start+' – '+e.end:t('未排期','Unscheduled')}　·　{t('更新于','Updated')} {stamp(e.updated)}</small>
       </div>
       <div className={css.completion}>
         <progress aria-label={t('实验进度','Progress')} value={e.progress} max={100}/><strong>{e.progress}%</strong>
         <Button size="sm" variant="outline" onClick={()=>edit('progress')}>{t('调整进度','Edit progress')}</Button>
       </div>
     </header>
+    {timers}
     {section!==2&&<div className={e.status>=3?css.closedBrief:css.brief}>
       <strong>{e.status===3?t('实验结论','Findings'):e.status===4?t('终止说明','Stopped'):t('当前进展','Progress')}</strong>
       <span>{(e.status===3&&e.report)||e.summary||t('暂无进展说明','No progress summary')}</span>

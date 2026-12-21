@@ -1,10 +1,11 @@
+import {localOwner} from '../members.ts'
 import { key, validTemplate, type Design, type GelFamily, type GelTemplate } from './model.ts'
 
 export const templateKey = key + '.gel-templates'
 export function readTemplates() {
   try {
     const items: GelTemplate[] = JSON.parse(localStorage.getItem(templateKey) ?? '[]')
-    if (Array.isArray(items) && items.every(validTemplate)) return items
+    if (Array.isArray(items) && items.every(validTemplate)) return items.map(item=>({...item,ownerId:item.ownerId??localOwner.id}))
   } catch {
     /* Keep damaged or inaccessible storage intact. */
   }

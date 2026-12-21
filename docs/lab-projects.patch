@@ -1,0 +1,266 @@
+--- a/src/client/vendor/lab.js
++++ b/src/client/vendor/lab.js
+@@ -1,3 +1,5 @@
++import { responsibleKey, withResponsible } from "../sampleResponsible.ts";
++import registrationStyles from "../registration.module.css";
+ import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+ import * as P from "@deepseek-ai/dsh-client-ui-primitives";
+ import { Button, Checkbox, Input, Menu, Modal, PathLabel, Pill, StateDot, Tag, Toast } from "@deepseek-ai/dsh-client-ui-primitives";
+@@ -1080,25 +1082,14 @@
+ 	label: "—"
+ };
+ /** Project picker when projects are configured, free text otherwise. */
++// Tracker supplies the canonical project IDs and labels for the embedded Lab view.
++export const TrackerProjects = createContext([]);
+ function projectField(schema, extra = {}) {
+-	const projects = schema?.projects ?? [];
+-	const base = {
+-		key: "project",
+-		label: t("samples.project")
+-	};
+-	if (projects.length === 0) return {
+-		...base,
+-		...extra
+-	};
+-	return {
+-		...base,
+-		kind: "select",
+-		options: [NONE, ...projects.map((p) => ({
+-			value: p,
+-			label: p
+-		}))],
+-		...extra
+-	};
++  const projects = schema?.trackerProjects ?? [];
++  const options = [NONE, ...projects.map(p => ({value:p.id, label:p.name + " · " + p.id.slice(0,8)}))];
++  if (extra.initial && !options.some(o => o.value === extra.initial))
++    options.push({value: extra.initial, label: extra.initial});
++  return {key:"project", label:t("samples.project"), kind:"select", options, ...extra};
+ }
+ /** Person picker when people are configured, free text otherwise. */
+ function personField(schema, key, label, extra = {}) {
+@@ -1177,7 +1168,7 @@
+ }
+ /** Custom field definitions that apply to a sample type. */
+ function sampleFieldDefs(schema, type) {
+-	return (schema?.customFields.sampleTypes ?? {})[type ?? "general"]?.fields ?? [];
++	return ((schema?.customFields.sampleTypes ?? {})[type ?? "general"]?.fields ?? []).filter(f => f.key !== responsibleKey);
+ }
+ // src/client/primitives.ts
+ /**
+@@ -4458,7 +4449,7 @@
+ 			onClick: () => {
+ 				setOpen((o) => !o);
+ 			},
+-			children: shown
++			children: jsx("span", { children: shown })
+ 		})
+ 	});
+ }
+@@ -4620,7 +4611,7 @@
+ 		};
+ 	});
+ }
+-function FormModal({ title, description, fields: fieldSource, submitLabel, onSubmit, onClose, children }) {
++function FormModal({ title, description, registration = false, fields: fieldSource, submitLabel, onSubmit, onClose, children }) {
+ 	const [edited, setValues] = useState({});
+ 	const fields = typeof fieldSource === "function" ? fieldSource(edited) : fieldSource;
+ 	const values = resolveValues(fields, edited);
+@@ -4686,6 +4677,8 @@
+ 	};
+ 	return /* @__PURE__ */ jsx(Modal, {
+ 		open: true,
++		className: registration ? registrationStyles.dialog : undefined,
++		contentClassName: registration ? registrationStyles.content : undefined,
+ 		title,
+ 		description,
+ 		closeLabel: t("ui.close"),
+@@ -4710,7 +4703,7 @@
+ 			children: [
+ 				children,
+ 				/* @__PURE__ */ jsx("div", {
+-					className: ui_module_css_default.formGrid,
++					className: registration ? registrationStyles.grid : ui_module_css_default.formGrid,
+ 					children: fields.map((f) => /* @__PURE__ */ jsxs("div", {
+ 						className: cx(ui_module_css_default.field, (f.wide === true || f.kind === "bool") && ui_module_css_default.fieldWide),
+ 						children: [
+@@ -5243,6 +5236,7 @@
+ 			}),
+ 			creating && /* @__PURE__ */ jsx(FormModal, {
+ 				title: t("equipment.register-equipment"),
++				registration: true,
+ 				fields: createFields,
+ 				submitLabel: t("equipment.register-2"),
+ 				onClose: () => {
+@@ -5958,6 +5952,7 @@
+ 			}),
+ 			creating && /* @__PURE__ */ jsx(FormModal, {
+ 				title: t("materials.new-material"),
++				registration: true,
+ 				fields: createFields,
+ 				submitLabel: t("materials.create"),
+ 				onClose: () => {
+@@ -6427,7 +6422,34 @@
+ 			required: true,
+ 			wide: true
+ 		}];
++	}
++}
++function sampleResponsibleField(schema, initial = "") {
++	const field = personField(schema, "f." + responsibleKey, t("equipment.owner"), { initial });
++	if (initial && field.options && !field.options.some(o => o.value === initial))
++		field.options.push({ value: initial, label: initial });
++	return field;
++}
++async function saveSample(lab, type, params, sample) {
++	const command = sample ? "samples.update" : "samples.create";
++	const value = params.fields?.[responsibleKey];
++	if (value) {
++		// Read the latest definitions before adding the optional field to this type.
++		const name = "custom-fields";
++		const current = await lab.exec("config.get", { name });
++		if (!current.ok) return formatError(current.error);
++		const next = withResponsible(current.data, type, t("equipment.owner"));
++		if (!next) return isZhActive() ? "请检查样品类型和负责人字段设置" : "Check sample type and responsible field settings";
++		if (next !== current.data) {
++			const saved = await lab.exec("config.set", { name, value: next });
++			if (!saved.ok) return formatError(saved.error);
++		}
++	} else if (sample?.fields[responsibleKey]) {
++		params.fields = { ...params.fields, [responsibleKey]: null };
+ 	}
++	const result = await lab.exec(command, sample ? { ...params, id: sample.id } : { ...params, type });
++	if (!result.ok) return formatError(result.error);
++	lab.toast(t(sample ? "equipment.saved" : "equipment.registered"));
+ }
+ function SampleDetail({ id, lab, tree, onClose, onOpen }) {
+ 	const query = useQuery(lab, "samples.get", { id });
+@@ -6469,6 +6491,7 @@
+ 					[t("equipment.barcode"), sample.barcode],
+ 					[t("samples.type"), types[sample.type]?.label ?? sample.type],
+ 					[t("samples.position"), sample.locationPath],
++					[t("equipment.owner"), sample.fields[responsibleKey]],
+ 					[t("samples.holder"), sample.holder],
+ 					[t("samples.project"), sample.projectId],
+ 					[t("materials.quantity"), sample.quantity === void 0 ? "" : `${String(sample.quantity)} ${sample.unit ?? ""}`],
+@@ -6630,6 +6653,7 @@
+ 					initial: sample.unit ?? ""
+ 				},
+ 				projectField(lab.schema, { initial: sample.projectId ?? "" }),
++				sampleResponsibleField(lab.schema, sample.fields[responsibleKey]),
+ 				{
+ 					key: "tags",
+ 					label: t("samples.tags-comma-separated"),
+@@ -6648,10 +6672,7 @@
+ 				fields,
+ 				submitLabel: t("equipment.save"),
+ 				onClose: close,
+-				onSubmit: (values) => submit("samples.update", {
+-					id: sample.id,
+-					...formParams(values, fields)
+-				}, t("equipment.saved"))
++				onSubmit: (values) => saveSample(lab, sample.type, formParams(values, fields), sample)
+ 			});
+ 		})()
+ 	] });
+@@ -6727,8 +6748,7 @@
+ 			{
+ 				key: "name",
+ 				label: t("equipment.name"),
+-				required: true,
+-				wide: true
++				required: true
+ 			},
+ 			...types.length > 1 ? [{
+ 				key: "type",
+@@ -6758,6 +6778,7 @@
+ 				initial: ""
+ 			},
+ 			projectField(lab.schema),
++			sampleResponsibleField(lab.schema),
+ 			{
+ 				key: "quantity",
+ 				label: t("samples.quantity"),
+@@ -6836,6 +6857,7 @@
+ 				meta: [
+ 					s.barcode,
+ 					s.locationPath ?? s.holder,
++					s.fields[responsibleKey] && t("equipment.owner") + " " + s.fields[responsibleKey],
+ 					types.find(([k]) => k === s.type)?.[1].label
+ 				].filter(Boolean).join(" · "),
+ 				end: /* @__PURE__ */ jsx(StatusTag, {
+@@ -7021,10 +7043,11 @@
+ 			}),
+ 			dialog === "create" && /* @__PURE__ */ jsx(FormModal, {
+ 				title: t("samples.register-samples"),
++				registration: true,
+ 				fields: createFields,
+ 				submitLabel: t("equipment.register-2"),
+ 				onClose: close,
+-				onSubmit: (values, fields) => submit("samples.create", formParams(values, fields), t("equipment.registered"))
++				onSubmit: (values, fields) => saveSample(lab, values.type || types[0]?.[0] || "general", formParams(values, fields))
+ 			}),
+ 			dialog === "saveView" && /* @__PURE__ */ jsx(FormModal, {
+ 				title: t("samples.save-filter-view"),
+@@ -7301,6 +7324,7 @@
+ 	bool: t("settings.yes-no")
+ })[ft];
+ function SettingsView({ lab, info, operator, onOperator, embeddedCategory }) {
++	const trackerProjects = useContext(TrackerProjects);
+ 	const schema = lab.schema;
+ 	const alerts = useQuery(lab, "alerts", {});
+ 	const [selected, setCategory] = useState("general");
+@@ -7444,16 +7468,18 @@
+ 							onSave: async (next) => {
+ 								await saveConfig("people", { people: next });
+ 							}
+-						}), /* @__PURE__ */ jsx(ListTable, {
+-							title: t("settings.projects"),
+-							description: t("settings.project-codes-tag-the-owner"),
+-							column: t("settings.project-code"),
+-							items: schema?.projects ?? [],
+-							placeholder: t("settings.project-code"),
+-							onSave: async (next) => {
+-								await saveConfig("projects", { projects: next });
+-							}
+-						})] }),
++						}), /* @__PURE__ */ jsx(Group, {
++              title: t("settings.projects"),
++              description: isZhActive() ? "与实验项目同步，请在「实验项目」中维护。" : "Managed in Experimental projects.",
++              children: jsx(DataTable, {
++                label: t("settings.projects"), rows: trackerProjects, rowKey: p => p.id, empty: t("settings.not-configured"),
++                columns: [
++                  {key:"id", header:t("settings.project-code"), narrow:true, render:p=>p.id.slice(0,8)},
++                  {key:"name", header:isZhActive()?"项目名称":"Project", render:p=>p.name},
++                  {key:"owner", header:isZhActive()?"负责人":"Responsible", render:p=>p.responsible || (isZhActive()?"我":"Me")}
++                ]
++              })
++            })] }),
+ 						category === "fields" && cf !== void 0 && (() => {
+ 							const fieldRows = [...Object.entries(cf.sampleTypes).flatMap(([key, def]) => def.fields.map((f) => ({
+ 								id: `type:${key}:${f.key}`,
+@@ -7856,6 +7882,7 @@
+ 	}
+ }
+ function LabPanel({ labTab, labCategory }) {
++	const trackerProjects = useContext(TrackerProjects);
+ 	useLabLocale();
+ 	/** In the main-column page the page owns scrolling, padding and the surface; in the sidebar pane the panel does. */
+ 	const { page } = useContext(LayoutContext);
+@@ -7958,7 +7985,7 @@
+ 		return {
+ 			rev,
+ 			operator: effectiveOperator,
+-			schema,
++			schema: schema && { ...schema, trackerProjects },
+ 			exec,
+ 			act: async (command, params = {}, success) => {
+ 				const result = await exec(command, params);
+@@ -7974,6 +8001,7 @@
+ 	}, [
+ 		rev,
+ 		effectiveOperator,
++		trackerProjects,
+ 		schema,
+ 		bump,
+ 		notify

@@ -1,3 +1,4 @@
+import {localOwner} from '../members.ts'
 import page from '../page.module.css'
 import { useState } from 'react'
 import { Button, Input, Segments, Dialog, usePreviewSize } from './Controls.tsx'
@@ -65,7 +66,7 @@ export function GelLibrary({ zh, target, apply, back }: Props) {
   function save(value?: GelTemplate) {
     if (!items || !draft) return
     const next = items.filter((x) => x.id !== draft.id)
-    if (value) next.unshift(value)
+    if (value) next.unshift({...value,ownerId:value.ownerId??localOwner.id})
     try {
       localStorage.setItem(templateKey, JSON.stringify(next))
       set(next)

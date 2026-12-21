@@ -1,35 +1,37 @@
+import {localOwner,type Owned} from './members.ts'
 import { images } from './microscopy.ts'
 // In-memory fixtures only. Paths and file names are display values.
 export type Stage = 'planning'|'running'|'review'|'completed'|'stopped'
-export type ProjectResult = {
+export type ProjectResult = Owned & {
   stage: Stage
   conclusion: string
   evidence: string[]
   files: string[]
   time: number
 }
-export type Project = {
+export type Project = Owned & {
   id:string, name:string, path:string, intro:string, updated:number
+  responsible?:string
   history:ProjectResult[]
 }
 export function lifecycle(stage:Stage,time:number,conclusion='',evidence:string[]=[],files:string[]=[]):ProjectResult {
-  return {stage,time,conclusion,evidence,files}
+  return {ownerId:localOwner.id,stage,time,conclusion,evidence,files}
 }
-export const isClosed=(stage:Stage)=>stage==='completed'||stage==='stopped'
+export { active, isClosed } from './recordStatus.ts'
 export const currentResult=(project:Project)=>project.history[project.history.length-1]!
 
 export type Allocation = {qty:number,ready:boolean}
 export type Material = {
   name:string,code:string,unit:string,locationText:string,allocations:(Allocation|null)[]
 }
-export type Experiment = {
+export type Experiment = Owned & {
   goal:string,deliverable:string,phases:string[],materials:Material[]
   id:string, project:string, name:string, updated:number, status:number, progress:number, summary:string,
-  start:string, end:string, plan:string, report:string, files:string[],
+  completedOn?:string, start:string, end:string, plan:string, report:string, files:string[],
   logs:Entry[], events:Entry[]
 }
 export type Picture = {src:string, name:string}
-export type Entry = {time:number, text:string, pictures?:Picture[]}
+export type Entry = Owned & {time:number, text:string, pictures?:Picture[]}
 // Use local calendar dates for both timestamped logs and date-only plan boundaries.
 export function calendarDay(time:number){
   const d = new Date(time)
@@ -42,7 +44,6 @@ export const today = () => {
   const d = new Date()
   return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())
 }
-export const active = (e:Experiment) => e.status < 3
 export const latest = (a:{updated:number}, b:{updated:number}) => b.updated - a.updated
 const now=Date.now()
 const ago=(days:number)=>now-days*DAY
@@ -59,7 +60,7 @@ const projects:Project[] = [
   ['结肠腺体免疫组化观察','colon-ihc','整理 FHL2 染色切片的原始视野与染色分离图，记录各区域的形态差异。'],
   ['铃兰茎横切面组织图谱','convallaria-atlas','整理共聚焦横切面上的维管束位置，记录视野边缘的不完整结构。'],
   ['悬浮细胞定量相位成像','cell-phase','记录单细胞相位图中的细胞边缘、背景条纹和空间标尺。'],
-].map(([name,path,intro],i)=>({id:'P'+i,name:name!,path:'examples/'+path,intro:intro!,history:histories[i]!,updated:histories[i]!.at(-1)!.time}))
+].map(([name,path,intro],i)=>({ownerId:localOwner.id,id:'P'+i,name:name!,path:'examples/'+path,intro:intro!,history:histories[i]!,updated:histories[i]!.at(-1)!.time}))
 
 // IDs, review notes, dates and counts are fictional. All time offsets are in days.
 type Note = [age:number,text:string,...images:Picture[]]
@@ -85,11 +86,12 @@ function supplies(ex:Example):Material[]{
 }
 function sample(ex:Example):Experiment{
   const [start,end]=ex.period
-  const logs=ex.notes.map(([age,text,...pictures])=>({time:now-Math.round(age*DAY),text,pictures}))
-  const events=[{time:now+start*DAY,text:'建立实验档案'},...logs.slice().reverse().map(log=>({
-    time:log.time,text:log.text.split('。')[0]!,
+  const logs=ex.notes.map(([age,text,...pictures])=>({ownerId:localOwner.id,time:now-Math.round(age*DAY),text,pictures}))
+  const events=[{ownerId:localOwner.id,time:now+start*DAY,text:'建立实验档案'},...logs.slice().reverse().map(log=>({
+    ownerId:localOwner.id,time:log.time,text:log.text.split('。')[0]!,
   }))]
-  return {id:'EXP-0'+ex.id,project:projects[ex.project]!.id,name:ex.name,status:ex.status,
+  return {ownerId:localOwner.id,id:'EXP-0'+ex.id,project:projects[ex.project]!.id,name:ex.name,status:ex.status,
+    completedOn:ex.status===3?date(calendarDay(logs[0]!.time)):undefined,
     progress:ex.progress,summary:ex.summary,updated:logs[0]!.time,
     start:date(today()+start*DAY),end:date(today()+end*DAY),files:ex.files,
     goal:ex.goal,deliverable:ex.deliverable,phases:[ex.id===35?'历史资料登记':'视野登记',ex.id===35?'表格复核':'图像复核','整理归档'],materials:supplies(ex),plan:ex.plan,report:ex.report??'',logs,events}

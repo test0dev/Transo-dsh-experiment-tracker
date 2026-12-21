@@ -1,3 +1,4 @@
+import {ResponsibleField} from './LabReferenceFields.tsx'
 import {useState,type FormEvent} from 'react'
 import {Button,Modal,Tag} from '@deepseek-ai/dsh-client-ui-primitives'
 import {active,currentResult,isClosed,lifecycle,stamp,type Experiment,type Project,type ProjectResult,type Stage} from './demo.ts'
@@ -26,7 +27,7 @@ export function resultLabel(r:ProjectResult,zh:boolean){
 type Context={project:Project,rows:Experiment[],zh:boolean}
 
 export function StageEditor({project,rows,zh,save,close}:Context & {
-  save:(value:ProjectResult)=>void,close:()=>void
+  save:(value:ProjectResult,responsible:string)=>void,close:()=>void
 }){
   const previous=currentResult(project)
   const [stage,setStage]=useState(previous.stage)
@@ -44,10 +45,11 @@ export function StageEditor({project,rows,zh,save,close}:Context & {
     const form=new FormData(event.currentTarget)
     const text=String(form.get('conclusion')??'').trim()
     if(finish&&!text)return setError(t('请填写'+labels,'Please enter '+labels))
-    save(lifecycle(stage,Date.now(),text,form.getAll('evidence').map(String),form.getAll('files').map(String)))
+    save(lifecycle(stage,Date.now(),text,form.getAll('evidence').map(String),form.getAll('files').map(String)),String(form.get('responsible')??''))
   }
   return <Modal open title={t('更新项目状态与成果','Update project')} closeLabel={t('关闭','Close')} onClose={close} className={css.editDialog}>
     <form className={css.dialogForm} onSubmit={submit}>
+      <ResponsibleField zh={zh} value={project.responsible} self/>
       <label>{t('项目状态','Status')}
         <select value={stage} onChange={event=>{setStage(event.target.value as Stage);setError('')}}>
           {stageKeys.map(s=><option key={s} value={s}>{stageLabel(s,zh)}</option>)}

@@ -1,3 +1,4 @@
+import {localOwner,type Owned} from '../members.ts'
 export const kinds = ['plate', 'gel', 'flow', 'doc'] as const
 export type Kind = (typeof kinds)[number]
 export const colors = ['#20897f', '#5485cf', '#9872c3', '#df9060', '#d55d76', '#749e53', '#ccab48', '#64788e']
@@ -128,6 +129,7 @@ function validWells(d: Design) {
 }
 export type GelFamily = 'protein' | 'nucleic'
 export type GelTemplate = {
+  ownerId?:string
   id: string
   family: GelFamily
   name: string
@@ -186,7 +188,7 @@ export function validScale(values: number[]) {
     values.every((x, i) => Number.isFinite(x) && x > 0 && x <= 1e8 && (i === 0 || values[i - 1]! > x))
   )
 }
-export type Design = {
+export type Design = Owned & {
   plate?: { code?: string; owner?: string; date?: string; finalUL?: number; extraPercent?: number }
   wells?: Record<number, Well>
   wellLabelMode?: boolean
@@ -249,6 +251,7 @@ export function make(
     })
   return {
     ...(kind === 'gel' ? { gel: newGel(family) } : {}),
+    ownerId: localOwner.id,
     id: crypto.randomUUID(),
     kind,
     name,
@@ -359,7 +362,10 @@ export function load(zh: boolean): { items: Design[]; error: boolean } {
       )
     )
       throw Error()
-    for (const item of items) if (item.kind === 'gel' && !item.gel) item.gel = newGel('protein')
+    for (const item of items) {
+      item.ownerId ??= localOwner.id
+      if (item.kind === 'gel' && !item.gel) item.gel = newGel('protein')
+    }
     return { items, error: false }
   } catch {
     return { items: initial(zh), error: true }

@@ -126,6 +126,11 @@ export function ProjectFiles({project,initial,onSelect,zh,rows,actions,beforeEdi
       </div>
     })
   }
+  const picker=<FolderPicker label={t('重新读取','Reload')} select={dir=>{
+    if(dir.root!==project.path)return notify(t('请选择原项目根目录','Select the original folder'))
+    remember(dir);notify('');reload()
+  }}/>
+  if(failed==='permission')return <div>{project.path} {picker}<small>{notice||t('请重新选择原目录以读取文件。','Reselect the original folder to access files.')}</small></div>
   if(failed)return <div role="alert">{t('无法读取项目目录','Directory unavailable')} <Button onClick={reload}>{t('重试','Retry')}</Button></div>
   if(!data)return <p>{t('正在读取目录…','Loading directory…')}</p>
   const {entries,root}=data
@@ -160,10 +165,7 @@ export function ProjectFiles({project,initial,onSelect,zh,rows,actions,beforeEdi
         <div className={css.bar}><h2>{heading}</h2>
           <Button size="sm" onClick={openFolder}>{t('打开文件夹','Open folder')}</Button>
           {example?<Button size="sm" onClick={reload}>{t('刷新','Refresh')}</Button>:
-          <FolderPicker label={t('重新读取','Reload')} select={dir=>{
-            if(dir.root!==root)return notify(t('请选择原项目根目录','Select the original folder'))
-            remember(dir);reload()
-          }}/>}
+          picker}
         </div>
         <div className={css.search}><Input type="search" placeholder={t('搜索文件或文件夹','Find files or folders')} value={term} onChange={e=>search(e.target.value)}/></div>
         <div className={css.nodes}>
