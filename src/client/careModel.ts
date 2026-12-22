@@ -1,27 +1,6 @@
-import { localOwner } from './members.ts'
-
-export const careKey = 'transo.experiment-tracker.care.v1.' + localOwner.id
-export type Kind = 'animal' | 'cell'
-export type Rack = { id: string; code?: string; name: string; kind: Kind; rows: number; columns: number }
-export type Entry = {
-  id: string
-  kind: Kind
-  code: string
-  name: string
-  responsible: string
-  project?: string
-  note: string
-  rack: string
-  slot: string
-  archived: boolean
-}
-export type Change = {
-  time: number
-  action: 'create' | 'move' | 'edit' | 'archive' | 'restore'
-  location: string
-}
-export type RecordItem = Entry & { history: Change[] }
-export type Registry = { racks: Rack[]; records: RecordItem[] }
+export { careKey } from '../data/keys.ts'
+import type { Kind, Rack, Entry, Change, Registry } from '../data/care.ts'
+export type { Kind, Rack, Entry, Change, RecordItem, Registry } from '../data/care.ts'
 
 export function slots(rack: Rack) {
   return Array.from(

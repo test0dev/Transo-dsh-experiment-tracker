@@ -1,8 +1,8 @@
+import type { Entry, Directory } from '../data/local.ts'
+export type { Entry, Directory } from '../data/local.ts'
 import {useEffect,useState} from 'react'
 import type {Project} from './demo.ts'
 
-export type Entry={path:string,folder:boolean,size:number,modified:number,file?:File}
-export type Directory={root:string,entries:Entry[]}
 export const parentOf=(path:string)=>path.slice(0,Math.max(0,path.lastIndexOf('/')))
 export const basename=(path:string)=>path.slice(path.lastIndexOf('/')+1)
 const local=new Map<string,Directory>()

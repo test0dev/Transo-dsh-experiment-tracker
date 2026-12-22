@@ -1,26 +1,5 @@
-import type { Owned } from './members.ts'
-
-export type TimerConfig = {
-  name: string
-  experimentId?: string
-  todoId?: string
-  duration: number
-  sound: boolean
-  webhook?: string
-}
-export type Timer = TimerConfig &
-  Owned & {
-    id: string
-    runId: string
-    state: 'running' | 'paused' | 'ready' | 'finished'
-    remaining: number
-    deadline: number
-    changedAt?: number
-    acknowledged?: boolean
-    soundFailed?: boolean
-    attemptAt?: number
-    delivery?: 'sending' | 'sent' | 'failed'
-  }
+import type { Timer } from '../data/planning.ts'
+export type { TimerConfig, Timer } from '../data/planning.ts'
 
 export function remaining(timer: Timer, now: number) {
   return timer.state === 'running' ? Math.max(0, timer.deadline - now) : timer.remaining

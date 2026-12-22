@@ -1,11 +1,11 @@
+import { stores } from '../data/storage.ts'
+import type { Holiday, YearData, Cache } from '../data/local.ts'
+export type { Holiday } from '../data/local.ts'
 import snapshot from './holiday-cn.json' with { type: 'json' }
 import { localDate, offsetDay } from './calendarModel.ts'
 
-// https://github.com/NateScarlet/holiday-cn (MIT, see docs/holiday-cn-LICENSE.txt)
-export type Holiday = { name: string; date: string; isOffDay: boolean }
-type YearData = { year: number; papers: string[]; days: Holiday[] }
-type Cache = { checked: string; data: YearData }
-const key = (year: number) => 'transo.experiment-tracker.holidays.cn.' + year
+// https://github.com/NateScarlet/holiday-cn (MIT, see licenses/holiday-cn-LICENSE.txt)
+
 const memory = new Map<number, Cache>()
 
 export function validYear(value: unknown, year: number): value is YearData {
@@ -44,7 +44,7 @@ export function noticeYears(start: string, exclusiveEnd: string) {
 
 function cached(year: number) {
   try {
-    const entry = JSON.parse(localStorage.getItem(key(year)) ?? 'null')
+    const entry = JSON.parse(stores.holidays(year).raw() ?? 'null')
     if (validYear(entry?.data, year)) return entry as Cache
   } catch {
     /* Storage may be unavailable. */
@@ -81,7 +81,7 @@ export async function refreshYear(year: number, today: string, signal: AbortSign
       const entry = { checked: today, data }
       memory.set(year, entry)
       try {
-        localStorage.setItem(key(year), JSON.stringify(entry))
+        stores.holidays(year).write(entry)
       } catch {
         /* Keep the session copy. */
       }

@@ -1,7 +1,9 @@
+import { stores } from '../data/storage.ts'
+import { timerKey as key } from '../data/keys.ts'
+import { canUseLocal } from '../data/access.ts'
 import { localOwner } from './members.ts'
 import { transition, isTimer, sendWebhook, type Timer, type TimerConfig } from './timerModel.ts'
 
-const key = 'transo.experiment-tracker.timers.v1'
 const listeners = new Set<() => void>()
 let timers: Timer[] = []
 let audio: AudioContext | undefined
@@ -29,7 +31,7 @@ function notify() {
 }
 
 function read() {
-  const data: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
+  const data: unknown = JSON.parse(stores.timers.raw() ?? '[]')
   if (!Array.isArray(data) || !data.every(isTimer)) throw new Error('Invalid timers')
   return data as Timer[]
 }
@@ -49,7 +51,7 @@ async function commit(edit: (rows: Timer[]) => Timer[]) {
   function write() {
     const rows = read()
     const next = edit(rows)
-    if (next !== rows) localStorage.setItem(key, JSON.stringify(next))
+    if (next !== rows) stores.timers.write(next)
     timers = next
     storageFailed = false
   }
@@ -93,7 +95,11 @@ export function chime() {
 }
 function update(t: Timer, edit: (item: Timer) => Timer) {
   return commit((rows) =>
-    rows.map((item) => (item.id === t.id && item.runId === t.runId ? edit(item) : item)),
+    rows.map((item) =>
+      item.id === t.id && item.runId === t.runId && canUseLocal(item, localOwner.id, 'write')
+        ? edit(item)
+        : item,
+    ),
   )
 }
 async function deliver(t: Timer) {
@@ -102,7 +108,13 @@ async function deliver(t: Timer) {
 }
 const resending = new Set<string>()
 export async function retry(t: Timer) {
-  if (t.state !== 'finished' || !t.webhook || resending.has(t.runId)) return
+  if (
+    !canUseLocal(t, localOwner.id, 'write') ||
+    t.state !== 'finished' ||
+    !t.webhook ||
+    resending.has(t.runId)
+  )
+    return
   resending.add(t.runId)
   try {
     let claimed = false
@@ -187,8 +199,13 @@ export function addTimer(config: TimerConfig) {
   return commit((rows) => [transition(timer, 'start', Date.now()), ...rows])
 }
 export function control(t: Timer, action: Parameters<typeof transition>[1] | 'delete') {
+  if (!canUseLocal(t, localOwner.id, 'write')) return Promise.resolve(false)
   if (action === 'start' && t.sound) void enableSound()
   if (action === 'delete')
-    return commit((rows) => rows.filter((row) => row.id !== t.id || row.runId !== t.runId))
+    return commit((rows) =>
+      rows.filter(
+        (row) => row.id !== t.id || row.runId !== t.runId || !canUseLocal(row, localOwner.id, 'write'),
+      ),
+    )
   return update(t, (item) => transition(item, action, Date.now()))
 }

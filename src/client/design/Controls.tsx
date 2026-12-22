@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode, useId, type ComponentPropsWithoutRef } from 'react'
 import page from '../page.module.css'
-import { key } from './model.ts'
+import { previewSize as previewSizeStore } from '../../data/storage.ts'
 import { Modal, Input as TextField, SegmentedControl } from '@deepseek-ai/dsh-client-ui-primitives'
 import s from './design.module.css'
 export { Button } from '@deepseek-ai/dsh-client-ui-primitives'
@@ -64,10 +64,11 @@ export function Dialog({
 
 type PreviewSize = 'small' | 'medium' | 'large'
 export function usePreviewSize(zh: boolean, gallery: 'designs' | 'templates') {
-  const previewSizeKey = key + (gallery === 'templates' ? '.templates' : '') + '.preview-size'
+  const store = previewSizeStore(gallery)
+  const previewSizeKey = store.key
   function readSize(): PreviewSize {
     try {
-      const stored = localStorage.getItem(previewSizeKey)
+      const stored = store.read()
       if (stored === 'small' || stored === 'large') return stored
     } catch {
       /* Storage is optional. */
@@ -83,7 +84,7 @@ export function usePreviewSize(zh: boolean, gallery: 'designs' | 'templates') {
   function resizePreviews(next: PreviewSize) {
     setPreviewSize(next)
     try {
-      localStorage.setItem(previewSizeKey, next)
+      store.write(next)
       window.dispatchEvent(new Event(previewSizeKey))
     } catch {
       // Keep the preference for this session only.

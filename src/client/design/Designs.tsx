@@ -1,3 +1,4 @@
+import { stores } from '../../data/storage.ts'
 import { GelLibrary } from './GelLibrary.tsx'
 import { applyTemplate, preferredLane, removeReference, templateTitle } from './gelTemplates.ts'
 import { recordEdit, stepHistory, type DesignHistory } from './history.ts'
@@ -12,7 +13,6 @@ import { Board } from './Board.tsx'
 import {
   colors,
   defaults,
-  key,
   kinds,
   load,
   make,
@@ -86,7 +86,7 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
     set(next)
     if (source.error) return
     try {
-      localStorage.setItem(key, JSON.stringify(next))
+      stores.designs.write(next)
       fail(false)
     } catch {
       fail(true)

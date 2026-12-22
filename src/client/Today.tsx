@@ -1,3 +1,4 @@
+import { stores } from '../data/storage.ts'
 import { useEffect, useState } from 'react'
 import { Button, Dialog, Input, Segments } from './design/Controls.tsx'
 import { localTime, calendarKey, offsetDay, readAppointments } from './calendarModel.ts'
@@ -10,6 +11,7 @@ import {
   todoKey,
   type Todo,
 } from './todayModel.ts'
+import { canUseLocal } from '../data/access.ts'
 import { localOwner } from './members.ts'
 import { TimerForm, TimerLine, useTimers } from './Timers.tsx'
 import { clockText } from './timerModel.ts'
@@ -52,7 +54,13 @@ export function Today({
   }, [])
   function save(todo: Todo, action: 'add' | 'edit' | 'delete' = 'edit') {
     const current = readTodos()
-    if (!current) return warn(true)
+    const stored = current?.find((i) => i.id === todo.id)
+    if (
+      !current ||
+      !canUseLocal(todo, localOwner.id, 'write') ||
+      (action === 'add' ? !!stored : !stored || !canUseLocal(stored, localOwner.id, 'write'))
+    )
+      return warn(true)
     const next =
       action === 'add'
         ? [todo, ...current]
@@ -60,7 +68,7 @@ export function Today({
           ? current.filter((i) => i.id !== todo.id)
           : current.map((i) => (i.id === todo.id ? todo : i))
     try {
-      localStorage.setItem(todoKey, JSON.stringify(next))
+      stores.todos.write(next)
       setTodos(next)
       warn(false)
       edit(null)

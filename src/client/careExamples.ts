@@ -8,8 +8,8 @@ import {
   type Registry,
 } from './careModel.ts'
 
-export const exampleKey = careKey + '.examples.v1'
-export const modeKey = careKey + '.mode'
+export { exampleKey, modeKey } from '../data/keys.ts'
+import { modeKey } from '../data/keys.ts'
 
 export function initialExampleMode(storage: Pick<Storage, 'getItem'>) {
   const mode = storage.getItem(modeKey)

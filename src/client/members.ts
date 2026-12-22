@@ -1,11 +1,10 @@
-// IDs are stable across language changes and edits to a member's display name.
-export type Member = { id: string; role: 'owner' | 'editor' | 'viewer'; name: string }
-export const localOwner: Member = { id: 'local-owner', role: 'owner', name: '' }
+import { canUseLocal } from '../data/access.ts'
+import { localOwner, type Member, type Owned } from '../data/identity.ts'
+export { localOwner, type Member, type Owned } from '../data/identity.ts'
 export const members: Member[] = [localOwner]
-export type Owned = { ownerId: string; participantIds?: string[] }
 
 export function belongsTo(item: Owned, memberId: string) {
-  return item.ownerId === memberId || !!item.participantIds?.includes(memberId)
+  return canUseLocal(item, memberId, 'read')
 }
 
 export function memberLabel(id: string, zh: boolean) {

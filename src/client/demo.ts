@@ -1,37 +1,14 @@
-import {localOwner,type Owned} from './members.ts'
+import type { Stage, ProjectResult, Project, Material, Experiment, Picture } from '../data/projects.ts'
+export type { Stage, ProjectResult, Project, Allocation, Material, Experiment, Picture, Entry } from '../data/projects.ts'
+import {localOwner} from './members.ts'
 import { images } from './microscopy.ts'
 // In-memory fixtures only. Paths and file names are display values.
-export type Stage = 'planning'|'running'|'review'|'completed'|'stopped'
-export type ProjectResult = Owned & {
-  stage: Stage
-  conclusion: string
-  evidence: string[]
-  files: string[]
-  time: number
-}
-export type Project = Owned & {
-  id:string, name:string, path:string, intro:string, updated:number
-  responsible?:string
-  history:ProjectResult[]
-}
 export function lifecycle(stage:Stage,time:number,conclusion='',evidence:string[]=[],files:string[]=[]):ProjectResult {
   return {ownerId:localOwner.id,stage,time,conclusion,evidence,files}
 }
 export { active, isClosed } from './recordStatus.ts'
 export const currentResult=(project:Project)=>project.history[project.history.length-1]!
 
-export type Allocation = {qty:number,ready:boolean}
-export type Material = {
-  name:string,code:string,unit:string,locationText:string,allocations:(Allocation|null)[]
-}
-export type Experiment = Owned & {
-  goal:string,deliverable:string,phases:string[],materials:Material[]
-  id:string, project:string, name:string, updated:number, status:number, progress:number, summary:string,
-  completedOn?:string, start:string, end:string, plan:string, report:string, files:string[],
-  logs:Entry[], events:Entry[]
-}
-export type Picture = {src:string, name:string}
-export type Entry = Owned & {time:number, text:string, pictures?:Picture[]}
 // Use local calendar dates for both timestamped logs and date-only plan boundaries.
 export function calendarDay(time:number){
   const d = new Date(time)

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { responsibleKey, withResponsible } from '../src/client/sampleResponsible.ts'
 
 test('adding a sample responsible field keeps other Lab settings and is idempotent', () => {
-  const existing = { key: 'source', label: 'Source', type: 'text' }
+  const existing = { key: 'source', label: 'Source', type: 'text' as const }
   const config = {
     sampleTypes: { general: { fields: [existing] }, other: { fields: [] } },
     equipment: [existing],
@@ -14,7 +14,7 @@ test('adding a sample responsible field keeps other Lab settings and is idempote
     ...config,
     sampleTypes: {
       ...config.sampleTypes,
-      general: { fields: [existing, { key: responsibleKey, label: '负责人', type: 'text' }] },
+      general: { fields: [existing, { key: responsibleKey, label: '负责人', type: 'text' as const }] },
     },
   })
   assert.equal(config.sampleTypes.general.fields.length, 1)

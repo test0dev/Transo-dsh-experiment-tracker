@@ -1,23 +1,10 @@
+import { stores } from '../data/storage.ts'
+export { calendarKey } from '../data/keys.ts'
+import type { Appointment, ScheduleItem, CalendarView } from '../data/planning.ts'
+export type { Appointment, ScheduleItem, CalendarView, CalendarState } from '../data/planning.ts'
 import { active, openProject } from './recordStatus.ts'
 import type { Experiment, Project, Stage } from './demo.ts'
-import { belongsTo, localOwner, type Owned } from './members.ts'
-
-export const calendarKey = 'transo.experiment-tracker.calendar.v1'
-export type Appointment = Owned & {
-  id: string
-  title: string
-  start: string
-  end: string
-  allDay: boolean
-  projectId?: string
-  notes: string
-}
-export type ScheduleItem = Appointment & {
-  kind: 'project' | 'experiment' | 'personal'
-  experimentId?: string
-  stage?: Stage
-  status?: number
-}
+import { belongsTo, localOwner } from './members.ts'
 
 const stagePriority: Record<Stage, number> = {
   running: 1,
@@ -34,13 +21,6 @@ export function calendarPriority(item: Pick<ScheduleItem, 'kind' | 'stage' | 'st
   return stagePriority[stage ?? 'planning']
 }
 
-export type CalendarView = 'dayGridMonth' | 'timeGridWeek' | 'timeGridDay'
-export type CalendarState = {
-  day: string
-  view: CalendarView
-  projectId: string
-  layers: ScheduleItem['kind'][]
-}
 export const pad = (v: number) => String(v).padStart(2, '0')
 export function localDate(d: Date) {
   return [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join('-')
@@ -112,11 +92,12 @@ export function schedule(
   memberId: string,
 ) {
   const entries: ScheduleItem[] = personal.map((a) => ({ ...a, kind: 'personal' }))
+  const visible = experiments.filter((e) => belongsTo(e, memberId))
   const openIds = new Set<string>()
   for (const p of projects) {
-    if (!openProject(p)) continue
+    if (!belongsTo(p, memberId) || !openProject(p)) continue
     openIds.add(p.id)
-    const period = projectPeriod(p, experiments)
+    const period = projectPeriod(p, visible)
     const opened = localDate(new Date(p.history[0]!.time))
     entries.push({
       kind: 'project',
@@ -132,7 +113,7 @@ export function schedule(
       allDay: true,
     })
   }
-  for (const e of experiments) {
+  for (const e of visible) {
     if (!openIds.has(e.project) || !active(e)) continue
     const period = experimentPeriod(e)
     if (!period) continue
@@ -161,7 +142,7 @@ export function validRange(a: Pick<Appointment, 'allDay' | 'start' | 'end'>) {
 }
 export function readAppointments(): Appointment[] | null {
   try {
-    const list: Appointment[] = JSON.parse(localStorage.getItem(calendarKey) ?? '[]')
+    const list: Appointment[] = JSON.parse(stores.appointments.raw() ?? '[]')
     if (
       !Array.isArray(list) ||
       !list.every(

@@ -16,7 +16,7 @@
     "lib",
     "examples",
     "cordis.patch.yml",
-    "docs",
+    "licenses",
     "src/client/images",
     "README.md",
     "LICENSE"

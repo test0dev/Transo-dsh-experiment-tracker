@@ -1,7 +1,8 @@
+import { careMode, stores } from '../data/storage.ts'
 import type { Project } from './demo.ts'
 import { ResponsibleField, ProjectField } from './LabReferenceFields.tsx'
 import { useRackDrag } from './useRackDrag.ts'
-import { careExamples, exampleKey, initialExampleMode, modeKey } from './careExamples.ts'
+import { careExamples, exampleKey, initialExampleMode } from './careExamples.ts'
 import { useState, useEffect } from 'react'
 import { Button, Dialog, Input, Segments } from './design/Controls.tsx'
 import {
@@ -25,10 +26,10 @@ type Tab = Kind | 'space'
 
 function load(key: string) {
   try {
-    let raw = localStorage.getItem(key)
+    const store = key === exampleKey ? stores.examples : stores.care
+    let raw = store.raw()
     if (key === exampleKey && raw === null) {
-      raw = JSON.stringify(careExamples())
-      localStorage.setItem(key, raw)
+      raw = store.write(careExamples(), null)
     }
     return { raw, db: parseRegistry(raw) }
   } catch {
@@ -94,7 +95,7 @@ export function Care({ zh, projects }: { zh: boolean; projects: Project[] }) {
         endDrag()
         warn('')
         try {
-          localStorage.setItem(modeKey, value)
+          careMode.write(value)
         } catch {
           /* Use session state when storage is unavailable. */
         }
@@ -117,8 +118,8 @@ export function Care({ zh, projects }: { zh: boolean; projects: Project[] }) {
   const visibleRacks = db.racks.filter((r) => rackFilter === 'all' || r.kind === rackFilter)
   function commit(change: (db: Registry) => Registry) {
     try {
-      if (localStorage.getItem(key) !== raw) throw Error('conflict')
-      localStorage.setItem(key, JSON.stringify(change(db)))
+      const store = examples ? stores.examples : stores.care
+      store.write(change(db), raw)
       if (rack && rackFilter !== 'all') filterRacks(rack.kind)
       close()
     } catch (e) {

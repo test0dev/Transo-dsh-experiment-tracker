@@ -1,14 +1,8 @@
-import type { CalendarView } from './calendarModel.ts'
+import { stores } from '../data/storage.ts'
+export { preferencesKey } from '../data/keys.ts'
+import type { Preferences } from '../data/local.ts'
+export type { Preferences } from '../data/local.ts'
 
-export type Preferences = {
-  home: 'projects' | 'today' | 'calendar' | 'resources' | 'care' | 'designs' | 'tools'
-  view: CalendarView
-  firstDay: 0 | 1
-  holidays: boolean
-  minutes: number
-  sound: boolean
-}
-export const preferencesKey = 'transo.experiment-tracker.preferences.v1'
 export const defaults: Preferences = {
   home: 'projects',
   view: 'timeGridWeek',
@@ -36,7 +30,7 @@ export function parsePreferences(value: unknown): Preferences {
 }
 export function preferences() {
   try {
-    return parsePreferences(JSON.parse(localStorage.getItem(preferencesKey) ?? '{}'))
+    return parsePreferences(JSON.parse(stores.preferences.raw() ?? '{}'))
   } catch {
     return defaults
   }

@@ -1,6 +1,10 @@
-import {localOwner,type Owned} from '../members.ts'
-export const kinds = ['plate', 'gel', 'flow', 'doc'] as const
-export type Kind = (typeof kinds)[number]
+import { stores } from '../../data/storage.ts'
+export { designKey as key } from '../../data/keys.ts'
+import type { Kind, Label, Well, GelFamily, GelTemplate, Gel, Design } from '../../data/design.ts'
+export type { Kind, Label, Well, GelFamily, GelTemplate, Gel, Design } from '../../data/design.ts'
+import { kinds } from '../../data/design.ts'
+export { kinds } from '../../data/design.ts'
+import { localOwner } from '../members.ts'
 export const colors = ['#20897f', '#5485cf', '#9872c3', '#df9060', '#d55d76', '#749e53', '#ccab48', '#64788e']
 export function colorInk(color: string) {
   const light =
@@ -35,21 +39,6 @@ export const sizes = {
   doc: [[0, 0]],
 } as const
 export const defaults = { plate: 4, gel: 2, flow: 1, doc: 0 }
-export type Label = {
-  name: string
-  color: string
-  stock?: number
-  stockUnit?: string
-  additionUL?: number
-  concentration?: string
-  numeratorUnit?: string
-  denominatorUnit?: string
-  note?: string
-  // Preserve legacy color metadata when saving existing designs.
-  colorGroupName?: string
-  colorGroupHex?: string
-}
-export type Well = { name?: string; color?: string; note?: string; sampled?: boolean; extra?: number[] }
 export function conditions(d: Design, i: number) {
   return [d.marks[i]!, ...(d.wells?.[i]?.extra ?? [])].filter(Boolean)
 }
@@ -127,26 +116,6 @@ function validWells(d: Design) {
     })
   )
 }
-export type GelFamily = 'protein' | 'nucleic'
-export type GelTemplate = {
-  ownerId?:string
-  id: string
-  family: GelFamily
-  name: string
-  brand: string
-  version: string
-  bands: { value: number; color: string; highlight: boolean }[]
-}
-export type Gel = {
-  template?: GelTemplate // Legacy, scale-only imports
-  references?: Record<number, GelTemplate>
-  family: GelFamily
-  scale: number[]
-  guides: number[]
-  kb: boolean
-  dark: boolean
-  annotations: boolean
-}
 export function newGel(family: GelFamily): Gel {
   return {
     family,
@@ -188,25 +157,7 @@ export function validScale(values: number[]) {
     values.every((x, i) => Number.isFinite(x) && x > 0 && x <= 1e8 && (i === 0 || values[i - 1]! > x))
   )
 }
-export type Design = Owned & {
-  plate?: { code?: string; owner?: string; date?: string; finalUL?: number; extraPercent?: number }
-  wells?: Record<number, Well>
-  wellLabelMode?: boolean
-  gel?: Gel
-  id: string
-  kind: Kind
-  name: string
-  updated: number
-  pinned: boolean
-  rows: number
-  cols: number
-  marks: number[]
-  labels: Label[]
-  rowNames: string[]
-  colNames: string[]
-  notes: string
-}
-export const key = 'transo.experiment-tracker.design.v1'
+
 export function sizeLabel(kind: Kind, r: number, c: number, zh: boolean) {
   return kind === 'plate'
     ? r * c + (zh ? ' 孔' : ' wells')
@@ -307,7 +258,7 @@ export function removeLabel(d: Design, i: number) {
 }
 export function load(zh: boolean): { items: Design[]; error: boolean } {
   try {
-    const raw = localStorage.getItem(key)
+    const raw = stores.designs.raw()
     if (raw === null) return { items: initial(zh), error: false }
     const items: Design[] = JSON.parse(raw)
     if (

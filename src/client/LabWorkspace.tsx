@@ -1,9 +1,10 @@
+import { stores } from '../data/storage.ts'
 import type { Project } from './demo.ts'
 import { LabPage, TrackerProjects } from './vendor/lab.js'
 import { useState, type ReactNode } from 'react'
 import { Segments, Input, usePreviewSize } from './design/Controls.tsx'
 import { modules } from './ModuleNav.tsx'
-import { preferences, preferencesKey, type Preferences } from './preferences.ts'
+import { preferences, type Preferences } from './preferences.ts'
 import s from './labWorkspace.module.css'
 
 export const labSlot = 'transo.experiments.lab'
@@ -113,7 +114,7 @@ function PreferencesPanel({ zh, onView }: { zh: boolean; onView: ViewChange }) {
   function update(patch: Partial<Preferences>) {
     const next = { ...prefs, ...patch }
     try {
-      localStorage.setItem(preferencesKey, JSON.stringify(next))
+      stores.preferences.write(next)
       set(next)
       fail(false)
       if (patch.view) onView(patch.view)

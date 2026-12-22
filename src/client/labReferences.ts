@@ -1,5 +1,6 @@
+import type { PeopleConfig } from '../data/lab.ts'
 // Project choices come directly from Tracker. Only people are maintained in Lab.
-export async function readPeople(signal: AbortSignal): Promise<string[]> {
+export async function readPeople(signal: AbortSignal): Promise<PeopleConfig['people']> {
   const response = await fetch('/api/transo-lab-materials/cmd', {
     method: 'POST',
     headers: { 'content-type': 'application/json', accept: 'application/json' },

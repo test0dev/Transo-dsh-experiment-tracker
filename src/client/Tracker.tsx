@@ -1,5 +1,5 @@
 import {CreateProjectDialog} from './CreateProjectDialog.tsx'
-import {loadProjects,saveProject} from './projectStore.ts'
+import {loadProjects,saveProject} from '../data/projectStore.ts'
 import {Care} from './Care.tsx'
 import {LabWorkspace,type RenderLab} from './LabWorkspace.tsx'
 import {preferences} from './preferences.ts'

@@ -1,3 +1,7 @@
+import { stores } from '../data/storage.ts'
+export { todoKey } from '../data/keys.ts'
+import type { Todo, BriefItem } from '../data/planning.ts'
+export type { Todo, BriefItem } from '../data/planning.ts'
 import type { Experiment, Project } from './demo.ts'
 import {
   localTime,
@@ -11,17 +15,9 @@ import { belongsTo, localOwner, type Owned } from './members.ts'
 import { openProject, active } from './recordStatus.ts'
 import type { Timer } from './timerModel.ts'
 
-export type Todo = Owned & {
-  id: string
-  title: string
-  date: string
-  experimentId?: string
-  completed?: string
-}
-export const todoKey = 'transo.experiment-tracker.todos.v1'
 export function readTodos(): Todo[] | null {
   try {
-    const rows: unknown = JSON.parse(localStorage.getItem(todoKey) ?? '[]')
+    const rows: unknown = JSON.parse(stores.todos.raw() ?? '[]')
     if (
       !Array.isArray(rows) ||
       !rows.every(
@@ -69,18 +65,6 @@ export function timerOnDay(t: Timer, day: string) {
   if (t.state === 'running') return true
   if (t.state === 'finished') return localDate(new Date(t.deadline)) === day
   return t.changedAt !== undefined && localDate(new Date(t.changedAt)) === day
-}
-
-export type BriefItem = {
-  title: string
-  label: string
-  detail?: string
-  rank: number
-  progress?: number
-  due?: string
-  context?: string
-  todo?: Todo
-  timer?: Timer
 }
 
 export function focusWithTimers(rows: BriefItem[], timers: Timer[], zh: boolean) {
@@ -133,6 +117,9 @@ export function dayBrief(
   const next = offsetDay(day, 1)
   const rows: BriefItem[] = []
   const mine = (x: Owned) => belongsTo(x, localOwner.id)
+  projects = projects.filter(mine)
+  const visibleProjects = new Set(projects.map((p) => p.id))
+  experiments = experiments.filter((e) => mine(e) && visibleProjects.has(e.project))
   const onDay = (time: number) => localDate(new Date(time)) === day
   for (const a of [...appointments].sort((a, b) => a.start.localeCompare(b.start))) {
     if (!mine(a) || a.start >= next || a.end <= (a.allDay ? day : day + 'T00:00')) continue
@@ -167,7 +154,7 @@ export function dayBrief(
       rows.push({ title: todo.title, label: t('待办', 'To-do'), rank: 1 })
   }
   if (relative === -1) {
-    for (const e of experiments.filter(mine)) {
+    for (const e of experiments) {
       const logs = e.logs.filter((l) => mine(l) && onDay(l.time))
       if (e.completedOn === day || logs.length)
         rows.push({
@@ -178,7 +165,7 @@ export function dayBrief(
           rank: 0,
         })
     }
-    for (const p of projects.filter(mine)) {
+    for (const p of projects) {
       const update = p.history.findLast((h) => onDay(h.time))
       if (update)
         rows.push({ title: p.name, label: t('项目更新', 'Updated'), detail: update.conclusion, rank: 1 })
@@ -186,7 +173,7 @@ export function dayBrief(
   } else {
     const ongoing = new Map<string, string[]>()
     const openIds = new Set(projects.filter(openProject).map((p) => p.id))
-    for (const e of experiments.filter(mine)) {
+    for (const e of experiments) {
       if (!openIds.has(e.project) || !active(e) || !e.start || !e.end || e.start > day || e.start > e.end)
         continue
       const late = e.end < day

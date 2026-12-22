@@ -1,3 +1,4 @@
+import { stores } from '../../data/storage.ts'
 import {localOwner} from '../members.ts'
 import page from '../page.module.css'
 import { useState } from 'react'
@@ -10,7 +11,6 @@ import {
   builtins,
   defaultBand,
   readTemplates,
-  templateKey,
 } from './gelTemplates.ts'
 import s from './design.module.css'
 
@@ -68,7 +68,7 @@ export function GelLibrary({ zh, target, apply, back }: Props) {
     const next = items.filter((x) => x.id !== draft.id)
     if (value) next.unshift({...value,ownerId:value.ownerId??localOwner.id})
     try {
-      localStorage.setItem(templateKey, JSON.stringify(next))
+      stores.templates.write(next)
       set(next)
       close()
       if (isNew) search('')

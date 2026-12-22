@@ -1,4 +1,4 @@
-// Unmodified public micrographs and published figures. See docs/image-sources.md.
+// Unmodified public micrographs and published figures. See licenses/image-sources.md.
 import nuclei from './images/nuclei.png'
 import contours from './images/contours.png'
 import candidates from './images/candidates.png'

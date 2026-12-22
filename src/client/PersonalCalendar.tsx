@@ -1,3 +1,5 @@
+import { stores } from '../data/storage.ts'
+import { canUseLocal } from '../data/access.ts'
 import { preferences } from './preferences.ts'
 import { timerEndsOn } from './todayModel.ts'
 import type { Timer } from './timerModel.ts'
@@ -140,7 +142,7 @@ export function PersonalCalendar({
             ...a,
             priority: calendarPriority(a),
             kindOrder: a.kind === 'project' ? 0 : 1,
-            editable: a.kind === 'personal' && a.ownerId === localOwner.id,
+            editable: a.kind === 'personal' && canUseLocal(a, localOwner.id, 'write'),
             borderColor: color,
             backgroundColor: `color-mix(in srgb, ${color} 21%, var(--dsw-alias-bg-base))`,
             textColor: `color-mix(in srgb, ${color} 45%, var(--dsw-alias-label-primary))`,
@@ -214,11 +216,15 @@ export function PersonalCalendar({
   }
   function save(a: Appointment, remove = false) {
     const current = readAppointments()
+    const stored = current?.find((i) => i.id === a.id)
+    if (!canUseLocal(a, localOwner.id, 'write') || (stored && !canUseLocal(stored, localOwner.id, 'write'))) {
+      warn(t('没有修改此日程的权限', 'No permission to change this event'))
+      return false
+    }
     if (
       !current ||
       !personal ||
-      JSON.stringify(current.find((i) => i.id === a.id)) !==
-        JSON.stringify(personal.find((i) => i.id === a.id))
+      JSON.stringify(stored) !== JSON.stringify(personal.find((i) => i.id === a.id))
     ) {
       warn(
         t(
@@ -231,7 +237,7 @@ export function PersonalCalendar({
     const next = current.filter((i) => i.id !== a.id)
     if (!remove) next.push(a)
     try {
-      localStorage.setItem(calendarKey, JSON.stringify(next))
+      stores.appointments.write(next)
     } catch {
       warn(t('无法保存到本机', 'Could not save locally'))
       return false
@@ -461,7 +467,7 @@ export function PersonalCalendar({
             if (!a) return
             if (a.kind === 'personal') {
               const item = personal?.find((i) => i.id === a.id)
-              if (item?.ownerId === localOwner.id) edit(item)
+              if (item && canUseLocal(item, localOwner.id, 'write')) edit(item)
             } else {
               const project = projects.find((p) => p.id === a.projectId)
               if (!project) return
