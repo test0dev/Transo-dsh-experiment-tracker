@@ -2,7 +2,6 @@ node_modules/
 .DS_Store
 /labphytm/
 /docs/
-/lib/
 .env
 .env.*
 !.env.example

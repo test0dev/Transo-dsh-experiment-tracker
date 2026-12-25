@@ -1,6 +1,6 @@
 {
   "name": "@transo/transo-experiment-tracker",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "实验跟踪系统，关联 Protocol、湿实验记录与最终报告",
   "license": "MIT",
   "author": "Transo",
