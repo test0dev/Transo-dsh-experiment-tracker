@@ -1,8 +1,9 @@
+import { databaseName } from '../data/keys.ts'
 import { migrateTrackerCodes } from './trackerCodes.js'
 import { DatabaseSync } from 'node:sqlite'
 import { homedir } from 'node:os'
-import { join, dirname } from 'node:path'
-import { mkdirSync } from 'node:fs'
+import { join, dirname, basename } from 'node:path'
+import { existsSync, mkdirSync, renameSync } from 'node:fs'
 import { normalizeCode, validCode, protocolCodeAllocator } from '../data/designCode.ts'
 
 export const trackerDirectory = join(homedir(), '.transo', 'experiment-tracker')
@@ -38,12 +39,34 @@ function migrateCodes(db) {
   }
 }
 
-// Keep the original filename so existing templates, favorites and revisions stay in place.
-export function database(file = join(trackerDirectory, 'protocols.sqlite')) {
+// Recover pending writes under the old name before moving the single database file.
+function migrateDatabaseFile(file) {
+  if (basename(file) !== databaseName || existsSync(file)) return
+  const legacy = join(dirname(file), 'protocols.sqlite')
+  if (!existsSync(legacy)) return
+  const db = new DatabaseSync(legacy)
+  try {
+    db.exec('PRAGMA busy_timeout=4000')
+    if (db.prepare('PRAGMA journal_mode=DELETE').get().journal_mode !== 'delete')
+      throw Error('Cannot close the legacy SQLite journal')
+    db.exec('BEGIN EXCLUSIVE')
+    if (db.prepare('PRAGMA quick_check').get().quick_check !== 'ok')
+      throw Error('Legacy database integrity check failed')
+    db.exec('COMMIT')
+  } finally {
+    db.close()
+  }
+  if (existsSync(file) || ['-wal', '-shm', '-journal'].some(s => existsSync(legacy + s) || existsSync(file + s)))
+    throw Error('Database migration blocked by another database or active journal')
+  renameSync(legacy, file)
+}
+
+export function database(file = join(trackerDirectory, databaseName)) {
   let db
   function open() {
     if (db) return db
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 })
+    migrateDatabaseFile(file)
     const connection = new DatabaseSync(file)
     try {
       connection.exec(`

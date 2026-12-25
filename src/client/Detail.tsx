@@ -152,7 +152,7 @@ export function Detail({openSop,timers,onDeleted,current:e,change,labels,t,targe
     {timers}
     {section!==2&&e.status!==3&&<div className={e.status===4?css.closedBrief:css.brief}>
       <strong>{e.status===4?t('终止说明','Stopped'):t('当前进展','Progress')}</strong>
-      <span>{e.summary||t('暂无进展说明','No progress summary')}</span>
+      <div><RecordMarkdown text={e.summary||t('暂无进展说明','No progress summary')} zh={zh}/></div>
     </div>}
     {action&&<div className={css.detailAction}>
       <Button variant="primary" onClick={()=>edit(action)}>{action==='note'&&(draft.text||draft.pictures.length)?t('继续写日志','Resume log'):titles[action]}</Button>

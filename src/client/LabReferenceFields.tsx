@@ -1,7 +1,7 @@
 import css from './page.module.css'
 import { useEffect, useState } from 'react'
 import { readPeople } from './labReferences.ts'
-import type { Project } from './demo.ts'
+import { projectLabel, type Project } from '../data/projects.ts'
 import { Input } from './design/Controls.tsx'
 
 export function ResponsibleField({
@@ -111,7 +111,7 @@ export function ProjectField({
         {value && !projects.some((p) => p.id === value) && <option value={value}>{value}</option>}
         {projects.map((p) => (
           <option key={p.id} value={p.id}>
-            {p.name} · {p.id.slice(0, 8)}
+            {projectLabel(p)}
           </option>
         ))}
       </select>

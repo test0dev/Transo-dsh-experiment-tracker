@@ -1,5 +1,7 @@
 import { localOwner } from './identity.ts'
 
+export const databaseName = 'exp_tracker.db'
+
 // Existing V1 key strings are part of the on-disk contract.
 const root = 'transo.experiment-tracker.'
 export const calendarKey = root + 'calendar.v1'

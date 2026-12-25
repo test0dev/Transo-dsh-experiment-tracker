@@ -1,4 +1,4 @@
-import { RecordMarkdown } from './RecordMarkdown.tsx'
+import { RecordMarkdown, recordSummary } from './RecordMarkdown.tsx'
 import {ResponsibleField} from './LabReferenceFields.tsx'
 import {useState,type FormEvent} from 'react'
 import {Button,Modal,Tag} from '@deepseek-ai/dsh-client-ui-primitives'
@@ -95,7 +95,7 @@ export function Outcomes({project,rows,zh,openFile,openEvidence,edit}:Context & 
       {!result.files.length&&<small>{t('暂未选取项目文件','No files selected')}</small>}
       <h3>{t('依据实验','Supporting experiments')}</h3>
       {evidence.map(e=><button key={e.id} className={css.result} onClick={()=>openEvidence(e)}>
-        <span>{e.code??e.id}　{e.name}<small>{e.summary}</small></span>
+        <span>{e.code??e.id}　{e.name}<small>{recordSummary(e.summary)}</small></span>
         <small>{e.report?t('查看报告','Report'):t('查看日志','Logs')} ›</small>
       </button>)}
       {!evidence.length&&<small>{t('暂未关联实验','No experiments selected')}</small>}

@@ -35,6 +35,10 @@ export type Project = Owned & {
   history: ProjectResult[]
 }
 
+export function projectLabel(project: Pick<Project, 'name' | 'code'>) {
+  return project.code ? project.name + ' · ' + project.code : project.name
+}
+
 /** 某个实验阶段的材料需求量和备齐状态。 */
 export type Allocation = { qty: number; ready: boolean }
 

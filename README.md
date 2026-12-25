@@ -37,7 +37,7 @@ pnpm build
 
 ## 本地存储与升级
 
-业务数据由插件宿主保存到 `~/.transo/experiment-tracker/protocols.sqlite`。沿用原模板库文件名，原有模板、收藏和版本号继续有效。相同系统账号下的工作区共用这个库。备份时先退出宿主，复制整个 `~/.transo/experiment-tracker/` 目录，包含日志图片和数据库。
+业务数据由插件宿主保存到 `~/.transo/experiment-tracker/exp_tracker.db`。首次启动时自动将旧库 `protocols.sqlite` 更名，保留实验记录、模板、收藏和版本号。已有新库时优先使用新库，不覆盖已有文件。相同系统账号下的工作区共用这个库。备份时先退出宿主，复制整个 `~/.transo/experiment-tracker/` 目录，包含日志图片和数据库。
 
 - 首次启动客户端时，按旧版键导入项目、示例负责人、设计、Marker / Ladder、日程、待办、倒计时和饲养培养档案。导入与成功标记在同一事务中提交。旧版浏览器数据保留，设计内容迁至文件，其余记录继续写入 SQLite。回退旧版只能看到迁移前的数据。
 - 无效的键会单独列出，原值保留，其他键照常导入。修复旧值后重启可重试。列表以整份列表为迁移单元。若多个浏览器配置共用同一宿主，已迁移的键不会从另一个配置再次导入。
@@ -78,7 +78,7 @@ pnpm build
 
 「实验管理 → 模板库」默认打开实验方案。内置目录和插图随插件发布，来源说明见 [CATALOG.md](resources/protocols/CATALOG.md)。从模板详情选择「复制为个人模板」，或新建模板后点击「保存模板」。撤销归档时在来源中选择「已归档」。编辑中切换模块会保留页面，关闭或重载前请先保存。详情页可切换正文、JSON 和 Markdown。删除个人模板需确认，删除后不可恢复。
 
-个人方案模板和收藏保存在运行插件的宿主用户目录 `~/.transo/experiment-tracker/protocols.sqlite`，采用本机单用户存储。相同系统账号下的工作区共用此库。没有自动导入独立版数据，也无需启动独立版服务。Marker / Ladder 沿用已有本地数据，电泳编辑器仍可直接选择模板。
+个人方案模板和收藏保存在运行插件的宿主用户目录 `~/.transo/experiment-tracker/exp_tracker.db`，采用本机单用户存储。相同系统账号下的工作区共用此库。没有自动导入独立版数据，也无需启动独立版服务。Marker / Ladder 沿用已有本地数据，电泳编辑器仍可直接选择模板。
 
 修改后运行 `pnpm typecheck`、`pnpm test` 和 `pnpm build`。发布时须包含 `resources/protocols`。
 

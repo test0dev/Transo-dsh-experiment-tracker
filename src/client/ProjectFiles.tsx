@@ -52,7 +52,7 @@ function Overview({project,rows,entries,zh,select}:{project:Project,rows:Experim
   ] as const
   return <article className={css.overview}>
     <h2>{t('项目概览','Project overview')}</h2>
-    <p>{project.intro||t('暂无项目描述','No project description')}</p>
+    <RecordMarkdown text={project.intro||t('暂无项目描述','No project description')} zh={zh}/>
     <div className={css.stats}>{stats.map(([label,count])=><div key={label}><small>{label}</small><b>{count}</b></div>)}</div>
     {result.conclusion&&<><h3>{resultLabel(result,zh)}</h3><RecordMarkdown text={result.conclusion} zh={zh}/></>}
     {result.files.map(path=><button className={css.link} key={path} title={path} onClick={()=>select(path)}><FileTypeIcon path={path} size={17}/>{basename(path)}</button>)}

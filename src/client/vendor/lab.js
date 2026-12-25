@@ -1,3 +1,5 @@
+import { databaseName } from '../../data/keys.ts';
+import { projectLabel } from '../../data/projects.ts';
 import {labRoutes as ROUTES} from '../../data/labRoutes.ts';
 import { responsibleKey, withResponsible } from "../sampleResponsible.ts";
 import registrationStyles from "../registration.module.css";
@@ -299,8 +301,8 @@ const enCopy = {
 	"settings.plugin-info-is-unavailable": "Plugin info is unavailable",
 	"settings.preset-types-and-fields-added": "Preset types and fields added (nothing overwritten)",
 	"settings.problems": "Problems",
-	"settings.project-code": "Project code",
-	"settings.project-codes-tag-the-owner": "Project codes tag the owner of samples, stock issues and equipment use.",
+	"settings.project-code": "Project number",
+	"settings.project-codes-tag-the-owner": "Project numbers tag the owner of samples, stock issues and equipment use.",
 	"settings.projects": "Projects",
 
 	"settings.reference-data": "Reference data",
@@ -651,8 +653,8 @@ const zhCopy = {
 	"settings.plugin-info-is-unavailable": "无法读取插件信息",
 	"settings.preset-types-and-fields-added": "已补全预设类型与字段（不覆盖已有）",
 	"settings.problems": "发现问题",
-	"settings.project-code": "项目代码",
-	"settings.project-codes-tag-the-owner": "项目代码用于标记样品、领用与设备使用的归属。",
+	"settings.project-code": "项目编号",
+	"settings.project-codes-tag-the-owner": "项目编号用于标记样品、领用与设备使用的归属。",
 	"settings.projects": "项目",
 
 	"settings.reference-data": "基础数据",
@@ -1079,9 +1081,13 @@ const NONE = {
 /** Project picker when projects are configured, free text otherwise. */
 // Tracker supplies the canonical project IDs and labels for the embedded Lab view.
 export const TrackerProjects = createContext([]);
+function projectNumber(lab, id) {
+  const project = lab.schema?.trackerProjects?.find(p => p.id === id);
+  return project?.code || project?.name || id;
+}
 function projectField(schema, extra = {}) {
   const projects = schema?.trackerProjects ?? [];
-  const options = [NONE, ...projects.map(p => ({value:p.id, label:p.name + " · " + p.id.slice(0,8)}))];
+  const options = [NONE, ...projects.map(p => ({value:p.id, label:projectLabel(p)}))];
   if (extra.initial && !options.some(o => o.value === extra.initial))
     options.push({value: extra.initial, label: extra.initial});
   return {key:"project", label:t("samples.project"), kind:"select", options, ...extra};
@@ -4823,7 +4829,7 @@ function EquipmentDetail({ id, lab, onClose }) {
 					[t("equipment.category"), eq.category],
 					[t("equipment.location"), eq.locationText],
 					[t("equipment.owner"), eq.owner],
-					[t("equipment.current-use"), open === void 0 ? "" : `${open.user}${open.projectId === void 0 ? "" : ` · ${open.projectId}`} · ${formatDateTime(open.startedAt)}`],
+					[t("equipment.current-use"), open === void 0 ? "" : `${open.user}${open.projectId === void 0 ? "" : ` · ${projectNumber(lab, open.projectId)}`} · ${formatDateTime(open.startedAt)}`],
 					[t("equipment.retire-reason"), eq.retireReason],
 					[t("equipment.note"), eq.note],
 					...(schema?.customFields.equipment ?? []).map((d) => [d.label, eq.fields[d.key] === void 0 ? "" : String(eq.fields[d.key])])
@@ -4903,7 +4909,7 @@ function EquipmentDetail({ id, lab, onClose }) {
 						className: S.list,
 						children: reservations.map((r) => /* @__PURE__ */ jsx(Row, {
 							title: `${formatDateTime(r.start)} → ${formatDateTime(r.end)}`,
-							meta: `${r.user}${r.projectId === void 0 ? "" : ` · ${r.projectId}`}`,
+							meta: `${r.user}${r.projectId === void 0 ? "" : ` · ${projectNumber(lab, r.projectId)}`}`,
 							end: /* @__PURE__ */ jsx(Button, {
 								size: "sm",
 								variant: "ghost",
@@ -4920,7 +4926,7 @@ function EquipmentDetail({ id, lab, onClose }) {
 					children: [usage.length === 0 && /* @__PURE__ */ jsx(Empty, { text: t("equipment.no-records-yet") }), /* @__PURE__ */ jsx("div", {
 						className: S.list,
 						children: usage.map((u) => /* @__PURE__ */ jsx(Row, {
-							title: `${u.user}${u.projectId === void 0 ? "" : ` · ${u.projectId}`}`,
+							title: `${u.user}${u.projectId === void 0 ? "" : ` · ${projectNumber(lab, u.projectId)}`}`,
 							meta: `${formatDateTime(u.startedAt)} → ${u.endedAt === void 0 ? t("equipment.in-use") : formatDateTime(u.endedAt)}${u.purpose === void 0 ? "" : ` · ${u.purpose}`}`
 						}, u.id))
 					})]
@@ -5523,7 +5529,7 @@ function MaterialDetail({ id, lab, expiringDays, onClose }) {
 						className: S.list,
 						children: transactions.map((tx) => /* @__PURE__ */ jsx(Row, {
 							title: `${txLabel(tx.type)} ${tx.qty > 0 ? "+" : ""}${formatQty(tx.qty)} ${material.baseUnit}`,
-							meta: `${formatDateTime(tx.createdAt)} · ${tx.createdBy}${tx.projectId === void 0 ? "" : ` · ${tx.projectId}`}${tx.note === void 0 ? "" : ` · ${tx.note}`}`,
+							meta: `${formatDateTime(tx.createdAt)} · ${tx.createdBy}${tx.projectId === void 0 ? "" : ` · ${projectNumber(lab, tx.projectId)}`}${tx.note === void 0 ? "" : ` · ${tx.note}`}`,
 							end: /* @__PURE__ */ jsxs("span", {
 								className: S.metaInline,
 								children: [
@@ -5894,7 +5900,7 @@ function MaterialsView({ lab, initialDetail }) {
 					children: [
 						a.pendingApprovals.map((ap) => /* @__PURE__ */ jsx(Row, {
 							title: `${t("materials.approval")} ${ap.id}: ${formatQty(ap.inputQty)} ${ap.unit}`,
-							meta: `${ap.materialId} · ${ap.batchId} · ${ap.createdBy}${ap.projectId === void 0 ? "" : ` · ${ap.projectId}`}`,
+							meta: `${ap.materialId} · ${ap.batchId} · ${ap.createdBy}${ap.projectId === void 0 ? "" : ` · ${projectNumber(lab, ap.projectId)}`}`,
 							end: /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx(Button, {
 								size: "sm",
 								variant: "primary",
@@ -6488,7 +6494,7 @@ function SampleDetail({ id, lab, tree, onClose, onOpen }) {
 					[t("samples.position"), sample.locationPath],
 					[t("equipment.owner"), sample.fields[responsibleKey]],
 					[t("samples.holder"), sample.holder],
-					[t("samples.project"), sample.projectId],
+					[t("samples.project"), projectNumber(lab, sample.projectId)],
 					[t("materials.quantity"), sample.quantity === void 0 ? "" : `${String(sample.quantity)} ${sample.unit ?? ""}`],
 					[t("equipment.note"), sample.note],
 					[t("samples.discard-reason"), sample.discardReason],
@@ -7398,7 +7404,7 @@ function SettingsView({ lab, info, operator, onOperator, embeddedCategory }) {
 									/* @__PURE__ */ jsx(Setting, {
 										title: t("settings.storage-index"),
 										description: t("settings.the-fridge-cabinet-shelf-position"),
-										below: /* @__PURE__ */ jsx("span", { children: "protocols.sqlite" })
+										below: /* @__PURE__ */ jsx("span", { children: databaseName })
 									})
 								] })
 							}),
@@ -7434,7 +7440,7 @@ function SettingsView({ lab, info, operator, onOperator, embeddedCategory }) {
               children: jsx(DataTable, {
                 label: t("settings.projects"), rows: trackerProjects, rowKey: p => p.id, empty: t("settings.not-configured"),
                 columns: [
-                  {key:"id", header:t("settings.project-code"), narrow:true, render:p=>p.id.slice(0,8)},
+                  {key:"code", header:t("settings.project-code"), narrow:true, render:p=>p.code || "—"},
                   {key:"name", header:isZhActive()?"项目名称":"Project", render:p=>p.name},
                   {key:"owner", header:isZhActive()?"负责人":"Responsible", render:p=>p.responsible || (isZhActive()?"我":"Me")}
                 ]

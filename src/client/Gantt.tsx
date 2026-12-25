@@ -73,7 +73,7 @@ export function Gantt({all,rows,open,labels,zh,query}:{query:string,rows:Experim
             <button type="button" className={css.identity} onClick={()=>open(e)}>
               <span className={css.meta}><span>{e.code??e.id}</span><ExperimentStatus status={e.status} labels={labels}/></span>
               <strong>{e.name}</strong>
-              {e.summary&&<small>{e.summary}</small>}
+              {e.summary&&<small>{recordSummary(e.summary)}</small>}
               {hit&&![e.code??e.id,e.name,e.summary].includes(hit)&&<small className={css.hit}>{t('匹配','Match')} · {recordSummary(logSummary(hit))}</small>}
             </button>
             <div className={css.plot}>

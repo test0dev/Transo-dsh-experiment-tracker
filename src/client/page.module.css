@@ -92,8 +92,8 @@
 .identity:hover strong {color:var(--blue)}
 .identity:focus-visible {outline-offset:-2px}
 .brief {padding:12px 16px;display:flex;gap:6px 16px;flex-wrap:wrap;border-radius:var(--dsw-radius-md);background:color-mix(in srgb,var(--blue) 6%,var(--dsw-alias-bg-base));font-size:13px}
-.brief strong {color:var(--blue)}
-.brief span {flex:1 1 240px;min-width:0}
+.brief>strong {color:var(--blue)}
+.brief>span,.brief>div {flex:1 1 240px;min-width:0}
 .meta {display:flex;align-items:center;gap:9px;margin-bottom:4px;color:var(--muted);font-size:12px}
 .meta>span:first-child {font-variant-numeric:tabular-nums;letter-spacing:.025em}
 .identity .hit {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -180,6 +180,7 @@
 .closedBrief>strong{flex:none;color:var(--muted)}
 .mobileLabel{display:none}
 .closedBrief>span{white-space:pre-wrap}
+.closedBrief>div{min-width:0;flex:1}
 .outcome{display:grid;grid-template-columns:minmax(0,2fr) minmax(245px,1fr);gap:32px}
 .outcome aside{border-left:1px solid var(--line);padding-left:24px}
 .outcome h3{margin:24px 0 4px;font-weight:500;font-size:14px}

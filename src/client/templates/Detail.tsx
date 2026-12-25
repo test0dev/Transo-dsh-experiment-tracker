@@ -14,7 +14,8 @@ import {
 } from '../../data/protocol/model.ts'
 import { template, artUrl, type Personal } from './library.ts'
 import { markdownPreview, jsonPreview, sectionNames } from '../../data/protocol/preview.ts'
-import { MarkdownText, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
+import { RecordMarkdown } from '../RecordMarkdown.tsx'
+import { Menu } from '@deepseek-ai/dsh-client-ui-primitives'
 import page from '../page.module.css'
 import s from './templates.module.css'
 
@@ -37,7 +38,7 @@ function DrawingPreview({ drawing, zh }: { drawing: Drawing; zh: boolean }) {
     set(src)
     return () => URL.revokeObjectURL(src)
   }, [model, zh])
-  if (model?.kind === 'doc') return <p>{model.notes}</p>
+  if (model?.kind === 'doc') return <RecordMarkdown text={model.notes} zh={zh}/>
   if (!mapping) {
     const summary = model && designSummary(model, zh)
     return (
@@ -310,7 +311,7 @@ export function Detail({
             }
           />
         ) : i === 8 && figures.length && !b.sections[i]?.trim() ? null : (
-          <p>{b.sections[i] || '—'}</p>
+          <RecordMarkdown text={b.sections[i] || '—'} zh={zh}/>
         )}
         {i === 8 && designFigures()}
         {b.blocks
@@ -321,7 +322,7 @@ export function Detail({
               {k.kind === 'image' ? (
                 <img src={k.data} alt={k.caption} />
               ) : k.kind === 'text' ? (
-                <p>{k.data}</p>
+                <RecordMarkdown text={k.data} zh={zh}/>
               ) : (
                 <div className={s.table}>
                   <table>
@@ -527,13 +528,7 @@ export function Detail({
                       anchors.current[i] = el
                     }}
                   >
-                    <MarkdownText
-                      text={text}
-                      labels={{
-                        code: { copyLabel: t('复制', 'Copy'), copiedLabel: t('已复制', 'Copied') },
-                        footnotes: t('脚注', 'Footnotes'),
-                      }}
-                    />
+                    <RecordMarkdown text={text} zh={zh}/>
                     {i === 8 && designFigures()}
                   </div>
                 ))}

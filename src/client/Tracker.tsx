@@ -41,8 +41,8 @@ function ProjectSummary({rows,zh}:{rows:Experiment[],zh:boolean}){
   const late=next&&(next.end.includes('T')?next.end<=localTime(new Date()):next.end<date(today()))
   const count=zh?`共 ${rows.length} 项实验，${ongoing.length} 项进行中。`:`${ongoing.length} of ${rows.length} experiments active. `
   const suggestion=next?(zh
-    ? `${next.code??next.id} ${late?'已超过计划结束日，建议核对进度。':'计划于 '+next.end.slice(5).replace('-','/').replace('T',' ')+' 结束。'}${next.summary}`
-    : `${next.code??next.id} ${late?'is past its target date. Review progress.':'is due '+next.end.replace('T',' ')+'.'} ${next.summary}`)
+    ? `${next.code??next.id} ${late?'已超过计划结束日，建议核对进度。':'计划于 '+next.end.slice(5).replace('-','/').replace('T',' ')+' 结束。'}${recordSummary(next.summary)}`
+    : `${next.code??next.id} ${late?'is past its target date. Review progress.':'is due '+next.end.replace('T',' ')+'.'} ${recordSummary(next.summary)}`)
     : ongoing.length?(zh?'进行中的实验暂未排期。':'No target dates set.'):''
   return <div className={css.brief}>
     <strong>{zh?'项目小结':'Project summary'}</strong>
@@ -172,7 +172,7 @@ export function Tracker({zh,actions,target:request,consumed}:{zh:boolean,actions
     <button key={e.id} className={css.result} onClick={()=>open(e,search)}>
       <span><strong>{e.name}</strong>　<ExperimentStatus status={e.status} labels={labels}/>
       <small>{projects.find(p=>p.id===e.project)?.name} / {e.code??e.id} · {stamp(e.updated)}</small>
-      {search?recordSummary(logSummary(match(e,search)?.[0]??e.summary)):e.summary}</span><span>{e.progress}%　›</span>
+      {search?recordSummary(logSummary(match(e,search)?.[0]??e.summary)):recordSummary(e.summary)}</span><span>{e.progress}%　›</span>
     </button>)
   const listing=global?[]:searchProjects(term).map(r=>r.p).filter(p=>!stageFilter||stageFilter===currentResult(p).stage).map(p=>{
     const all=forProject(p.id)
@@ -308,7 +308,7 @@ export function Tracker({zh,actions,target:request,consumed}:{zh:boolean,actions
       </Tabs></>:!current?<>
         {projectTab===1?null:result&&isClosed(result.stage)?<div className={css.closedBrief}>
           <strong>{stageLabel(result.stage,zh)} · {date(calendarDay(phaseStart?.time??result.time))}</strong>
-          <span>{projectTab===2? t('已收录 '+result.files.length+' 份成果文件，关联 '+result.evidence.length+' 项实验。',result.files.length+' files · '+result.evidence.length+' supporting experiments'):result.conclusion}</span>
+          <span>{projectTab===2? t('已收录 '+result.files.length+' 份成果文件，关联 '+result.evidence.length+' 项实验。',result.files.length+' files · '+result.evidence.length+' supporting experiments'):recordSummary(result.conclusion)}</span>
         </div>:<ProjectSummary rows={rows} zh={zh}/>}
         {editingProject&&<StageEditor project={project} rows={rows} zh={zh} close={()=>setEditingProject(false)} save={async (next,responsible,memberNames)=>{
           if(!await storeProject({...project,responsible,memberNames,updated:next.time,history:[...project.history,next]}))return

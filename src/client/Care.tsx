@@ -51,7 +51,7 @@ export function Care({ zh, projects, destination }: { destination?: import('../d
   const key = examples ? exampleKey : careKey
   const [snapshot, setSnapshot] = useState(() => load(key))
   const record = snapshot?.db.records.find(r => r.id === destination?.id)
-  const [tab, select] = useState<Tab>(destination?.entity === 'rack' ? 'space' : record?.kind ?? 'animal')
+  const [tab, select] = useState<Tab>(destination?.entity === 'rack' ? 'space' : record?.kind ?? 'space')
   const [query, search] = useState(record?.code ?? '')
   const [rackFilter, filterRacks] = useState<Kind | 'all'>('all')
   const [filter, setFilter] = useState(examples || record ? 'all' : 'active')
@@ -192,7 +192,7 @@ export function Care({ zh, projects, destination }: { destination?: import('../d
         <Segments<Tab>
           label={t('饲养与培养', 'Animal & cell care')}
           value={tab}
-          options={[...kinds, { value: 'space', label: t('空间管理', 'Spaces') }]}
+          options={[{ value: 'space', label: t('空间管理', 'Spaces') }, ...kinds]}
           onChange={(v) => {
             warn('')
             select(v)

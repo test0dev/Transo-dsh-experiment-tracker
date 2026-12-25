@@ -53,7 +53,7 @@ export function checkTracker(protocols, dir, report, fix, registry) {
   const issue = (check, id, message, severity = 'error', fixed = false) =>
     issues.push({ check, entity: 'tracker', id, message, severity, fixed })
   for (const row of db.prepare('PRAGMA integrity_check').all()) {
-    if (row.integrity_check !== 'ok') issue('sqlite', 'protocols.sqlite', row.integrity_check)
+    if (row.integrity_check !== 'ok') issue('sqlite', keys.databaseName, row.integrity_check)
   }
   const projects = new Map(),
     experiments = new Map(),
