@@ -1,3 +1,4 @@
+import { buildSearch } from '../data/search.ts'
 import { careMode, stores } from '../data/storage.ts'
 import type { Project } from './demo.ts'
 import { ResponsibleField, ProjectField } from './LabReferenceFields.tsx'
@@ -37,21 +38,23 @@ function load(key: string) {
   }
 }
 
-export function Care({ zh, projects }: { zh: boolean; projects: Project[] }) {
+export function Care({ zh, projects, destination }: { destination?: import('../data/database.ts').SearchHit; zh: boolean; projects: Project[] }) {
   const t = (cn: string, en: string) => (zh ? cn : en)
   const [examples, showExamples] = useState(() => {
+    if (destination) return false
     try {
-      return initialExampleMode(localStorage)
+      return initialExampleMode({getItem:key=>key===careKey?stores.care.raw():careMode.read()})
     } catch {
       return false
     }
   })
   const key = examples ? exampleKey : careKey
   const [snapshot, setSnapshot] = useState(() => load(key))
-  const [tab, select] = useState<Tab>('animal')
-  const [query, search] = useState('')
+  const record = snapshot?.db.records.find(r => r.id === destination?.id)
+  const [tab, select] = useState<Tab>(destination?.entity === 'rack' ? 'space' : record?.kind ?? 'animal')
+  const [query, search] = useState(record?.code ?? '')
   const [rackFilter, filterRacks] = useState<Kind | 'all'>('all')
-  const [filter, setFilter] = useState(examples ? 'all' : 'active')
+  const [filter, setFilter] = useState(examples || record ? 'all' : 'active')
   const [entry, edit] = useState<Entry>()
   const [rack, configure] = useState<Rack>()
   const { dragging, target, start, move, drop, endDrag, suppressClick } = useRackDrag()
@@ -116,10 +119,10 @@ export function Care({ zh, projects }: { zh: boolean; projects: Project[] }) {
     )
   const { db, raw } = snapshot
   const visibleRacks = db.racks.filter((r) => rackFilter === 'all' || r.kind === rackFilter)
-  function commit(change: (db: Registry) => Registry) {
+  async function commit(change: (db: Registry) => Registry) {
     try {
-      const store = examples ? stores.examples : stores.care
-      store.write(change(db), raw)
+      if (examples) stores.examples.write(change(db), raw)
+      else await stores.care.save(change(db), raw)
       if (rack && rackFilter !== 'all') filterRacks(rack.kind)
       close()
     } catch (e) {
@@ -148,12 +151,8 @@ export function Care({ zh, projects }: { zh: boolean; projects: Project[] }) {
   const occupied = new Map(db.records.filter((i) => i.rack).map((i) => [i.rack + '/' + i.slot, i]))
   const names = new Map(projects.map((p) => [p.id, p.name]))
   const rackCodes = new Map(db.racks.map((r) => [r.id, r.code]))
-  const list = db.records.filter(
-    (i) =>
-      i.kind === tab &&
-      (filter === 'all' ||
-        (filter === 'unassigned' ? !i.archived && !i.rack : i.archived === (filter === 'archived'))) &&
-      [
+  const matching = query.trim() ? buildSearch(db.records.map(i=>({
+    id:i.id,title:i.name,code:i.code,i,text:[
         i.code,
         i.name,
         i.responsible,
@@ -162,8 +161,10 @@ export function Care({ zh, projects }: { zh: boolean; projects: Project[] }) {
         rackCodes.get(i.rack) ?? '',
         locationOf(db, i),
         i.note,
-      ].some((v) => v.toLowerCase().includes(query.trim().toLowerCase())),
-  )
+    ].join(' ')
+  })))(query).map(hit=>hit.i) : db.records
+  const list = matching.filter(i=>i.kind===tab && (filter==='all' ||
+    (filter==='unassigned' ? !i.archived&&!i.rack : i.archived===(filter==='archived'))))
   const actions = {
     create: t('登记', 'Registered'),
     move: t('位置变更', 'Moved'),
@@ -366,7 +367,7 @@ export function Care({ zh, projects }: { zh: boolean; projects: Project[] }) {
               onChange={(e) => search(e.target.value)}
             />
           </div>
-          {list.length ? (
+          {query.trim() || filter !== 'active' || db.records.some(item => item.kind === tab) ? (
             <div>
               <div className={s.row}>
                 <span>{t('编号 / 名称', 'Code / Name')}</span>
@@ -393,19 +394,13 @@ export function Care({ zh, projects }: { zh: boolean; projects: Project[] }) {
             </div>
           ) : (
             <div className={s.empty}>
-              <strong>
-                {query || filter !== 'active'
-                  ? t('没有匹配的档案', 'No matching records')
-                  : t('暂无' + kindName(tab) + '档案', 'No records yet')}
-              </strong>
-              {!query && filter === 'active' && (
-                <small>
-                  {t(
-                    '可先登记档案，稍后在空间管理中建立架位图。',
-                    'Register now and set up a rack later in Spaces.',
-                  )}
-                </small>
-              )}
+              <strong>{t('暂无' + kindName(tab) + '档案', 'No records yet')}</strong>
+              <small>
+                {t(
+                  '可先登记档案，稍后在空间管理中建立架位图。',
+                  'Register now and set up a rack later in Spaces.',
+                )}
+              </small>
             </div>
           )}
         </>

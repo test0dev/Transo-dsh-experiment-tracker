@@ -1,4 +1,6 @@
 import { test } from 'node:test'
+import { wellReadings, readingSeries, cellReading, readingColor } from '../src/client/design/readings.ts'
+import { notesText } from '../src/client/design/notes.ts'
 import assert from 'node:assert/strict'
 import {
   plateSample,
@@ -247,6 +249,21 @@ test('plate names and notes stay independent from legacy groups', () => {
   })
 })
 
+test('reading tiles and marquee selection use the full cell center without the layout caption offset', () => {
+  const d = plateSample(true)
+  const view = { scale: 1.4, x: -30, y: 18 }
+  for (const width of [372, 722]) {
+    const grid = plateGrid(d, width, 395, true)
+    assert.equal(grid.offset, 0)
+    assert.ok(plateGrid(d, width, 395).offset > 0)
+    for (const i of [0, 40, 95]) {
+      const x = view.x + view.scale * (grid.left + (i % d.cols + 0.5) * grid.dx)
+      const y = view.y + view.scale * (grid.top + (Math.floor(i / d.cols) + 0.5) * grid.dy)
+      assert.deepEqual(wellsInBox(d, grid, view, { left: x - 1, top: y - 1, width: 2, height: 2 }), [i])
+    }
+  }
+})
+
 test('marquee uses visible well centers at every plate size after zoom and pan', () => {
   for (const size of sizes.plate.keys()) {
     const d = make('plate', '', true, size)
@@ -310,5 +327,65 @@ test('gel marquee excludes reference rails and selects lane centers', () => {
       }),
       [0, 1, 12, 13],
     )
+  }
+})
+
+test('legacy notes have readable headings and bullets without changing Markdown or times', () => {
+  const rendered = notesText('【示例】\r\n目的：展示\n· 第一项\n• 第二项\n12:30\nhttps://example.org')
+  assert.match(rendered, /^\*\*示例\*\*/)
+  assert.match(rendered, /\*\*目的\*\*　展示/)
+  assert.match(rendered, /- 第一项\n- 第二项\n12:30\nhttps:\/\/example.org$/)
+  const markdown = '## 示例\n```\n标签：内容\n```'
+  assert.equal(notesText(markdown), markdown)
+})
+
+test('plate comparison separates units and repeated readings, retaining zero and missing wells', () => {
+  const d = plateSample(true)
+  assert.deepEqual(readingSeries(d).map(s => s.values.size), [82, 82])
+  d.wells = {
+    0: { readings: [
+      { metric: 'X', value: 0, unit: 'AU' },
+      { metric: 'X', value: 9, unit: 'AU' },
+      { metric: 'X', value: 10, unit: 'mV' },
+    ] },
+    2: { readings: [{ metric: 'Y', value: 4 }, { metric: 'X', value: -3, unit: 'AU' }] },
+  }
+  const series = readingSeries(d)
+  assert.deepEqual(series.map(row => row.label), ['X (AU) #1', 'X (AU) #2', 'X (mV)', 'Y'])
+  const x = series[0]!
+  assert.deepEqual([x.min, x.max], [-3, 0])
+  assert.equal(x.values.get(0), 0)
+  assert.equal(x.values.get(1), undefined)
+  assert.equal(series[1]!.values.get(0), 9)
+  assert.notEqual(readingColor(x, 0), readingColor(x, -3))
+  assert.match(readingColor(series[1]!, 9), /^#[0-9a-f]{6}$/)
+  assert.equal(cellReading(0.5650000000000001, 28), '0.565')
+  assert.notEqual(cellReading(0.00000004, 28), '0')
+})
+
+test('legacy readings only use explicit note segments and respect edits and deletions', () => {
+  const note = '空白（稀释液 100 μL）· 复孔 R2 · 模拟读数 14.7 a.u.'
+  const d = plateSample(true)
+  d.wells = { 0: { note }, 1: { note: '色卡 S01 · 复孔 R1 · 模拟读数 0 a.u.' } }
+  const before = JSON.stringify(d)
+  const [series] = readingSeries(d)
+  assert.equal(series?.label, '模拟读数 (a.u.)')
+  assert.equal(series?.fromNotes, true)
+  assert.deepEqual([...series!.values], [[0, 14.7], [1, 0]])
+  assert.equal(JSON.stringify(d), before)
+  assert.deepEqual(wellReadings({ note: 'S01 · 100 μL · 复孔 R2 · 读数待测' }), [])
+  assert.deepEqual(wellReadings({ note, readings: [] }), [])
+  const readings = [{ metric: 'X', value: 1 }]
+  assert.deepEqual(wellReadings({ note, readings }), readings)
+})
+
+test('library examples have two simulated metrics per marked position without populating new designs', () => {
+  for (const zh of [true, false]) {
+    for (const d of initial(zh)) {
+      if (d.kind === 'doc') continue
+      assert.deepEqual(readingSeries(d).map(row => row.values.size), [countMarks(d), countMarks(d)])
+      assert.match(d.notes, /模拟|Simulated/)
+      assert.equal(readingSeries(make(d.kind, 'empty', zh, 0)).length, 0)
+    }
   }
 })

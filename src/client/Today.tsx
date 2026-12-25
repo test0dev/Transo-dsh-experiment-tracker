@@ -1,14 +1,16 @@
+import { recordSummary } from './RecordMarkdown.tsx'
+import type { ReactNode } from 'react'
+import type { SearchHit } from '../data/database.ts'
 import { stores } from '../data/storage.ts'
 import { useEffect, useState } from 'react'
 import { Button, Dialog, Input, Segments } from './design/Controls.tsx'
-import { localTime, calendarKey, offsetDay, readAppointments } from './calendarModel.ts'
+import { localTime, offsetDay, readAppointments } from './calendarModel.ts'
 import {
   focusWithTimers,
   compareTimers,
   dayBrief,
   durationHint,
   readTodos,
-  todoKey,
   type Todo,
 } from './todayModel.ts'
 import { canUseLocal } from '../data/access.ts'
@@ -25,16 +27,22 @@ export function Today({
   projects,
   experiments,
   showDay,
+  search,
+  destination,
+  toolRevision,
 }: {
+  destination?: SearchHit
+  search: ReactNode
   zh: boolean
   projects: Project[]
   experiments: Experiment[]
+  toolRevision: number
   showDay: (date: string) => void
 }) {
   const t = (cn: string, en: string) => (zh ? cn : en)
   const today = useLocalDay(),
     tomorrow = offsetDay(today, 1)
-  const [appointments, load] = useState(readAppointments)
+  const [appointments] = useState(readAppointments)
   const [todos, setTodos] = useState(readTodos)
   const [text, setText] = useState('')
   const [when, select] = useState<'today' | 'tomorrow'>('today')
@@ -44,15 +52,16 @@ export function Today({
   const [remove, ask] = useState(false)
   const [expanded, expand] = useState<string[]>([])
   const { items, failed } = useTimers()
+  useEffect(() => { setTodos(readTodos()) }, [toolRevision])
   useEffect(() => {
-    function sync(e: StorageEvent) {
-      if (!e.key || e.key === calendarKey) load(readAppointments())
-      if (!e.key || e.key === todoKey) setTodos(readTodos())
+    if (destination?.entity !== 'todo') return
+    const todo = readTodos()?.find(item => item.id === destination.id && item.ownerId === localOwner.id)
+    if (todo) {
+      ask(false)
+      edit(todo)
     }
-    window.addEventListener('storage', sync)
-    return () => window.removeEventListener('storage', sync)
-  }, [])
-  function save(todo: Todo, action: 'add' | 'edit' | 'delete' = 'edit') {
+  }, [destination])
+  async function save(todo: Todo, action: 'add' | 'edit' | 'delete' = 'edit') {
     const current = readTodos()
     const stored = current?.find((i) => i.id === todo.id)
     if (
@@ -68,7 +77,7 @@ export function Today({
           ? current.filter((i) => i.id !== todo.id)
           : current.map((i) => (i.id === todo.id ? todo : i))
     try {
-      stores.todos.write(next)
+      await stores.todos.save(next)
       setTodos(next)
       warn(false)
       edit(null)
@@ -117,6 +126,7 @@ export function Today({
           {t('查看今日日历', 'Open today')} ›
         </Button>
       </header>
+      {search}
       {!appointments && <p role="alert">{t('无法读取本机日程', 'Local events unavailable')}</p>}
       <div className={s.columns}>
         <div className={s.main}>
@@ -137,7 +147,7 @@ export function Today({
                     {lead.context && <small>{lead.context}</small>}
                     {lead.due && lead.due !== today && (
                       <small>
-                        {t('截止', 'Due')} {lead.due.slice(5).replace('-', '/')}
+                        {t('截止', 'Due')} {lead.due.slice(5).replace('-', '/').replace('T',' ')}
                       </small>
                     )}
                   </div>
@@ -184,7 +194,7 @@ export function Today({
                     <strong title={item.title}>{item.title}</strong>
                     {item.due && item.due !== today && (
                       <small>
-                        {t('截止', 'Due')} {item.due.slice(5).replace('-', '/')}
+                        {t('截止', 'Due')} {item.due.slice(5).replace('-', '/').replace('T',' ')}
                       </small>
                     )}
                   </div>
@@ -319,15 +329,16 @@ export function Today({
                     {delta === -1 ? t('暂无回顾记录', 'No activity recorded') : t('暂无安排', 'No plans')}
                   </p>
                 )}
-                {(all ? rows : rows.slice(0, 3)).map((r, i) => (
-                  <div key={i} className={s.brief}>
+                {(all ? rows : rows.slice(0, 3)).map((r, i) => {
+                  const detail = r.detail && recordSummary(r.detail)
+                  return <div key={i} className={s.brief}>
                     <div className={s.head}>
                       <strong title={r.title}>{r.title}</strong>
                       <span>{r.label}</span>
                     </div>
-                    {r.detail && <small title={r.detail}>{r.detail}</small>}
+                    {detail && <small title={detail}>{detail}</small>}
                   </div>
-                ))}
+                })}
                 {rows.length > 3 && (
                   <Button
                     size="sm"
@@ -379,7 +390,7 @@ export function Today({
               <option value="">{t('不关联', 'None')}</option>
               {experiments.map((e) => (
                 <option key={e.id} value={e.id}>
-                  {e.id} · {e.name}
+                  {e.code??e.id} · {e.name}
                 </option>
               ))}
             </select>

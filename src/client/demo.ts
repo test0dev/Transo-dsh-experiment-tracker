@@ -142,9 +142,9 @@ const experiments=[
     files:['02 显微影像/Q01/单细胞相位图.png','03 标注与质检/复核记录.md'],
     notes:[[8,'回看右侧细胞，亮区外侧的暗环在左下方最明显。最终图注将暗环标为待解释的边缘信号。',images.phase],[10,'背景中能看到斜向明暗条纹，空白区也存在，已登记为背景特征。',images.phase]]}),
 ]
-export const demo={projects,experiments,recent:['P0','EXP-038','P1']}
+export const demo={projects,experiments,recent:[] as string[]}
 export function match(e:Experiment,query:string){
-  const entries:[string,number][]=[[e.name,1],[e.id,1],[e.summary,1],[e.plan,0],[e.report,3]]
+  const entries:[string,number][]=[[e.name,1],[e.code??e.id,1],[e.summary,1],[e.plan,0],[e.report,3]]
   entries.push([e.goal,0],[e.deliverable,0])
   for(const m of e.materials)entries.push([[m.name,m.code,m.locationText].filter(Boolean).join(' · '),0])
   for(const f of e.files) entries.push([f,2])

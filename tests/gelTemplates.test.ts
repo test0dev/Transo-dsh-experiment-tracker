@@ -1,7 +1,10 @@
+import { encodeDesign, readDesign } from '../src/data/designFile.ts'
+import { designCsv } from '../src/client/design/designCsv.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   assign,
+  markerFreeSize,
   moveMarks,
   make,
   load,
@@ -66,7 +69,7 @@ for (const family of ['protein', 'nucleic'] as const) {
         configurable: true,
         value: { getItem: (k: string) => JSON.stringify(k === templateKey ? [item] : [next]) },
       })
-      assert.deepEqual(readTemplates(), [{ ...item, ownerId: "local-owner" }])
+      assert.deepEqual(readTemplates(), [{ ...item, ownerId: 'local-owner' }])
       assert.deepEqual(load(true), { error: false, items: [next] })
     } finally {
       if (old) Object.defineProperty(globalThis, 'localStorage', old)
@@ -145,5 +148,25 @@ for (const family of ['protein', 'nucleic'] as const) {
     assert.deepEqual(removeReference(two, 0).gel!.references, { 2: first })
     assert.equal(applyTemplate(two, first!, 0).cols, two.cols)
     assert.throws(() => applyTemplate(two, first!, -1))
+  })
+}
+
+for (const family of ['protein', 'nucleic'] as const) {
+  test(family + ' reference insertion keeps readings in the original lane and at their scale value', () => {
+    const d = make('gel', 'mock', true, 1, false, family)
+    const values = [{ metric: 'Mock', value: 0, unit: 'AU' }]
+    d.readings = { [2 * d.cols + 1]: values }
+    const next = { ...d, ...applyTemplate(d, builtins(family)[0]!, 1) }
+    assert.equal(next.cols, d.cols + 1)
+    assert.equal(markerFreeSize(next), next.rows * d.cols)
+    const row = next.gel!.scale.indexOf(d.gel!.scale[2]!)
+    assert(row >= 0)
+    assert.deepEqual(next.readings, { [row * next.cols + 2]: values })
+    assert.deepEqual(readDesign(encodeDesign(next), 'test.gel').readings, next.readings)
+    assert.throws(() => readDesign(encodeDesign({ ...next, readings: { 1: values } }), 'test.gel'))
+    const csv = designCsv(next, true)
+    assert(!csv.includes('"L2",'))
+    assert.equal(csv.trim().split('\n').length, 1 + next.rows * (next.cols - 1))
+    assert.equal(moveMarks(next, [row * next.cols + 2], row * next.cols + 2, row * next.cols + 1), undefined)
   })
 }

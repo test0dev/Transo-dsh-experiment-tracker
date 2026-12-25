@@ -1,15 +1,23 @@
 import { defaultBand, templateTitle } from './gelTemplates.ts'
-import { tick, unit, type Design } from './model.ts'
+import { tick, unit, readingText, type Design } from './model.ts'
 import type { svgPainter } from './svg.ts'
 
 export function gelGeometry(d: Design, w: number, h: number, mini: boolean) {
-  const left = mini ? 9 : 74,
-    top = mini ? 10 : Object.keys(d.gel?.references ?? {}).length ? 90 : 55
-  const right = mini ? 6 : d.gel?.family === 'protein' ? 35 : 14
+  const compact = !mini && w < 580
+  const left = mini ? 9 : compact ? 50 : 74,
+    top = mini ? 10 : Object.keys(d.gel?.references ?? {}).length && !compact ? 90 : 55
+  const right = mini ? 6 : compact ? 8 : d.gel?.family === 'protein' ? 35 : 14
   return { left, top, dx: (w - left - right) / d.cols, dy: (h - top - (mini ? 4 : 12)) / d.rows }
 }
 
-export function drawGel(p: ReturnType<typeof svgPainter>, d: Design, w: number, h: number, mini: boolean) {
+export function drawGel(
+  p: ReturnType<typeof svgPainter>,
+  d: Design,
+  w: number,
+  h: number,
+  mini: boolean,
+  drawReading?: (i: number, description: string, x: number, y: number, dx: number, dy: number) => void,
+) {
   const gel = d.gel!,
     dna = gel.family === 'nucleic',
     dark = gel.dark
@@ -45,15 +53,21 @@ export function drawGel(p: ReturnType<typeof svgPainter>, d: Design, w: number, 
       label('L' + (i + 1), x, 14, dx - 4, 12, ref ? accent : ink, false, 700)
       if (ref) {
         const title = dna ? 'Ladder' : 'Marker'
-        label(title, x, 30, dx - 6, 11, accent, false, 750)
+        label(dx < 42 ? title[0]! : title, x, 30, dx - 4, 11, accent, false, 750)
         const short = (value: string) => {
           const limit = Math.max(3, Math.floor((dx - 6) / 6))
           return value.length > limit ? value.slice(0, limit - 1) + '…' : value
         }
-        label(short(ref.brand || ref.name), x, 46, dx - 6, 10, ink, false, 600)
-        label(short(ref.brand ? ref.name : ref.version), x, 60, dx - 6, 10, ink)
+        if (top > 60) {
+          label(short(ref.brand || ref.name), x, 46, dx - 6, 10, ink, false, 600)
+          label(short(ref.brand ? ref.name : ref.version), x, 60, dx - 6, 10, ink)
+        }
         p.tooltip('L' + (i + 1) + ' · ' + title + ' · ' + templateTitle(ref), x - dx / 2, 0, dx, top)
-      } else if (name !== 'L' + String(i + 1).padStart(2, '0')) label(name, x, 30, dx - 4, 11, ink)
+      } else if (name !== 'L' + String(i + 1).padStart(2, '0')) {
+        const limit = Math.max(3, Math.floor(dx / 10))
+        label(name.length > limit ? name.slice(0, limit - 1) + '…' : name, x, 30, dx - 4, 11, ink)
+        p.tooltip(name, x - dx / 2, 0, dx, top)
+      }
     }
     box(
       x - 0.3 * dx,
@@ -71,12 +85,12 @@ export function drawGel(p: ReturnType<typeof svgPainter>, d: Design, w: number, 
       : gel.template
         ? gel.template.bands.find((b) => b.value === gel.scale[r])
         : defaultBand(gel.family, gel.scale[r]!, r)
-    if (!mini) label(tick(gel, r), left / 2 - 12, y, left - 35, 11, ink, false, band?.highlight ? 800 : 600)
+    if (!mini) label(tick(gel, r), rail / 2, y, rail - 4, 11, ink, false, band?.highlight ? 800 : 600)
     if (band) {
-      const tone = dna && dark ? '#83d6fa' : band.color
+      const tone = dna && dark && !band.highlight ? '#83d6fa' : band.color
       const thick = mini ? (band.highlight ? 2 : 1.3) : band.highlight ? 5 : 2.5
       box(rail, y - thick / 2, mini ? 5 : 12, thick, 1, tone)
-      if (!dna) box(end + 4, y - thick / 2, mini ? 2 : 13, thick, 1, tone)
+      if (!dna && (mini || w >= 580)) box(end + 4, y - thick / 2, mini ? 2 : 13, thick, 1, tone)
     }
     if (!mini && dna) box(left, y, end - left, 1, 0, dark ? '#203147' : '#e2eaf3')
     if (gel.guides.includes(r)) {
@@ -92,28 +106,33 @@ export function drawGel(p: ReturnType<typeof svgPainter>, d: Design, w: number, 
     const ref = refs[i % d.cols]
     const group = d.labels[m - 1]
     const value = tick(gel, Math.floor(i / d.cols)) + ' ' + unit(gel)
-    if (!mini)
-      p.cell(
-        i,
-        [
-          'L' + ((i % d.cols) + 1),
-          ref ? (dna ? 'Ladder' : 'Marker') + ' · ' + templateTitle(ref) : undefined,
-          value,
-          group?.name,
-        ]
-          .filter(Boolean)
-          .join(' · '),
-        x - dx / 2,
-        y - dy / 2,
-        dx,
-        dy,
-      )
+    if (!mini) {
+      const desc = [
+        'L' + ((i % d.cols) + 1),
+        d.colNames[i % d.cols],
+        ref ? (dna ? 'Ladder' : 'Marker') + ' · ' + templateTitle(ref) : undefined,
+        value,
+        group?.name,
+        ...(d.readings?.[i] ?? []).map(readingText),
+      ]
+        .filter(Boolean)
+        .join(' · ')
+      if (drawReading && !ref) return drawReading(i, desc, x, y, dx, dy)
+      p.cell(i, desc, x - dx / 2 + 2, y - dy / 2 + 2, dx - 4, dy - 4)
+    }
     if (ref) {
       const band = ref.bands.find((b) => b.value === gel.scale[Math.floor(i / d.cols)])
       if (band) {
         const height = mini ? (band.highlight ? 2 : 1.2) : band.highlight ? 6 : 3
-        box(x - dx * 0.32, y - height / 2, dx * 0.64, height, 1, dark && dna ? '#83d6fa' : band.color)
-        if (!mini)
+        box(
+          x - dx * 0.32,
+          y - height / 2,
+          dx * 0.64,
+          height,
+          1,
+          dark && dna && !band.highlight ? '#83d6fa' : band.color,
+        )
+        if (!mini && dx >= 32)
           label(
             tick(gel, Math.floor(i / d.cols)),
             x,
@@ -147,7 +166,7 @@ export function drawGel(p: ReturnType<typeof svgPainter>, d: Design, w: number, 
       } else {
         if (gel.annotations) label(short, x, y - gap, max, size - 1, ink)
         if (beside) label(value, x + dx * 0.23, y, dx * 0.46, size, ink, false, 600)
-        else label(value, x, y + gap, max, size, ink, false, 600)
+        else if (dx >= 44) label(value, x, y + gap, max, size, ink, false, 600)
       }
     }
   })

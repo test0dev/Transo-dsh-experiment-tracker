@@ -1,0 +1,2637 @@
+[
+  {
+    "id": "IM-P01",
+    "evidence": {
+      "label": "Western blot 蛋白免疫印迹",
+      "counts": [
+        154735,
+        140539,
+        72336,
+        1847
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22western+blot%22+OR+METHODS%3A%22western+blotting%22+OR+METHODS%3A%22western+blots%22+OR+METHODS%3A%22immunoblotting%22+OR+METHODS%3A%22immunoblot%22+OR+METHODS%3A%22immunoblots%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"western blot\" OR METHODS:\"western blotting\" OR METHODS:\"western blots\" OR METHODS:\"immunoblotting\" OR METHODS:\"immunoblot\" OR METHODS:\"immunoblots\")"
+    },
+    "title": "Western Blot",
+    "domain": "免疫学",
+    "group": "IM",
+    "axis": "按检测信号",
+    "methods": [
+      {
+        "id": "IM-P01-M01",
+        "name": "化学发光免疫印迹",
+        "en": "Chemiluminescent western blot",
+        "art": "IM-P01",
+        "overview": "抗体识别的蛋白信号以化学发光条带呈现。泳道、条带标注和原始图像共同描述检测结果。",
+        "refs": [
+          {
+            "title": "Protein Blotting Guide",
+            "url": "https://www.bio-rad.com/webroot/web/pdf/lsr/literature/Bulletin_2895.pdf#page=19",
+            "vendor": "Bio-Rad",
+            "sku": "",
+            "code": "Bulletin 2895",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P01-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "IM-P01-M02",
+        "name": "荧光免疫印迹",
+        "en": "Fluorescent western blot",
+        "art": "IM-P01",
+        "overview": "荧光免疫印迹将抗体识别信号记录在不同通道中。条带、通道与原始图像应一一对应。",
+        "refs": [
+          {
+            "title": "Protein Blotting Guide",
+            "url": "https://www.bio-rad.com/webroot/web/pdf/lsr/literature/Bulletin_2895.pdf#page=19",
+            "vendor": "Bio-Rad",
+            "sku": "",
+            "code": "Bulletin 2895",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P01-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "WB western blotting 蛋白质免疫印迹 免疫印迹",
+    "note": "WB 与免疫印迹可搜；样本电泳见 SDS-PAGE。",
+    "goal": "目标条带与泳道的对应",
+    "fields": "原始膜图、泳道编号、目标标注、检测通道",
+    "qc": "完整原图、参照标记和裁切说明",
+    "category": "文献高频",
+    "sample": "gel"
+  },
+  {
+    "id": "BC-P02",
+    "evidence": {
+      "label": "蛋白定量（比色或 A280）",
+      "counts": [
+        92211,
+        83386,
+        40928,
+        1155
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22BCA+assay%22+OR+METHODS%3A%22BCA+protein%22+OR+METHODS%3A%22bicinchoninic+acid%22+OR+METHODS%3A%22BCA+kit%22+OR+METHODS%3A%22BCA+method%22%29+OR+%28METHODS%3A%22Bradford+assay%22+OR+METHODS%3A%22Bradford+method%22+OR+METHODS%3A%22Bradford+protein%22+OR+METHODS%3A%22Bradford+reagent%22%29+OR+%28%28METHODS%3A%22absorbance+at+280+nm%22+OR+METHODS%3A%22A280%22+OR+METHODS%3A%22OD280%22%29+AND+%28METHODS%3A%22protein+concentration%22+OR+METHODS%3A%22protein+quantification%22%29%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"BCA assay\" OR METHODS:\"BCA protein\" OR METHODS:\"bicinchoninic acid\" OR METHODS:\"BCA kit\" OR METHODS:\"BCA method\") OR (METHODS:\"Bradford assay\" OR METHODS:\"Bradford method\" OR METHODS:\"Bradford protein\" OR METHODS:\"Bradford reagent\") OR ((METHODS:\"absorbance at 280 nm\" OR METHODS:\"A280\" OR METHODS:\"OD280\") AND (METHODS:\"protein concentration\" OR METHODS:\"protein quantification\")))"
+    },
+    "title": "总蛋白定量",
+    "domain": "生物化学",
+    "group": "BC",
+    "axis": "按测定原理",
+    "methods": [
+      {
+        "id": "BC-P02-M01",
+        "name": "BCA 法",
+        "en": "Bicinchoninic acid assay",
+        "art": "BC-P02",
+        "overview": "BCA 法以显色信号表征总蛋白含量。",
+        "refs": [
+          {
+            "title": "Pierce BCA Protein Assay Kit",
+            "url": "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/MAN0011430_Pierce_BCA_Protein_Asy_UG.pdf",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "23225 / 23227 / A65453",
+            "code": "MAN0011430",
+            "ver": "Rev. D",
+            "type": "试剂盒",
+            "method": 1,
+            "id": "BC-P02-M01-R0"
+          },
+          {
+            "title": "BCA 蛋白浓度测定试剂盒",
+            "url": "https://m.beyotime.com/Manual/P0012%20BCA%E8%9B%8B%E7%99%BD%E6%B5%93%E5%BA%A6%E6%B5%8B%E5%AE%9A%E8%AF%95%E5%89%82%E7%9B%92.pdf",
+            "vendor": "碧云天 Beyotime",
+            "sku": "P0012",
+            "code": "",
+            "ver": "",
+            "type": "试剂盒",
+            "method": 1,
+            "id": "BC-P02-M01-R1"
+          },
+          {
+            "title": "蛋白定量方法概览",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-assays-analysis/protein-assays.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "BC-P02-M01-R4"
+          },
+          {
+            "title": "Microplates Product Selection Guide",
+            "url": "https://catalog.corning.com/content/dam/corning/catalog/cls/documents/selection-guides/CLS-DD-081.pdf",
+            "vendor": "Corning",
+            "sku": "",
+            "code": "CLS-DD-081",
+            "ver": "",
+            "type": "耗材",
+            "method": 1,
+            "id": "BC-P02-M01-R5"
+          }
+        ]
+      },
+      {
+        "id": "BC-P02-M02",
+        "name": "Bradford 法",
+        "en": "Bradford assay",
+        "art": "BC-P02-M02",
+        "overview": "Bradford 法以染料与蛋白相互作用产生的颜色变化表征蛋白含量。",
+        "refs": [
+          {
+            "title": "Pierce Bradford Plus",
+            "url": "https://assets.thermofisher.com/TFS-Assets/LSG/manuals/MAN0011203_CoomassiePlus_Bradford_Asy_UG.pdf",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "23236",
+            "code": "MAN0011203",
+            "ver": "Rev. C.0",
+            "type": "试剂盒",
+            "method": 2,
+            "id": "BC-P02-M02-R2"
+          },
+          {
+            "title": "蛋白定量方法概览",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-assays-analysis/protein-assays.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "BC-P02-M02-R4"
+          }
+        ]
+      },
+      {
+        "id": "BC-P02-M03",
+        "name": "A280 紫外吸收法",
+        "en": "UV absorbance at 280 nm",
+        "art": "BC-P02-M03",
+        "overview": "A280 法依据蛋白的紫外吸收估算浓度，结果应注明估算依据。",
+        "refs": [
+          {
+            "title": "NanoDrop 2000 · User Manual",
+            "url": "https://documents.thermofisher.com/TFS-Assets/CAD/manuals/NanoDrop-2000-User-Manual-EN.pdf#page=37",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "仪器",
+            "method": 3,
+            "id": "BC-P02-M03-R3"
+          },
+          {
+            "title": "蛋白定量方法概览",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-assays-analysis/protein-assays.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "BC-P02-M03-R4"
+          }
+        ]
+      }
+    ],
+    "aliases": "蛋白质定量 双缩脲 BCA Bradford A280",
+    "note": "BCA 的微孔板版与试管版归入模板层。",
+    "goal": "总蛋白浓度",
+    "fields": "测定方法、响应值、浓度单位、换算依据",
+    "qc": "参考材料标识、读数范围和单位一致性",
+    "category": "文献高频",
+    "sample": "plate"
+  },
+  {
+    "id": "CB-P02",
+    "evidence": {
+      "label": "荧光核染色（DAPI / Hoechst）",
+      "counts": [
+        51412,
+        46889,
+        25857,
+        656
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22stained+with+DAPI%22+OR+METHODS%3A%22counterstained+with+DAPI%22+OR+METHODS%3A%22DAPI+staining%22+OR+METHODS%3A%22DAPI+was+used%22+OR+METHODS%3A%22Hoechst+33342%22+OR+METHODS%3A%22Hoechst+33258%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"stained with DAPI\" OR METHODS:\"counterstained with DAPI\" OR METHODS:\"DAPI staining\" OR METHODS:\"DAPI was used\" OR METHODS:\"Hoechst 33342\" OR METHODS:\"Hoechst 33258\")"
+    },
+    "title": "荧光核染色",
+    "domain": "细胞生物学",
+    "group": "CB",
+    "axis": "按标记对象",
+    "methods": [
+      {
+        "id": "CB-P02-M01",
+        "name": "DNA 荧光核染色",
+        "en": "Fluorescent nuclear staining",
+        "art": "CB-P02",
+        "overview": "核酸荧光信号勾勒细胞核的位置及形态，图像与通道标识共同描述该视野。",
+        "refs": [
+          {
+            "title": "DAPI Nucleic Acid Stain",
+            "url": "https://www.thermofisher.com/order/catalog/product/D1306",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "D1306",
+            "code": "",
+            "ver": "",
+            "type": "试剂盒",
+            "method": 0,
+            "id": "CB-P02-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "DAPI Hoechst 细胞核染色",
+    "note": "DAPI、Hoechst 为试剂标签，保留搜索入口。",
+    "goal": "细胞核荧光图像",
+    "fields": "视野编号、通道标识、原图、比例尺",
+    "qc": "原始通道与叠加图的对应",
+    "category": "文献高频",
+    "sample": "nuc"
+  },
+  {
+    "id": "BC-P01",
+    "evidence": {
+      "label": "SDS-PAGE 蛋白电泳",
+      "counts": [
+        117171,
+        105946,
+        54601,
+        1336
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22SDS-PAGE%22+OR+METHODS%3A%22SDS+polyacrylamide+gel+electrophoresis%22+OR+METHODS%3A%22sodium+dodecyl+sulfate+polyacrylamide+gel+electrophoresis%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"SDS-PAGE\" OR METHODS:\"SDS polyacrylamide gel electrophoresis\" OR METHODS:\"sodium dodecyl sulfate polyacrylamide gel electrophoresis\")"
+    },
+    "title": "SDS-PAGE",
+    "domain": "生物化学",
+    "group": "BC",
+    "axis": "按电泳原理",
+    "methods": [
+      {
+        "id": "BC-P01-M01",
+        "name": "SDS-PAGE",
+        "en": "SDS–polyacrylamide gel electrophoresis",
+        "art": "BC-P01",
+        "overview": "胶图以泳道组织样本，条带在泳道内的位置用于比较蛋白的表观分子质量。",
+        "refs": [
+          {
+            "title": "蛋白电泳概览",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-biology-learning-center/protein-biology-resource-library/pierce-protein-methods/overview-electrophoresis.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "BC-P01-M01-R0"
+          },
+          {
+            "title": "Protein Blotting Guide",
+            "url": "https://www.bio-rad.com/webroot/web/pdf/lsr/literature/Bulletin_2895.pdf#page=19",
+            "vendor": "Bio-Rad",
+            "sku": "",
+            "code": "Bulletin 2895",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "BC-P01-M01-R1"
+          }
+        ]
+      }
+    ],
+    "aliases": "SDS PAGE 蛋白电泳 蛋白质凝胶电泳",
+    "note": "还原状态与凝胶规格作为筛选条件。",
+    "goal": "蛋白分离图谱",
+    "fields": "泳道编号、样本代号、相对分子质量、原始胶图",
+    "qc": "参照泳道、图像完整性与标签对应关系",
+    "category": "文献高频",
+    "sample": "stain"
+  },
+  {
+    "id": "MB-P06",
+    "evidence": {
+      "label": "琼脂糖凝胶电泳",
+      "counts": [
+        67573,
+        58530,
+        32443,
+        571
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22agarose+gel+electrophoresis%22+OR+METHODS%3A%22agarose+gel%22+OR+METHODS%3A%22agarose+gels%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"agarose gel electrophoresis\" OR METHODS:\"agarose gel\" OR METHODS:\"agarose gels\")"
+    },
+    "title": "琼脂糖凝胶电泳",
+    "domain": "分子生物学",
+    "group": "MB",
+    "axis": "按分离介质",
+    "methods": [
+      {
+        "id": "MB-P06-M01",
+        "name": "琼脂糖凝胶电泳",
+        "en": "Agarose gel electrophoresis",
+        "art": "MB-P06",
+        "overview": "凝胶图像用迁移位置展示核酸片段的分布，泳道标注用于对应样本和参照。",
+        "refs": [
+          {
+            "title": "Agarose Gel Electrophoresis",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/dna-rna-purification-analysis/nucleic-acid-gel-electrophoresis/dna-electrophoresis/agarose-gel-electrophoresis.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P06-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "琼脂糖电泳 agarose gel 核酸电泳",
+    "note": "核酸种类和染料作为标签。",
+    "goal": "核酸片段图谱",
+    "fields": "泳道、片段标签、长度单位、原图文件",
+    "qc": "参照信息和 bp 或 kb 标记的一致性",
+    "category": "文献高频",
+    "sample": "dna"
+  },
+  {
+    "id": "IM-P05",
+    "evidence": {
+      "label": "流式免疫表型分析",
+      "counts": [
+        43644,
+        38574,
+        23932,
+        990
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22flow+cytometry%22+OR+METHODS%3A%22flow+cytometric%22+OR+METHODS%3A%22FACS%22%29+AND+%28METHODS%3A%22immunophenotyping%22+OR+METHODS%3A%22CD3%22+OR+METHODS%3A%22CD4%22+OR+METHODS%3A%22CD8%22+OR+METHODS%3A%22CD45%22+OR+METHODS%3A%22CD19%22+OR+METHODS%3A%22CD11b%22+OR+METHODS%3A%22cell+surface+markers%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"flow cytometry\" OR METHODS:\"flow cytometric\" OR METHODS:\"FACS\") AND (METHODS:\"immunophenotyping\" OR METHODS:\"CD3\" OR METHODS:\"CD4\" OR METHODS:\"CD8\" OR METHODS:\"CD45\" OR METHODS:\"CD19\" OR METHODS:\"CD11b\" OR METHODS:\"cell surface markers\"))"
+    },
+    "title": "流式免疫表型分析",
+    "domain": "免疫学",
+    "group": "IM",
+    "axis": "按检测任务",
+    "methods": [
+      {
+        "id": "IM-P05-M01",
+        "name": "流式细胞表面免疫表型分析",
+        "en": "Flow cytometric immunophenotyping",
+        "art": "IM-P05",
+        "overview": "单个事件的多通道信号构成群体分布图。统计结果取决于群体定义及分母。",
+        "refs": [
+          {
+            "title": "Flow Cytometry Fundamentals",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/cell-analysis/cell-analysis-learning-center/molecular-probes-school-of-fluorescence/flow-cytometry-basics/flow-cytometry-fundamentals/how-flow-cytometer-works.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "仪器",
+            "method": 0,
+            "id": "IM-P05-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "流式细胞术 FACS Flow cytometry",
+    "note": "抗体组合、通道数和仪器类型作为标签。",
+    "goal": "流式细胞群分布",
+    "fields": "样本、分组、标记通道、群体定义、数据文件",
+    "qc": "分组矩阵、分析版本和统计分母",
+    "category": "文献高频",
+    "sample": "flow"
+  },
+  {
+    "id": "BC-P03",
+    "evidence": {
+      "label": "总蛋白提取",
+      "counts": [
+        40382,
+        36457,
+        18149,
+        398
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22protein+extraction%22+OR+METHODS%3A%22protein+extracts%22+OR+METHODS%3A%22total+protein+was+extracted%22+OR+METHODS%3A%22total+proteins+were+extracted%22+OR+METHODS%3A%22total+protein+extraction%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"protein extraction\" OR METHODS:\"protein extracts\" OR METHODS:\"total protein was extracted\" OR METHODS:\"total proteins were extracted\" OR METHODS:\"total protein extraction\")"
+    },
+    "title": "蛋白质提取",
+    "domain": "生物化学",
+    "group": "BC",
+    "axis": "按提取目标",
+    "methods": [
+      {
+        "id": "BC-P03-M01",
+        "name": "总蛋白提取",
+        "en": "Total protein extraction",
+        "art": "BC-P03",
+        "overview": "总提取物对应原样本中的多种蛋白，记录需保留来源与提取物之间的关系。",
+        "refs": [
+          {
+            "title": "Cell Lysis and Fractionation",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-purification-isolation/cell-lysis-fractionation.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "BC-P03-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "BC-P03-M02",
+        "name": "亚细胞蛋白分级提取",
+        "en": "Subcellular protein fractionation",
+        "art": "BC-P03",
+        "overview": "分级结果按细胞组分区分，同一来源可能对应多份样本。",
+        "refs": [
+          {
+            "title": "Cell Lysis and Fractionation",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-purification-isolation/cell-lysis-fractionation.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "BC-P03-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "protein extraction 裂解",
+    "note": "按目标区分，样本来源另设标签。",
+    "goal": "蛋白样品来源与分级归属",
+    "fields": "原样本编号、组分名称、回收记录、留样编号",
+    "qc": "原样本与各组分编号的可追溯性",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "BC-P04",
+    "evidence": {
+      "label": "考马斯亮蓝染色",
+      "counts": [
+        16924,
+        14805,
+        8955,
+        194
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22Coomassie%22+OR+METHODS%3A%22Coomassie+brilliant+blue%22%29+AND+%28METHODS%3A%22stained%22+OR+METHODS%3A%22staining%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"Coomassie\" OR METHODS:\"Coomassie brilliant blue\") AND (METHODS:\"stained\" OR METHODS:\"staining\"))"
+    },
+    "title": "考马斯亮蓝染色",
+    "domain": "生物化学",
+    "group": "BC",
+    "axis": "按染色体系",
+    "methods": [
+      {
+        "id": "BC-P04-M01",
+        "name": "常规考马斯染色",
+        "en": "Conventional Coomassie staining",
+        "art": "BC-P04",
+        "overview": "考马斯染料使凝胶中的蛋白分布可见。图像保留条带位置、强度与背景信息。",
+        "refs": [
+          {
+            "title": "Imperial Protein Stain",
+            "url": "https://assets.thermofisher.com/TFS-Assets/LSG/manuals/MAN0011533_Imperial_Protein_Stain_UG.pdf",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "24615 / 24617",
+            "code": "MAN0011533",
+            "ver": "",
+            "type": "试剂盒",
+            "method": 0,
+            "id": "BC-P04-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "BC-P04-M02",
+        "name": "胶体考马斯染色",
+        "en": "Colloidal Coomassie staining",
+        "art": "BC-P04",
+        "overview": "胶体染色图像呈现蛋白条带和背景之间的反差。",
+        "refs": [
+          {
+            "title": "Imperial Protein Stain",
+            "url": "https://assets.thermofisher.com/TFS-Assets/LSG/manuals/MAN0011533_Imperial_Protein_Stain_UG.pdf",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "24615 / 24617",
+            "code": "MAN0011533",
+            "ver": "",
+            "type": "试剂盒",
+            "method": 0,
+            "id": "BC-P04-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "Coomassie CBB 考马斯",
+    "note": "入口限凝胶染色，溶液定量归入 Bradford。",
+    "goal": "凝胶染色图像",
+    "fields": "胶图编号、染色体系、原图位置、观察备注",
+    "qc": "背景均匀性、裁切说明和原始图像留存",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "BC-P05",
+    "evidence": {
+      "label": "体积排阻色谱（SEC）",
+      "counts": [
+        14218,
+        11995,
+        8495,
+        370
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22size+exclusion+chromatography%22+OR+METHODS%3A%22gel+filtration+chromatography%22+OR+METHODS%3A%22size+exclusion+HPLC%22+OR+METHODS%3A%22size+exclusion+high+performance+liquid+chromatography%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"size exclusion chromatography\" OR METHODS:\"gel filtration chromatography\" OR METHODS:\"size exclusion HPLC\" OR METHODS:\"size exclusion high performance liquid chromatography\")"
+    },
+    "title": "体积排阻色谱",
+    "domain": "生物化学",
+    "group": "BC",
+    "axis": "按分离原理",
+    "methods": [
+      {
+        "id": "BC-P05-M01",
+        "name": "体积排阻色谱（SEC）",
+        "en": "Size-exclusion chromatography",
+        "art": "BC-P05",
+        "overview": "体积排阻色谱图以峰的位置及面积表示样品组分的分布，峰号与收集编号可分别记录。",
+        "refs": [
+          {
+            "title": "色谱选型资料",
+            "url": "https://cdn.cytivalifesciences.com/api/public/content/digi-13947-pdf#page=2",
+            "vendor": "Cytiva",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "BC-P05-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "SEC gel filtration 凝胶过滤",
+    "note": "凝胶过滤为检索别名，柱型号挂在模板下。",
+    "goal": "分离峰与组分索引",
+    "fields": "图谱、峰编号、保留信息、组分位置",
+    "qc": "峰编号与收集记录的对应关系",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "BC-P06",
+    "evidence": {
+      "label": "丙二醛测定",
+      "counts": [
+        9204,
+        8530,
+        3383,
+        61
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22MDA+levels%22+OR+METHODS%3A%22MDA+content%22+OR+METHODS%3A%22malondialdehyde+levels%22+OR+METHODS%3A%22malondialdehyde+content%22+OR+METHODS%3A%22MDA+assay%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"MDA levels\" OR METHODS:\"MDA content\" OR METHODS:\"malondialdehyde levels\" OR METHODS:\"malondialdehyde content\" OR METHODS:\"MDA assay\")"
+    },
+    "title": "丙二醛测定",
+    "domain": "生物化学",
+    "group": "BC",
+    "axis": "按分析原理",
+    "methods": [
+      {
+        "id": "BC-P06-M01",
+        "name": "TBARS 比色法",
+        "en": "TBARS colorimetry",
+        "art": "BC-P06",
+        "overview": "TBARS 信号反映硫代巴比妥酸反应性物质，结果需要标明所采用的指标定义。",
+        "refs": [
+          {
+            "title": "Oxidative Stress Assays",
+            "url": "https://www.abcam.com/en-us/technical-resources/product-overview/oxidative-stress-assays-and-oxidative-stress-markers",
+            "vendor": "Abcam",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "BC-P06-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "BC-P06-M02",
+        "name": "MDA 色谱分析",
+        "en": "Chromatographic MDA analysis",
+        "art": "BC-P06-M02",
+        "overview": "色谱记录用指定峰的保留信息与响应值描述分析物。",
+        "refs": [
+          {
+            "title": "Oxidative Stress Assays",
+            "url": "https://www.abcam.com/en-us/technical-resources/product-overview/oxidative-stress-assays-and-oxidative-stress-markers",
+            "vendor": "Abcam",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "BC-P06-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "MDA TBARS",
+    "note": "标清检测对象，TBARS 信号不专属于 MDA。",
+    "goal": "丙二醛相关测定信号",
+    "fields": "基质类型、检测信号、单位、方法限定",
+    "qc": "TBARS 名称与指标含义是否准确区分",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "BC-P07",
+    "evidence": {
+      "label": "ATP 含量测定",
+      "counts": [
+        6796,
+        6197,
+        3126,
+        83
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22ATP+assay%22+OR+METHODS%3A%22ATP+content%22+OR+METHODS%3A%22ATP+levels%22+OR+METHODS%3A%22ATP+concentration%22+OR+METHODS%3A%22ATP+measurement%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"ATP assay\" OR METHODS:\"ATP content\" OR METHODS:\"ATP levels\" OR METHODS:\"ATP concentration\" OR METHODS:\"ATP measurement\")"
+    },
+    "title": "ATP 含量测定",
+    "domain": "生物化学",
+    "group": "BC",
+    "axis": "按检测原理",
+    "methods": [
+      {
+        "id": "BC-P07-M01",
+        "name": "ATP 生物发光定量",
+        "en": "ATP bioluminescence assay",
+        "art": "BC-P07",
+        "overview": "发光信号用于表征 ATP 含量，需要区分仪器的原始响应与换算后的结果。",
+        "refs": [
+          {
+            "title": "ATP Determination Kit",
+            "url": "https://www.thermofisher.com/order/catalog/product/es/en/A22066",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "A22066",
+            "code": "",
+            "ver": "",
+            "type": "试剂盒",
+            "method": 0,
+            "id": "BC-P07-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "ATP 发光法",
+    "note": "以 ATP 含量为结果，活力用途见细胞生物学。",
+    "goal": "ATP 相关发光读数",
+    "fields": "样本标识、发光读数、标定依据、归一化口径",
+    "qc": "发光信号与换算结果的对应关系",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "BC-P08",
+    "evidence": {
+      "label": "超氧化物歧化酶活性测定",
+      "counts": [
+        7251,
+        6602,
+        2817,
+        45
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22SOD+activity%22+OR+METHODS%3A%22superoxide+dismutase+activity%22+OR+METHODS%3A%22SOD+assay%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"SOD activity\" OR METHODS:\"superoxide dismutase activity\" OR METHODS:\"SOD assay\")"
+    },
+    "title": "SOD 活性测定",
+    "domain": "生物化学",
+    "group": "BC",
+    "axis": "按显色体系",
+    "methods": [
+      {
+        "id": "BC-P08-M01",
+        "name": "WST 法",
+        "en": "WST-based SOD assay",
+        "art": "BC-P08",
+        "overview": "WST 体系中的显色变化用于间接表征 SOD 活性，需注明报告单位的定义。",
+        "refs": [
+          {
+            "title": "SOD Assay Kit WST",
+            "url": "https://www.dojindo.co.jp/products_e/S311/",
+            "vendor": "Dojindo",
+            "sku": "S311",
+            "code": "",
+            "ver": "",
+            "type": "试剂盒",
+            "method": 1,
+            "id": "BC-P08-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "BC-P08-M02",
+        "name": "NBT 法",
+        "en": "NBT-based SOD assay",
+        "art": "BC-P08",
+        "overview": "NBT 体系中的显色变化用于间接表征 SOD 活性，需注明报告单位的定义。",
+        "refs": [
+          {
+            "title": "SOD 试剂盒 · NBT 法",
+            "url": "https://www.geruisi-bio.com/product/G0104W?goodsno=G0104W",
+            "vendor": "格锐思",
+            "sku": "G0104W",
+            "code": "",
+            "ver": "",
+            "type": "试剂盒",
+            "method": 2,
+            "id": "BC-P08-M02-R1"
+          }
+        ]
+      }
+    ],
+    "aliases": "SOD 超氧化物歧化酶",
+    "note": "SOD 为超氧化物歧化酶，按检测体系筛选。",
+    "goal": "SOD 活性记录",
+    "fields": "显色体系、原始读数、活性单位、归一化分母",
+    "qc": "单位定义和报告口径是否一致",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "BC-P09",
+    "title": "缓冲液配制与 pH 测定",
+    "domain": "生物化学",
+    "group": "BC",
+    "axis": "按任务",
+    "methods": [
+      {
+        "id": "BC-P09-M01",
+        "name": "缓冲液配制",
+        "en": "Buffer preparation",
+        "art": "BC-P09",
+        "overview": "缓冲液记录以配方版本、配制批次和实测信息建立对应关系。",
+        "refs": [
+          {
+            "title": "pH Theory Guide",
+            "url": "https://www.mt.com/us/en/home/library/guides/lab-analytical-instruments/pH-Theory-Guide.html",
+            "vendor": "METTLER TOLEDO",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "仪器",
+            "method": 0,
+            "id": "BC-P09-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "BC-P09-M02",
+        "name": "pH 电极测定",
+        "en": "Potentiometric pH measurement",
+        "art": "BC-P09",
+        "overview": "pH 电极的电位响应经仪表换算为 pH 读数。",
+        "refs": [
+          {
+            "title": "pH Theory Guide",
+            "url": "https://www.mt.com/us/en/home/library/guides/lab-analytical-instruments/pH-Theory-Guide.html",
+            "vendor": "METTLER TOLEDO",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "仪器",
+            "method": 0,
+            "id": "BC-P09-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "pH 酸碱度 buffer 缓冲液",
+    "note": "两个任务共用项目，配方名称作为关键词。",
+    "goal": "缓冲液批次与 pH 读数",
+    "fields": "配方索引、批号、仪表编号、读数和记录日期",
+    "qc": "仪表校准记录和读数单位",
+    "category": "日常基础",
+    "sample": ""
+  },
+  {
+    "id": "BC-P10",
+    "title": "蛋白凝胶成像与条带定量",
+    "domain": "生物化学",
+    "group": "BC",
+    "axis": "按任务",
+    "methods": [
+      {
+        "id": "BC-P10-M01",
+        "name": "蛋白凝胶成像",
+        "en": "Protein gel imaging",
+        "art": "BC-P10",
+        "overview": "凝胶成像将条带的光学信号转换为数字图像。",
+        "refs": [
+          {
+            "title": "Image Lab Software User Guide",
+            "url": "https://www.bio-rad.com/sites/default/files/webroot/web/pdf/lsr/literature/110000076953.pdf#page=11",
+            "vendor": "Bio-Rad",
+            "sku": "",
+            "code": "110000076953",
+            "ver": "",
+            "type": "仪器",
+            "method": 0,
+            "id": "BC-P10-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "BC-P10-M02",
+        "name": "凝胶条带密度分析",
+        "en": "Gel band densitometry",
+        "art": "BC-P10",
+        "overview": "条带密度分析对选定区域内的图像信号进行汇总。",
+        "refs": [
+          {
+            "title": "Image Lab Software User Guide",
+            "url": "https://www.bio-rad.com/sites/default/files/webroot/web/pdf/lsr/literature/110000076953.pdf#page=11",
+            "vendor": "Bio-Rad",
+            "sku": "",
+            "code": "110000076953",
+            "ver": "",
+            "type": "仪器",
+            "method": 0,
+            "id": "BC-P10-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "凝胶灰度分析 densitometry",
+    "note": "区分采集与图像分析，软件名称作为筛选条件。",
+    "goal": "蛋白条带定量与原图关联",
+    "fields": "图像编号、标注区域、信号值、分析软件版本",
+    "qc": "标注区域和原图能否一一对应",
+    "category": "日常基础",
+    "sample": ""
+  },
+  {
+    "id": "MB-P01",
+    "evidence": {
+      "label": "实时定量 PCR（含 RT-qPCR）",
+      "counts": [
+        208772,
+        185625,
+        96550,
+        2207
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22qPCR%22+OR+METHODS%3A%22quantitative+PCR%22+OR+METHODS%3A%22real+time+PCR%22+OR+METHODS%3A%22real+time+polymerase+chain+reaction%22+OR+METHODS%3A%22quantitative+polymerase+chain+reaction%22+OR+METHODS%3A%22qRT-PCR%22+OR+METHODS%3A%22RT-qPCR%22%29+OR+%28METHODS%3A%22RT-qPCR%22+OR+METHODS%3A%22qRT-PCR%22+OR+METHODS%3A%22reverse+transcription+quantitative+PCR%22+OR+METHODS%3A%22quantitative+reverse+transcription+PCR%22+OR+METHODS%3A%22real+time+reverse+transcription+PCR%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"qPCR\" OR METHODS:\"quantitative PCR\" OR METHODS:\"real time PCR\" OR METHODS:\"real time polymerase chain reaction\" OR METHODS:\"quantitative polymerase chain reaction\" OR METHODS:\"qRT-PCR\" OR METHODS:\"RT-qPCR\") OR (METHODS:\"RT-qPCR\" OR METHODS:\"qRT-PCR\" OR METHODS:\"reverse transcription quantitative PCR\" OR METHODS:\"quantitative reverse transcription PCR\" OR METHODS:\"real time reverse transcription PCR\"))"
+    },
+    "title": "qPCR / RT-qPCR",
+    "domain": "分子生物学",
+    "group": "MB",
+    "axis": "按起始核酸",
+    "methods": [
+      {
+        "id": "MB-P01-M01",
+        "name": "DNA 实时定量 PCR",
+        "en": "qPCR",
+        "art": "MB-P01",
+        "overview": "实时荧光曲线记录检测信号随循环变化的趋势。",
+        "refs": [
+          {
+            "title": "qPCR Terms and Acronyms",
+            "url": "https://www.thermofisher.com/blog/behindthebench/quick-guide-to-qpcr-terms-acronyms-taq-talk-episode-1/",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P01-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "MB-P01-M02",
+        "name": "逆转录实时定量 PCR",
+        "en": "RT-qPCR",
+        "art": "MB-P01",
+        "overview": "结果由逆转录来源信息与实时荧光曲线共同描述。",
+        "refs": [
+          {
+            "title": "qPCR Terms and Acronyms",
+            "url": "https://www.thermofisher.com/blog/behindthebench/quick-guide-to-qpcr-terms-acronyms-taq-talk-episode-1/",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P01-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "实时定量PCR qRT-PCR Cq Ct",
+    "note": "qRT-PCR 指向第二项，RT-PCR 不自动等同于定量。",
+    "goal": "实时荧光读数",
+    "fields": "样本编号、检测项目、曲线文件、Cq 或 Ct 标识",
+    "qc": "结果命名、异常标记和同一批次的分析口径",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "MB-P02",
+    "evidence": {
+      "label": "总 RNA 提取",
+      "counts": [
+        180479,
+        161388,
+        87304,
+        1937
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22RNA+extraction%22+OR+METHODS%3A%22RNA+isolation%22+OR+METHODS%3A%22RNA+was+extracted%22+OR+METHODS%3A%22RNA+was+isolated%22+OR+METHODS%3A%22isolation+of+RNA%22+OR+METHODS%3A%22extraction+of+RNA%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"RNA extraction\" OR METHODS:\"RNA isolation\" OR METHODS:\"RNA was extracted\" OR METHODS:\"RNA was isolated\" OR METHODS:\"isolation of RNA\" OR METHODS:\"extraction of RNA\")"
+    },
+    "title": "RNA 提取",
+    "domain": "分子生物学",
+    "group": "MB",
+    "axis": "按分离原理",
+    "methods": [
+      {
+        "id": "MB-P02-M01",
+        "name": "硅胶膜柱法",
+        "en": "Silica column RNA extraction",
+        "art": "MB-P02",
+        "overview": "该方法按膜柱分离记录 RNA 样品的来源、产物与质量信息。",
+        "refs": [
+          {
+            "title": "DNA and RNA Extraction and Analysis",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/dna-rna-purification-analysis.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P02-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "MB-P02-M02",
+        "name": "磁珠法",
+        "en": "Magnetic bead RNA extraction",
+        "art": "MB-P02",
+        "overview": "该方法按磁珠分离记录 RNA 样品的来源、产物与质量信息。",
+        "refs": [
+          {
+            "title": "DNA and RNA Extraction and Analysis",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/dna-rna-purification-analysis.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P02-M02-R0"
+          }
+        ]
+      },
+      {
+        "id": "MB-P02-M03",
+        "name": "有机相分离法",
+        "en": "Organic phase RNA extraction",
+        "art": "MB-P02",
+        "overview": "该方法按相分离记录 RNA 样品的来源、产物与质量信息。",
+        "refs": [
+          {
+            "title": "DNA and RNA Extraction and Analysis",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/dna-rna-purification-analysis.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P02-M03-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "RNA isolation RNA纯化",
+    "note": "材料与商品系列不进入方法名。",
+    "goal": "RNA 样本交接",
+    "fields": "来源编号、方法类别、样本批次、质量报告",
+    "qc": "样本与对应质量报告是否匹配",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "MB-P03",
+    "evidence": {
+      "label": "逆转录与 cDNA 合成",
+      "counts": [
+        120685,
+        108709,
+        57196,
+        1177
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22cDNA+synthesis%22+OR+METHODS%3A%22cDNA+was+synthesized%22+OR+METHODS%3A%22cDNA+was+synthesised%22+OR+METHODS%3A%22reverse+transcribed%22+OR+METHODS%3A%22first+strand+cDNA%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"cDNA synthesis\" OR METHODS:\"cDNA was synthesized\" OR METHODS:\"cDNA was synthesised\" OR METHODS:\"reverse transcribed\" OR METHODS:\"first strand cDNA\")"
+    },
+    "title": "逆转录与 cDNA 合成",
+    "domain": "分子生物学",
+    "group": "MB",
+    "axis": "按产物",
+    "methods": [
+      {
+        "id": "MB-P03-M01",
+        "name": "第一链 cDNA 合成",
+        "en": "First-strand cDNA synthesis",
+        "art": "MB-P03",
+        "overview": "第一链 cDNA 是以 RNA 为模板得到的互补 DNA，编号需与来源记录相连。",
+        "refs": [
+          {
+            "title": "术语索引 · qPCR 与 RT",
+            "url": "https://www.thermofisher.com/blog/behindthebench/quick-guide-to-qpcr-terms-acronyms-taq-talk-episode-1/",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P03-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "RT 反转录 cDNA",
+    "note": "独立制备 cDNA 的入口，定量检测见 RT-qPCR。",
+    "goal": "RNA 与 cDNA 的来源对应",
+    "fields": "输入编号、产物编号、方法版本、后续用途",
+    "qc": "上下游记录间的关联",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "MB-P04",
+    "evidence": {
+      "label": "DNA 提取",
+      "counts": [
+        121438,
+        104882,
+        61457,
+        1230
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22DNA+extraction%22+OR+METHODS%3A%22DNA+isolation%22+OR+METHODS%3A%22DNA+was+extracted%22+OR+METHODS%3A%22DNA+was+isolated%22+OR+METHODS%3A%22isolation+of+DNA%22+OR+METHODS%3A%22extraction+of+DNA%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"DNA extraction\" OR METHODS:\"DNA isolation\" OR METHODS:\"DNA was extracted\" OR METHODS:\"DNA was isolated\" OR METHODS:\"isolation of DNA\" OR METHODS:\"extraction of DNA\")"
+    },
+    "title": "DNA 提取",
+    "domain": "分子生物学",
+    "group": "MB",
+    "axis": "按分离原理",
+    "methods": [
+      {
+        "id": "MB-P04-M01",
+        "name": "硅胶膜柱法",
+        "en": "Silica column DNA extraction",
+        "art": "MB-P04",
+        "overview": "膜柱分离所得 DNA 与原样本、质量报告分别对应。",
+        "refs": [
+          {
+            "title": "DNA and RNA Extraction and Analysis",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/dna-rna-purification-analysis.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P04-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "MB-P04-M02",
+        "name": "磁珠法",
+        "en": "Magnetic bead DNA extraction",
+        "art": "MB-P04",
+        "overview": "磁珠分离所得 DNA 与原样本、质量报告分别对应。",
+        "refs": [
+          {
+            "title": "DNA and RNA Extraction and Analysis",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/dna-rna-purification-analysis.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P04-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "DNA isolation 基因组DNA 提纯",
+    "note": "提取对象与样本来源另作标签。",
+    "goal": "DNA 样本交接",
+    "fields": "来源编号、样本标签、保存索引、质量报告",
+    "qc": "样本类型和标识是否完整",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "MB-P05",
+    "evidence": {
+      "label": "核酸纯度与定量（紫外）",
+      "counts": [
+        72802,
+        63656,
+        34632,
+        743
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22NanoDrop%22+OR+METHODS%3A%22A260%2FA280%22+OR+METHODS%3A%22260%2F280%22+OR+METHODS%3A%22OD260%2FOD280%22%29+AND+%28METHODS%3A%22DNA%22+OR+METHODS%3A%22RNA%22+OR+METHODS%3A%22nucleic+acid%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"NanoDrop\" OR METHODS:\"A260/A280\" OR METHODS:\"260/280\" OR METHODS:\"OD260/OD280\") AND (METHODS:\"DNA\" OR METHODS:\"RNA\" OR METHODS:\"nucleic acid\"))"
+    },
+    "title": "核酸紫外定量",
+    "domain": "分子生物学",
+    "group": "MB",
+    "axis": "按测定原理",
+    "methods": [
+      {
+        "id": "MB-P05-M01",
+        "name": "紫外吸收定量与纯度评估",
+        "en": "UV nucleic acid quantification",
+        "art": "MB-P05",
+        "overview": "紫外吸收光谱可用于估算核酸浓度，特定波长的吸光度比值可作为纯度参考。",
+        "refs": [
+          {
+            "title": "核酸定量资源",
+            "url": "https://www.thermofisher.com/us/en/home/technical-resources/technical-reference-library/nucleic-acid-purification-analysis-support-center/nucleic-acid-quantification-support/nucleic-acid-quantification-support-getting-started.html?open=zx1",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P05-M01-R0"
+          },
+          {
+            "title": "NanoDrop 2000 · User Manual",
+            "url": "https://documents.thermofisher.com/TFS-Assets/CAD/manuals/NanoDrop-2000-User-Manual-EN.pdf#page=37",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "仪器",
+            "method": 0,
+            "id": "MB-P05-M01-R1"
+          }
+        ]
+      }
+    ],
+    "aliases": "NanoDrop A260 UV 紫外吸光度",
+    "note": "微量与常规光程是仪器属性。",
+    "goal": "核酸浓度与纯度报告",
+    "fields": "核酸类别、光谱文件、浓度、纯度比值",
+    "qc": "测量模式及浓度单位",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "MB-P07",
+    "evidence": {
+      "label": "Sanger 测序",
+      "counts": [
+        35239,
+        30385,
+        19433,
+        374
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22Sanger+sequencing%22+OR+METHODS%3A%22Sanger+sequenced%22+OR+METHODS%3A%22Sanger+method%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"Sanger sequencing\" OR METHODS:\"Sanger sequenced\" OR METHODS:\"Sanger method\")"
+    },
+    "title": "Sanger 测序",
+    "domain": "分子生物学",
+    "group": "MB",
+    "axis": "按测序原理",
+    "methods": [
+      {
+        "id": "MB-P07-M01",
+        "name": "双脱氧链终止测序",
+        "en": "Sanger sequencing",
+        "art": "MB-P07",
+        "overview": "测序峰图记录各位置的信号与判读结果，序列文件和峰图需对应到同一样本。",
+        "refs": [
+          {
+            "title": "What is Sanger Sequencing?",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/sequencing/sequencing-learning-center/capillary-electrophoresis-information/what-is-sanger-sequencing.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P07-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "Sanger 桑格测序 峰图",
+    "note": "Sanger 与双脱氧链终止法共用一个入口。",
+    "goal": "测序峰图归档",
+    "fields": "样本别名、序列文件、峰图文件、质量说明",
+    "qc": "序列和峰图文件是否成对",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "MB-P08",
+    "evidence": {
+      "label": "RNA 完整性评估",
+      "counts": [
+        20318,
+        17993,
+        10770,
+        263
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22RNA+integrity%22+OR+METHODS%3A%22RNA+quality+was+assessed%22+OR+METHODS%3A%22RNA+integrity+number%22+OR+METHODS%3A%22RIN+values%22+OR+METHODS%3A%22RIN+value%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"RNA integrity\" OR METHODS:\"RNA quality was assessed\" OR METHODS:\"RNA integrity number\" OR METHODS:\"RIN values\" OR METHODS:\"RIN value\")"
+    },
+    "title": "RNA 完整性分析",
+    "domain": "分子生物学",
+    "group": "MB",
+    "axis": "按评价方式",
+    "methods": [
+      {
+        "id": "MB-P08-M01",
+        "name": "凝胶图谱评估",
+        "en": "Gel-based RNA integrity assessment",
+        "art": "MB-P08",
+        "overview": "RNA 电泳图谱中条带的分布可作为完整性评估依据。",
+        "refs": [
+          {
+            "title": "RNA Analysis",
+            "url": "https://www.agilent.com/en/product/automated-electrophoresis/rna-analysis",
+            "vendor": "Agilent",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "仪器",
+            "method": 0,
+            "id": "MB-P08-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "MB-P08-M02",
+        "name": "毛细管或微流控电泳评估",
+        "en": "Capillary or microfluidic electrophoresis",
+        "art": "MB-P08",
+        "overview": "平台根据电泳信号分布生成图谱和完整性评估指标，指标定义可能随平台而异。",
+        "refs": [
+          {
+            "title": "RNA Analysis",
+            "url": "https://www.agilent.com/en/product/automated-electrophoresis/rna-analysis",
+            "vendor": "Agilent",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "仪器",
+            "method": 0,
+            "id": "MB-P08-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "RIN RINe RNA质量",
+    "note": "RIN、RINe 等归入结果指标。",
+    "goal": "RNA 完整性记录",
+    "fields": "图谱编号、报告指标、平台、报告原件",
+    "qc": "仪器平台和完整性指标是否对应",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "MB-P09",
+    "title": "常规 PCR",
+    "domain": "分子生物学",
+    "group": "MB",
+    "axis": "按检测形式",
+    "methods": [
+      {
+        "id": "MB-P09-M01",
+        "name": "终点 PCR",
+        "en": "End-point PCR",
+        "art": "MB-P09",
+        "overview": "终点读出记录扩增结束后的信号，结果以对应的检测项和判读类别归档。",
+        "refs": [
+          {
+            "title": "PCR Basics",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/cloning/cloning-learning-center/invitrogen-school-of-molecular-biology/pcr-education/pcr-reagents-enzymes/pcr-basics.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P09-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "终点PCR PCR",
+    "note": "常规 PCR 与终点 PCR 共用入口。",
+    "goal": "终点检测读出",
+    "fields": "样本编号、检测项、读出文件、结果类别",
+    "qc": "检测项与原始读出的匹配关系",
+    "category": "日常基础",
+    "sample": ""
+  },
+  {
+    "id": "MB-P10",
+    "title": "核酸荧光定量",
+    "domain": "分子生物学",
+    "group": "MB",
+    "axis": "按检测对象",
+    "methods": [
+      {
+        "id": "MB-P10-M01",
+        "name": "双链 DNA 荧光定量",
+        "en": "Fluorometric dsDNA quantification",
+        "art": "MB-P10",
+        "overview": "荧光信号用于估算双链 DNA 含量，报告中保留检测对象及计量单位。",
+        "refs": [
+          {
+            "title": "Qubit dsDNA HS Assay Kits",
+            "url": "https://assets.thermofisher.com/TFS-Assets/LSG/manuals/Qubit_dsDNA_HS_Assay_UG.pdf",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "Q32851 / Q32854",
+            "code": "MAN0002326",
+            "ver": "Rev. C.0",
+            "type": "试剂盒",
+            "method": 1,
+            "id": "MB-P10-M01-R0"
+          },
+          {
+            "title": "核酸定量资源",
+            "url": "https://www.thermofisher.com/us/en/home/technical-resources/technical-reference-library/nucleic-acid-purification-analysis-support-center/nucleic-acid-quantification-support/nucleic-acid-quantification-support-getting-started.html?open=zx1",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P10-M01-R1"
+          }
+        ]
+      },
+      {
+        "id": "MB-P10-M02",
+        "name": "RNA 荧光定量",
+        "en": "Fluorometric RNA quantification",
+        "art": "MB-P10",
+        "overview": "荧光信号用于估算 RNA 含量，报告中保留检测对象及计量单位。",
+        "refs": [
+          {
+            "title": "核酸定量资源",
+            "url": "https://www.thermofisher.com/us/en/home/technical-resources/technical-reference-library/nucleic-acid-purification-analysis-support-center/nucleic-acid-quantification-support/nucleic-acid-quantification-support-getting-started.html?open=zx1",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "MB-P10-M02-R1"
+          }
+        ]
+      }
+    ],
+    "aliases": "Qubit dsDNA DNA荧光定量",
+    "note": "仪器品牌与试剂货号在模板下关联。",
+    "goal": "核酸荧光定量记录",
+    "fields": "检测对象、读数、报告单位、仪器编号",
+    "qc": "双链 DNA 与 RNA 检测对象的区分",
+    "category": "日常基础",
+    "sample": ""
+  },
+  {
+    "id": "CB-P01",
+    "evidence": {
+      "label": "细胞活力检测（CCK-8、MTT 或 ATP 发光）",
+      "counts": [
+        72800,
+        66655,
+        29771,
+        874
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22CCK-8%22+OR+METHODS%3A%22CCK8%22+OR+METHODS%3A%22cell+counting+kit+8%22+OR+METHODS%3A%22WST-8%22%29+OR+%28METHODS%3A%22MTT+assay%22+OR+METHODS%3A%22MTT+solution%22+OR+METHODS%3A%22MTT+reagent%22+OR+METHODS%3A%22MTT+method%22+OR+METHODS%3A%22MTT+cell%22%29+OR+%28METHODS%3A%22CellTiter+Glo%22+OR+METHODS%3A%22CellTiterGlo%22+OR+METHODS%3A%22luminescent+cell+viability+assay%22+OR+METHODS%3A%22ATP+based+viability+assay%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"CCK-8\" OR METHODS:\"CCK8\" OR METHODS:\"cell counting kit 8\" OR METHODS:\"WST-8\") OR (METHODS:\"MTT assay\" OR METHODS:\"MTT solution\" OR METHODS:\"MTT reagent\" OR METHODS:\"MTT method\" OR METHODS:\"MTT cell\") OR (METHODS:\"CellTiter Glo\" OR METHODS:\"CellTiterGlo\" OR METHODS:\"luminescent cell viability assay\" OR METHODS:\"ATP based viability assay\"))"
+    },
+    "title": "细胞活力检测",
+    "domain": "细胞生物学",
+    "group": "CB",
+    "axis": "按读出原理",
+    "methods": [
+      {
+        "id": "CB-P01-M01",
+        "name": "CCK-8 比色法",
+        "en": "WST-8 assay",
+        "art": "CB-P01",
+        "overview": "WST-8 显色信号反映细胞代谢活性。",
+        "refs": [
+          {
+            "title": "Cell Viability Guide",
+            "url": "https://www.promega.com/resources/guides/cell-biology/cell-viability",
+            "vendor": "Promega",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "CB-P01-M01-R0"
+          },
+          {
+            "title": "Microplates Product Selection Guide",
+            "url": "https://catalog.corning.com/content/dam/corning/catalog/cls/documents/selection-guides/CLS-DD-081.pdf",
+            "vendor": "Corning",
+            "sku": "",
+            "code": "CLS-DD-081",
+            "ver": "",
+            "type": "耗材",
+            "method": 0,
+            "id": "CB-P01-M01-R2"
+          }
+        ]
+      },
+      {
+        "id": "CB-P01-M02",
+        "name": "MTT 比色法",
+        "en": "MTT assay",
+        "art": "CB-P01-M02",
+        "overview": "MTT 还原产生的显色信号可用作代谢活性的指标。",
+        "refs": [
+          {
+            "title": "Cell Viability Guide",
+            "url": "https://www.promega.com/resources/guides/cell-biology/cell-viability",
+            "vendor": "Promega",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "CB-P01-M02-R0"
+          },
+          {
+            "title": "Microplates Product Selection Guide",
+            "url": "https://catalog.corning.com/content/dam/corning/catalog/cls/documents/selection-guides/CLS-DD-081.pdf",
+            "vendor": "Corning",
+            "sku": "",
+            "code": "CLS-DD-081",
+            "ver": "",
+            "type": "耗材",
+            "method": 0,
+            "id": "CB-P01-M02-R2"
+          }
+        ]
+      },
+      {
+        "id": "CB-P01-M03",
+        "name": "ATP 发光活力法",
+        "en": "ATP-based viability assay",
+        "art": "CB-P01-M03",
+        "overview": "ATP 相关发光信号可用作细胞活力的间接指标。",
+        "refs": [
+          {
+            "title": "Cell Viability Guide",
+            "url": "https://www.promega.com/resources/guides/cell-biology/cell-viability",
+            "vendor": "Promega",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "CB-P01-M03-R0"
+          },
+          {
+            "title": "CellTiter-Glo",
+            "url": "https://www.promega.com/resources/protocols/technical-bulletins/0/celltiter-glo-luminescent-cell-viability-assay-protocol/",
+            "vendor": "Promega",
+            "sku": "G7570",
+            "code": "",
+            "ver": "",
+            "type": "试剂盒",
+            "method": 3,
+            "id": "CB-P01-M03-R1"
+          },
+          {
+            "title": "Microplates Product Selection Guide",
+            "url": "https://catalog.corning.com/content/dam/corning/catalog/cls/documents/selection-guides/CLS-DD-081.pdf",
+            "vendor": "Corning",
+            "sku": "",
+            "code": "CLS-DD-081",
+            "ver": "",
+            "type": "耗材",
+            "method": 0,
+            "id": "CB-P01-M03-R2"
+          }
+        ]
+      }
+    ],
+    "aliases": "WST-8 CCK8 CCK-8 MTT CellTiter-Glo 细胞存活率",
+    "note": "WST-8 关联 CCK-8，ATP 含量另见生物化学。",
+    "goal": "细胞活力相关信号",
+    "fields": "样本代号、读出形式、信号值、归一化依据",
+    "qc": "活力信号与实际细胞计数的区别",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "CB-P03",
+    "evidence": {
+      "label": "细胞凋亡检测（Annexin V）",
+      "counts": [
+        26587,
+        24277,
+        10803,
+        289
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22Annexin+V%22+OR+METHODS%3A%22Annexin+V+FITC%22+OR+METHODS%3A%22Annexin+V+APC%22+OR+METHODS%3A%22Annexin+V+PE%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"Annexin V\" OR METHODS:\"Annexin V FITC\" OR METHODS:\"Annexin V APC\" OR METHODS:\"Annexin V PE\")"
+    },
+    "title": "细胞凋亡检测",
+    "domain": "细胞生物学",
+    "group": "CB",
+    "axis": "按检测标志",
+    "methods": [
+      {
+        "id": "CB-P03-M01",
+        "name": "Annexin V 检测",
+        "en": "Annexin V assay",
+        "art": "CB-P03",
+        "overview": "Annexin V 结合信号提供细胞膜磷脂分布相关的信息，分类结果应保留判读依据。",
+        "refs": [
+          {
+            "title": "Assays for Apoptosis",
+            "url": "https://www.thermofisher.com/us/en/home/references/molecular-probes-the-handbook/assays-for-cell-viability-proliferation-and-function/assays-for-apoptosis.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "CB-P03-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "Annexin V apoptosis",
+    "note": "项目沿用原名，DNA 断裂检测交叉指向 TUNEL。",
+    "goal": "细胞凋亡相关信号",
+    "fields": "样本编号、读出类型、分类标签、统计分母",
+    "qc": "分类规则与分析依据是否留档",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "CB-P04",
+    "evidence": {
+      "label": "细胞计数（手动或自动）",
+      "counts": [
+        20557,
+        17733,
+        10373,
+        249
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22hemocytometer%22+OR+METHODS%3A%22haemocytometer%22+OR+METHODS%3A%22Neubauer+chamber%22+OR+METHODS%3A%22manual+cell+counting%22%29+OR+%28METHODS%3A%22automated+cell+counter%22+OR+METHODS%3A%22automatic+cell+counter%22+OR+METHODS%3A%22automated+cell+counting%22+OR+METHODS%3A%22Countess%22+OR+METHODS%3A%22TC20+cell+counter%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"hemocytometer\" OR METHODS:\"haemocytometer\" OR METHODS:\"Neubauer chamber\" OR METHODS:\"manual cell counting\") OR (METHODS:\"automated cell counter\" OR METHODS:\"automatic cell counter\" OR METHODS:\"automated cell counting\" OR METHODS:\"Countess\" OR METHODS:\"TC20 cell counter\"))"
+    },
+    "title": "细胞计数",
+    "domain": "细胞生物学",
+    "group": "CB",
+    "axis": "按计数方式",
+    "methods": [
+      {
+        "id": "CB-P04-M01",
+        "name": "手动计数板法",
+        "en": "Manual cell counting",
+        "art": "CB-P04",
+        "overview": "人工计数以指定区域内识别到的对象数为基础。",
+        "refs": [
+          {
+            "title": "Counting Chambers",
+            "url": "https://www.marienfeld-superior.com/counting-chambers-2817.html",
+            "vendor": "Marienfeld Superior",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "耗材",
+            "method": 1,
+            "id": "CB-P04-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "CB-P04-M02",
+        "name": "自动图像计数",
+        "en": "Automated image-based counting",
+        "art": "CB-P04",
+        "overview": "自动计数由软件识别图像中的目标对象并汇总数量。",
+        "refs": [
+          {
+            "title": "TC20 Automated Cell Counter",
+            "url": "https://www.bio-rad.com/sites/default/files/webroot/web/pdf/lsr/literature/10024423.pdf",
+            "vendor": "Bio-Rad",
+            "sku": "",
+            "code": "10024423",
+            "ver": "",
+            "type": "仪器",
+            "method": 2,
+            "id": "CB-P04-M02-R1"
+          }
+        ]
+      }
+    ],
+    "aliases": "细胞计数板 cell counting TC20",
+    "note": "这里看细胞总数，台盼蓝活率另有项目。",
+    "goal": "细胞总数记录",
+    "fields": "计数对象、视野或区域、计数值和单位",
+    "qc": "重复区域与排除项的记录",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "CB-P05",
+    "evidence": {
+      "label": "细胞内活性氧检测",
+      "counts": [
+        17619,
+        16200,
+        7444,
+        174
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22intracellular+ROS%22+OR+METHODS%3A%22DCFH-DA%22+OR+METHODS%3A%22H2DCFDA%22+OR+METHODS%3A%22DCFDA%22+OR+METHODS%3A%22intracellular+reactive+oxygen+species%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"intracellular ROS\" OR METHODS:\"DCFH-DA\" OR METHODS:\"H2DCFDA\" OR METHODS:\"DCFDA\" OR METHODS:\"intracellular reactive oxygen species\")"
+    },
+    "title": "细胞内 ROS 检测",
+    "domain": "细胞生物学",
+    "group": "CB",
+    "axis": "按目标指标",
+    "methods": [
+      {
+        "id": "CB-P05-M01",
+        "name": "细胞内氧化敏感荧光探针法",
+        "en": "Intracellular ROS fluorescence assay",
+        "art": "CB-P05",
+        "overview": "荧光探针的信号变化表征氧化相关响应，解释范围取决于所用探针。",
+        "refs": [
+          {
+            "title": "ROS Detection Reagents",
+            "url": "https://documents.thermofisher.com/TFS-Assets/LSG/manuals/mp36103.pdf#page=3",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "CB-P05-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "ROS 活性氧",
+    "note": "探针名称、读板与成像方式作为标签。",
+    "goal": "氧化敏感荧光信号",
+    "fields": "探针标识、信号来源、原始强度、背景记录",
+    "qc": "信号来源和特异性限制",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "CB-P06",
+    "evidence": {
+      "label": "细胞划痕实验",
+      "counts": [
+        13662,
+        12637,
+        4972,
+        102
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22wound+healing+assay%22+OR+METHODS%3A%22scratch+assay%22+OR+METHODS%3A%22scratch+wound+assay%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"wound healing assay\" OR METHODS:\"scratch assay\" OR METHODS:\"scratch wound assay\")"
+    },
+    "title": "细胞划痕实验",
+    "domain": "细胞生物学",
+    "group": "CB",
+    "axis": "按实验形式",
+    "methods": [
+      {
+        "id": "CB-P06-M01",
+        "name": "划痕闭合分析",
+        "en": "Scratch wound assay",
+        "art": "CB-P06",
+        "overview": "划痕图像中的未闭合区域随时间发生变化，区域边界及对应时点共同决定面积记录。",
+        "refs": [
+          {
+            "title": "Wound Healing and Cell Migration · 入口待复核",
+            "url": "https://ibidi.com/content/230-wound-healing-and-cell-migration",
+            "vendor": "ibidi",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "CB-P06-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "scratch wound healing 细胞迁移",
+    "note": "细胞划痕与 scratch assay 共用入口。",
+    "goal": "划痕区域变化",
+    "fields": "视野标识、时间标签、区域边界、面积值",
+    "qc": "同一视野和标尺的一致性",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "CB-P07",
+    "evidence": {
+      "label": "TUNEL 凋亡检测",
+      "counts": [
+        10939,
+        10157,
+        4327,
+        99
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22TUNEL+assay%22+OR+METHODS%3A%22TUNEL+staining%22+OR+METHODS%3A%22TUNEL+kit%22+OR+METHODS%3A%22TUNEL+detection%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"TUNEL assay\" OR METHODS:\"TUNEL staining\" OR METHODS:\"TUNEL kit\" OR METHODS:\"TUNEL detection\")"
+    },
+    "title": "TUNEL 检测",
+    "domain": "细胞生物学",
+    "group": "CB",
+    "axis": "按信号形式",
+    "methods": [
+      {
+        "id": "CB-P07-M01",
+        "name": "荧光 TUNEL",
+        "en": "Fluorescent TUNEL",
+        "art": "CB-P07",
+        "overview": "荧光标记显示 DNA 断裂相关信号的位置和分布。",
+        "refs": [
+          {
+            "title": "Assays for Apoptosis",
+            "url": "https://www.thermofisher.com/us/en/home/references/molecular-probes-the-handbook/assays-for-cell-viability-proliferation-and-function/assays-for-apoptosis.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "CB-P07-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "CB-P07-M02",
+        "name": "显色 TUNEL",
+        "en": "Chromogenic TUNEL",
+        "art": "CB-P07",
+        "overview": "显色标记显示 DNA 断裂相关信号的位置和分布。",
+        "refs": [
+          {
+            "title": "Assays for Apoptosis",
+            "url": "https://www.thermofisher.com/us/en/home/references/molecular-probes-the-handbook/assays-for-cell-viability-proliferation-and-function/assays-for-apoptosis.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "CB-P07-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "TUNEL DNA断裂",
+    "note": "归入 DNA 断裂标记，可从凋亡项目跳转。",
+    "goal": "DNA 断裂标记图像",
+    "fields": "标记方式、视野、计数分母、阳性数",
+    "qc": "原图与阳性判定规则是否留档",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "CB-P08",
+    "evidence": {
+      "label": "细胞周期分析",
+      "counts": [
+        10500,
+        9616,
+        4878,
+        125
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22cell+cycle+analysis%22+OR+METHODS%3A%22cell+cycle+distribution%22+OR+METHODS%3A%22cell+cycle+assay%22+OR+METHODS%3A%22cell+cycle+detection%22+OR+METHODS%3A%22cell+cycle+was+analyzed%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"cell cycle analysis\" OR METHODS:\"cell cycle distribution\" OR METHODS:\"cell cycle assay\" OR METHODS:\"cell cycle detection\" OR METHODS:\"cell cycle was analyzed\")"
+    },
+    "title": "细胞周期分析",
+    "domain": "细胞生物学",
+    "group": "CB",
+    "axis": "按分析指标",
+    "methods": [
+      {
+        "id": "CB-P08-M01",
+        "name": "DNA 含量分析",
+        "en": "DNA content cell-cycle analysis",
+        "art": "CB-P08",
+        "overview": "群体 DNA 含量分布用于估计细胞周期各阶段的相对比例。",
+        "refs": [
+          {
+            "title": "Cell Cycle Assays",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/cell-analysis/flow-cytometry/flow-cytometry-assays-reagents/cell-cycle-assays-flow-cytometry.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "CB-P08-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "cell cycle DNA含量",
+    "note": "染料与仪器型号作为筛选条件。",
+    "goal": "DNA 含量分布",
+    "fields": "样本、分布图、分类区间、分析版本",
+    "qc": "总事件数与各类别统计的一致性",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "CB-P09",
+    "title": "细胞形态学观察",
+    "domain": "细胞生物学",
+    "group": "CB",
+    "axis": "按成像原理",
+    "methods": [
+      {
+        "id": "CB-P09-M01",
+        "name": "明场观察",
+        "en": "Brightfield microscopy",
+        "art": "CB-P09",
+        "overview": "明场图像通过光强差异显示细胞及周围结构。",
+        "refs": [
+          {
+            "title": "Axiovert 200 · Operating Manual",
+            "url": "https://www.zeiss.com/content/dam/rms/countries/united-states/downloads/end-of-service/inverted/inverted-axiovert-200-axiovert-200m.pdf/_jcr_content/renditions/original./inverted-axiovert-200-axiovert-200m.pdf#page=93",
+            "vendor": "ZEISS",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "仪器",
+            "method": 0,
+            "id": "CB-P09-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "CB-P09-M02",
+        "name": "相差观察",
+        "en": "Phase-contrast microscopy",
+        "art": "CB-P09",
+        "overview": "相差图像将光学相位差转换为可见的亮度差异。",
+        "refs": [
+          {
+            "title": "Axiovert 200 · Operating Manual",
+            "url": "https://www.zeiss.com/content/dam/rms/countries/united-states/downloads/end-of-service/inverted/inverted-axiovert-200-axiovert-200m.pdf/_jcr_content/renditions/original./inverted-axiovert-200-axiovert-200m.pdf#page=93",
+            "vendor": "ZEISS",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "仪器",
+            "method": 0,
+            "id": "CB-P09-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "显微镜 brightfield 相差",
+    "note": "显微镜品牌和镜头规格留在模板层。",
+    "goal": "细胞形态影像",
+    "fields": "显微模式、视野、倍率、标尺、观察描述",
+    "qc": "原图编号和成像模式",
+    "category": "日常基础",
+    "sample": ""
+  },
+  {
+    "id": "CB-P10",
+    "title": "台盼蓝细胞活率检测",
+    "domain": "细胞生物学",
+    "group": "CB",
+    "axis": "按判断原理",
+    "methods": [
+      {
+        "id": "CB-P10-M01",
+        "name": "台盼蓝排斥法",
+        "en": "Trypan blue exclusion assay",
+        "art": "CB-P10",
+        "overview": "染料排斥情况反映细胞膜完整性，活率记录需保留各类计数和统计分母。",
+        "refs": [
+          {
+            "title": "Trypan Blue Stain FAQ",
+            "url": "https://www.thermofisher.com/order/catalog/product/T10282/faqs",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "T10282",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "CB-P10-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "Trypan blue 活率",
+    "note": "手动和自动为读取方式，不重复占方法名额。",
+    "goal": "细胞染色与计数记录",
+    "fields": "样本代号、染色类别、计数值、总数",
+    "qc": "比例分母与未分类对象",
+    "category": "日常基础",
+    "sample": ""
+  },
+  {
+    "id": "IM-P02",
+    "evidence": {
+      "label": "ELISA（含多种格式）",
+      "counts": [
+        124308,
+        108947,
+        54300,
+        1870
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22ELISA%22+OR+METHODS%3A%22enzyme+linked+immunosorbent+assay%22+OR+METHODS%3A%22enzyme+linked+immunosorbent+assays%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"ELISA\" OR METHODS:\"enzyme linked immunosorbent assay\" OR METHODS:\"enzyme linked immunosorbent assays\")"
+    },
+    "title": "ELISA",
+    "domain": "免疫学",
+    "group": "IM",
+    "axis": "按常用格式",
+    "methods": [
+      {
+        "id": "IM-P02-M01",
+        "name": "直接法",
+        "en": "Direct ELISA",
+        "art": "IM-P02",
+        "overview": "直接法以标记抗体的结合信号为读出。",
+        "refs": [
+          {
+            "title": "ELISA 概览",
+            "url": "https://www.abcam.com/en-us/technical-resources/guides/elisa-guide/what-is-an-elisa",
+            "vendor": "Abcam",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P02-M01-R0"
+          },
+          {
+            "title": "Microplates Product Selection Guide",
+            "url": "https://catalog.corning.com/content/dam/corning/catalog/cls/documents/selection-guides/CLS-DD-081.pdf",
+            "vendor": "Corning",
+            "sku": "",
+            "code": "CLS-DD-081",
+            "ver": "",
+            "type": "耗材",
+            "method": 0,
+            "id": "IM-P02-M01-R3"
+          }
+        ]
+      },
+      {
+        "id": "IM-P02-M02",
+        "name": "间接法",
+        "en": "Indirect ELISA",
+        "art": "IM-P02",
+        "overview": "间接法借助识别一抗的标记抗体显示结合信号。",
+        "refs": [
+          {
+            "title": "ELISA 概览",
+            "url": "https://www.abcam.com/en-us/technical-resources/guides/elisa-guide/what-is-an-elisa",
+            "vendor": "Abcam",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P02-M02-R0"
+          },
+          {
+            "title": "Microplates Product Selection Guide",
+            "url": "https://catalog.corning.com/content/dam/corning/catalog/cls/documents/selection-guides/CLS-DD-081.pdf",
+            "vendor": "Corning",
+            "sku": "",
+            "code": "CLS-DD-081",
+            "ver": "",
+            "type": "耗材",
+            "method": 0,
+            "id": "IM-P02-M02-R3"
+          }
+        ]
+      },
+      {
+        "id": "IM-P02-M03",
+        "name": "夹心法",
+        "en": "Sandwich ELISA",
+        "art": "IM-P02",
+        "overview": "夹心法通过捕获抗体和检测抗体对目标物的识别产生信号。",
+        "refs": [
+          {
+            "title": "ELISA 概览",
+            "url": "https://www.abcam.com/en-us/technical-resources/guides/elisa-guide/what-is-an-elisa",
+            "vendor": "Abcam",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P02-M03-R0"
+          },
+          {
+            "title": "Human IL-6 Quantikine ELISA Kit",
+            "url": "https://www.rndsystems.com/products/human-il-6-quantikine-elisa-kit_d6050",
+            "vendor": "R&D Systems",
+            "sku": "D6050",
+            "code": "",
+            "ver": "",
+            "type": "试剂盒",
+            "method": 3,
+            "id": "IM-P02-M03-R1"
+          },
+          {
+            "title": "D6050 · SDS",
+            "url": "https://resources.rndsystems.com/pdfs/msds/d6050.pdf",
+            "vendor": "R&D Systems",
+            "sku": "D6050",
+            "code": "",
+            "ver": "",
+            "type": "安全资料",
+            "method": 3,
+            "id": "IM-P02-M03-R2"
+          },
+          {
+            "title": "Microplates Product Selection Guide",
+            "url": "https://catalog.corning.com/content/dam/corning/catalog/cls/documents/selection-guides/CLS-DD-081.pdf",
+            "vendor": "Corning",
+            "sku": "",
+            "code": "CLS-DD-081",
+            "ver": "",
+            "type": "耗材",
+            "method": 0,
+            "id": "IM-P02-M03-R3"
+          }
+        ]
+      },
+      {
+        "id": "IM-P02-M04",
+        "name": "竞争法",
+        "en": "Competitive ELISA",
+        "art": "IM-P02",
+        "overview": "竞争法以竞争结合引起的信号变化反映待测物含量。",
+        "refs": [
+          {
+            "title": "ELISA 概览",
+            "url": "https://www.abcam.com/en-us/technical-resources/guides/elisa-guide/what-is-an-elisa",
+            "vendor": "Abcam",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P02-M04-R0"
+          },
+          {
+            "title": "Microplates Product Selection Guide",
+            "url": "https://catalog.corning.com/content/dam/corning/catalog/cls/documents/selection-guides/CLS-DD-081.pdf",
+            "vendor": "Corning",
+            "sku": "",
+            "code": "CLS-DD-081",
+            "ver": "",
+            "type": "耗材",
+            "method": 0,
+            "id": "IM-P02-M04-R3"
+          }
+        ]
+      }
+    ],
+    "aliases": "ELISA 酶联免疫吸附 IL-6 Quantikine",
+    "note": "允许交叉标签。同一模板只保留一个主归属。",
+    "goal": "免疫检测信号与定量结果",
+    "fields": "检测物、板图、响应值、单位、报告文件",
+    "qc": "参考资料对应的产品和检测格式",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "IM-P03",
+    "evidence": {
+      "label": "免疫荧光或免疫细胞化学",
+      "counts": [
+        95481,
+        86911,
+        47453,
+        1120
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22immunofluorescence%22+OR+METHODS%3A%22immunofluorescent+staining%22+OR+METHODS%3A%22immunofluorescent+labeling%22%29+OR+%28METHODS%3A%22immunocytochemistry%22+OR+METHODS%3A%22immunocytochemical+staining%22+OR+METHODS%3A%22immunocytochemical+analysis%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"immunofluorescence\" OR METHODS:\"immunofluorescent staining\" OR METHODS:\"immunofluorescent labeling\") OR (METHODS:\"immunocytochemistry\" OR METHODS:\"immunocytochemical staining\" OR METHODS:\"immunocytochemical analysis\"))"
+    },
+    "title": "IF / ICC",
+    "domain": "免疫学",
+    "group": "IM",
+    "axis": "按细胞染色信号",
+    "methods": [
+      {
+        "id": "IM-P03-M01",
+        "name": "细胞免疫荧光",
+        "en": "Immunofluorescence on cells",
+        "art": "IM-P03",
+        "overview": "免疫荧光图像按通道记录细胞内外的抗原定位。",
+        "refs": [
+          {
+            "title": "Immunofluorescence Overview",
+            "url": "https://www.cellsignal.com/applications/immunofluorescence/overview-immunofluorescence-techniques",
+            "vendor": "Cell Signaling Technology",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P03-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "IM-P03-M02",
+        "name": "细胞免疫显色",
+        "en": "Chromogenic immunocytochemistry",
+        "art": "IM-P03",
+        "overview": "显色图像通过局部颜色变化记录细胞抗原分布。",
+        "refs": [
+          {
+            "title": "Immunofluorescence Overview",
+            "url": "https://www.cellsignal.com/applications/immunofluorescence/overview-immunofluorescence-techniques",
+            "vendor": "Cell Signaling Technology",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P03-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "IF ICC immunofluorescence 细胞免疫荧光",
+    "note": "ICC 指细胞样本，IF 指荧光读出。组织 IF 见 IHC。",
+    "goal": "细胞免疫标记定位",
+    "fields": "样本、标记物、通道、单通道和合并图",
+    "qc": "标记物和通道名称",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "IM-P04",
+    "evidence": {
+      "label": "免疫组织化学",
+      "counts": [
+        89915,
+        81776,
+        39809,
+        1215
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22immunohistochemistry%22+OR+METHODS%3A%22immunohistochemical+staining%22+OR+METHODS%3A%22IHC+staining%22+OR+METHODS%3A%22immunohistochemical+analysis%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"immunohistochemistry\" OR METHODS:\"immunohistochemical staining\" OR METHODS:\"IHC staining\" OR METHODS:\"immunohistochemical analysis\")"
+    },
+    "title": "IHC",
+    "domain": "免疫学",
+    "group": "IM",
+    "axis": "按组织染色信号",
+    "methods": [
+      {
+        "id": "IM-P04-M01",
+        "name": "显色免疫组化",
+        "en": "Chromogenic IHC",
+        "art": "IM-P04",
+        "overview": "免疫组化图像将抗原信号与组织形态对应。",
+        "refs": [
+          {
+            "title": "Immunohistochemistry Overview",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-biology-learning-center/protein-biology-resource-library/pierce-protein-methods/overview-immunohistochemistry.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P04-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "IM-P04-M02",
+        "name": "组织免疫荧光",
+        "en": "Fluorescent IHC",
+        "art": "IM-P04",
+        "overview": "组织免疫荧光通过不同通道显示标记物在组织中的空间分布。",
+        "refs": [
+          {
+            "title": "Immunohistochemistry Overview",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-biology-learning-center/protein-biology-resource-library/pierce-protein-methods/overview-immunohistochemistry.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P04-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "IHC 免疫组织化学 免疫组化 组织IF",
+    "note": "组织 IF 在此主存，从 IF / ICC 也能检索。",
+    "goal": "组织染色区域与定位",
+    "fields": "组织标识、切片编号、视野、标记物、评分",
+    "qc": "切片与定位区域的关联",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "IM-P06",
+    "evidence": {
+      "label": "免疫沉淀及共免疫沉淀",
+      "counts": [
+        40569,
+        37326,
+        20737,
+        380
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22immunoprecipitation%22+OR+METHODS%3A%22coimmunoprecipitation%22+OR+METHODS%3A%22co+immunoprecipitation%22+OR+METHODS%3A%22co-IP%22+OR+METHODS%3A%22immunoprecipitated%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"immunoprecipitation\" OR METHODS:\"coimmunoprecipitation\" OR METHODS:\"co immunoprecipitation\" OR METHODS:\"co-IP\" OR METHODS:\"immunoprecipitated\")"
+    },
+    "title": "IP / Co-IP",
+    "domain": "免疫学",
+    "group": "IM",
+    "axis": "按研究对象",
+    "methods": [
+      {
+        "id": "IM-P06-M01",
+        "name": "免疫沉淀",
+        "en": "Immunoprecipitation",
+        "art": "IM-P06",
+        "overview": "免疫沉淀资料描述抗体所识别目标的富集情况。",
+        "refs": [
+          {
+            "title": "Immunoprecipitation",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-biology-learning-center/protein-biology-resource-library/pierce-protein-methods/immunoprecipitation-ip.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 1,
+            "id": "IM-P06-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "IM-P06-M02",
+        "name": "共免疫沉淀",
+        "en": "Co-immunoprecipitation",
+        "art": "IM-P06",
+        "overview": "共免疫沉淀资料记录与目标共同富集的组分，结果不能单独证明直接相互作用。",
+        "refs": [
+          {
+            "title": "Co-Immunoprecipitation",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-biology-learning-center/protein-biology-resource-library/pierce-protein-methods/co-immunoprecipitation-co-ip.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 2,
+            "id": "IM-P06-M02-R1"
+          }
+        ]
+      }
+    ],
+    "aliases": "免疫沉淀 IP Co-IP coimmunoprecipitation",
+    "note": "分别检索目标蛋白与关联复合物。",
+    "goal": "免疫捕获记录",
+    "fields": "输入编号、目标标签、关联组分、检测原图",
+    "qc": "单一目标和关联复合物的标注",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "IM-P07",
+    "evidence": {
+      "label": "多重免疫检测",
+      "counts": [
+        13303,
+        11337,
+        7117,
+        283
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22multiplex+immunoassay%22+OR+METHODS%3A%22multiplex+assay%22+OR+METHODS%3A%22multiplex+cytokine%22+OR+METHODS%3A%22Luminex%22+OR+METHODS%3A%22cytometric+bead+array%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"multiplex immunoassay\" OR METHODS:\"multiplex assay\" OR METHODS:\"multiplex cytokine\" OR METHODS:\"Luminex\" OR METHODS:\"cytometric bead array\")"
+    },
+    "title": "多重免疫检测",
+    "domain": "免疫学",
+    "group": "IM",
+    "axis": "按检测载体",
+    "methods": [
+      {
+        "id": "IM-P07-M01",
+        "name": "微球多重免疫检测",
+        "en": "Bead-based multiplex immunoassay",
+        "art": "IM-P07",
+        "overview": "微球编码区分检测指标，响应信号与编码共同用于解读结果。",
+        "refs": [
+          {
+            "title": "Multiplex Immunoassays",
+            "url": "https://docs.abcam.com/pdf/fireplex/multiplex-guide.pdf#page=7",
+            "vendor": "Abcam",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P07-M01-R0"
+          }
+        ]
+      },
+      {
+        "id": "IM-P07-M02",
+        "name": "平面阵列免疫检测",
+        "en": "Planar multiplex immunoassay",
+        "art": "IM-P07-M02",
+        "overview": "平面阵列通过空间位置区分指标，各点位对应独立的读数。",
+        "refs": [
+          {
+            "title": "Multiplex Immunoassays",
+            "url": "https://docs.abcam.com/pdf/fireplex/multiplex-guide.pdf#page=7",
+            "vendor": "Abcam",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P07-M02-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "multiplex 微球 阵列",
+    "note": "按检测载体分支，品牌与指标组合另标。",
+    "goal": "多指标检测矩阵",
+    "fields": "指标名称、通道映射、报告单位、原始读数",
+    "qc": "每个指标对应的单位和标定信息",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "IM-P08",
+    "evidence": {
+      "label": "ELISpot 检测",
+      "counts": [
+        3233,
+        2687,
+        1993,
+        144
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22ELISpot%22+OR+METHODS%3A%22enzyme+linked+immunospot%22+OR+METHODS%3A%22enzyme+linked+immune+spot%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"ELISpot\" OR METHODS:\"enzyme linked immunospot\" OR METHODS:\"enzyme linked immune spot\")"
+    },
+    "title": "ELISpot",
+    "domain": "免疫学",
+    "group": "IM",
+    "axis": "按检测原理",
+    "methods": [
+      {
+        "id": "IM-P08-M01",
+        "name": "酶联免疫斑点法",
+        "en": "Enzyme-linked immunospot assay",
+        "art": "IM-P08",
+        "overview": "局部显色斑点记录分泌相关信号，斑点计数与统计分母共同用于报告。",
+        "refs": [
+          {
+            "title": "ELISpot 资料",
+            "url": "https://www.abcam.com/en-us/technical-resources/protocols/elispot",
+            "vendor": "Abcam",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P08-M01-R0"
+          }
+        ]
+      }
+    ],
+    "aliases": "ELISpot 酶联免疫斑点",
+    "note": "检测指标作为标签，不按细胞因子重复建项。",
+    "goal": "斑点计数与图像",
+    "fields": "孔位、图像、斑点计数、报告分母",
+    "qc": "计数标准及边界区域记录",
+    "category": "文献高频",
+    "sample": ""
+  },
+  {
+    "id": "IM-P09",
+    "title": "抗体浓度测定",
+    "domain": "免疫学",
+    "group": "IM",
+    "axis": "按定量原理",
+    "methods": [
+      {
+        "id": "IM-P09-M01",
+        "name": "纯化抗体 A280 定量",
+        "en": "Purified antibody UV quantification",
+        "art": "IM-P09",
+        "overview": "紫外吸收信号可用于估算纯化抗体浓度，结果依赖所用换算依据。",
+        "refs": [
+          {
+            "title": "NanoDrop 2000 · User Manual",
+            "url": "https://documents.thermofisher.com/TFS-Assets/CAD/manuals/NanoDrop-2000-User-Manual-EN.pdf#page=37",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "仪器",
+            "method": 1,
+            "id": "IM-P09-M01-R0"
+          },
+          {
+            "title": "Protein Assays",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-assays-analysis/protein-assays.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P09-M01-R1"
+          }
+        ]
+      },
+      {
+        "id": "IM-P09-M02",
+        "name": "免疫特异性定量",
+        "en": "Immunoglobulin-specific quantification",
+        "art": "IM-P09",
+        "overview": "免疫特异性信号用于表征目标抗体含量，需标明对应的识别对象。",
+        "refs": [
+          {
+            "title": "Protein Assays",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-assays-analysis/protein-assays.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P09-M02-R1"
+          }
+        ]
+      }
+    ],
+    "aliases": "抗体定量 IgG antibody A280",
+    "note": "区分纯化样品与特异性读数，已有模板可复用。",
+    "goal": "抗体浓度报告",
+    "fields": "抗体标识、样品类别、测量依据、浓度单位",
+    "qc": "总量与特异性测量的口径",
+    "category": "日常基础",
+    "sample": ""
+  },
+  {
+    "id": "IM-P10",
+    "title": "免疫染色图像定量",
+    "domain": "免疫学",
+    "group": "IM",
+    "axis": "按结果指标",
+    "methods": [
+      {
+        "id": "IM-P10-M01",
+        "name": "阳性比例分析",
+        "en": "Positive fraction analysis",
+        "art": "IM-P10",
+        "overview": "阳性比例由符合判定标准的对象数和所选统计分母共同决定。",
+        "refs": [
+          {
+            "title": "Immunohistochemistry Overview",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-biology-learning-center/protein-biology-resource-library/pierce-protein-methods/overview-immunohistochemistry.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P10-M01-R0"
+          },
+          {
+            "title": "Immunofluorescence Overview",
+            "url": "https://www.cellsignal.com/applications/immunofluorescence/overview-immunofluorescence-techniques",
+            "vendor": "Cell Signaling Technology",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P10-M01-R1"
+          }
+        ]
+      },
+      {
+        "id": "IM-P10-M02",
+        "name": "染色强度分析",
+        "en": "Staining intensity analysis",
+        "art": "IM-P10",
+        "overview": "染色强度是对选定图像区域内信号的汇总，区域定义和分析算法影响结果。",
+        "refs": [
+          {
+            "title": "Immunohistochemistry Overview",
+            "url": "https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-biology-learning-center/protein-biology-resource-library/pierce-protein-methods/overview-immunohistochemistry.html",
+            "vendor": "Thermo Fisher Scientific",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P10-M02-R0"
+          },
+          {
+            "title": "Immunofluorescence Overview",
+            "url": "https://www.cellsignal.com/applications/immunofluorescence/overview-immunofluorescence-techniques",
+            "vendor": "Cell Signaling Technology",
+            "sku": "",
+            "code": "",
+            "ver": "",
+            "type": "参考资料",
+            "method": 0,
+            "id": "IM-P10-M02-R1"
+          }
+        ]
+      }
+    ],
+    "aliases": "image analysis 图像分析 阳性率",
+    "note": "一个模板报告两项指标时只保存一份。",
+    "goal": "免疫染色图像指标",
+    "fields": "图像、区域标注、指标类别、软件版本",
+    "qc": "阳性比例与染色强度的区分",
+    "category": "日常基础",
+    "sample": ""
+  }
+]

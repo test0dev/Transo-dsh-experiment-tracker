@@ -22,6 +22,10 @@ export const modules = [
   },
   { id: 'designs', zh: '设计库', en: 'Designs', path: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' },
   {
+    id: 'templates', zh: '模板库', en: 'Templates',
+    path: 'M4 3h11l5 5v13H4zM14 3v6h6M8 13h8M8 17h5',
+  },
+  {
     id: 'resources',
     zh: '实验室资源',
     en: 'Lab resources',

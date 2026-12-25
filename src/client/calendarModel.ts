@@ -1,10 +1,12 @@
+import { parseAppointments, localDate } from '../data/planning.ts'
+export { pad, localDate, localTime, validRange } from '../data/planning.ts'
 import { stores } from '../data/storage.ts'
 export { calendarKey } from '../data/keys.ts'
 import type { Appointment, ScheduleItem, CalendarView } from '../data/planning.ts'
 export type { Appointment, ScheduleItem, CalendarView, CalendarState } from '../data/planning.ts'
 import { active, openProject } from './recordStatus.ts'
 import type { Experiment, Project, Stage } from './demo.ts'
-import { belongsTo, localOwner } from './members.ts'
+import { belongsTo } from './members.ts'
 
 const stagePriority: Record<Stage, number> = {
   running: 1,
@@ -21,13 +23,6 @@ export function calendarPriority(item: Pick<ScheduleItem, 'kind' | 'stage' | 'st
   return stagePriority[stage ?? 'planning']
 }
 
-export const pad = (v: number) => String(v).padStart(2, '0')
-export function localDate(d: Date) {
-  return [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join('-')
-}
-export function localTime(d: Date) {
-  return localDate(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes())
-}
 export function offsetDay(day: string, n: number) {
   const d = new Date(day + 'T12:00')
   d.setDate(d.getDate() + n)
@@ -58,9 +53,11 @@ export function projectCompletedOn(project: Project) {
 
 export function experimentPeriod(e: Experiment, cutoff?: string) {
   if (!e.start || !e.end || e.start > e.end) return null
-  let end = e.status === 3 && e.completedOn ? e.completedOn : e.end
+  const start = e.start.slice(0, 10)
+  const last = e.end.endsWith('T00:00') ? offsetDay(e.end.slice(0, 10), -1) : e.end.slice(0, 10)
+  let end = e.status === 3 && e.completedOn ? e.completedOn : last
   if (cutoff && end > cutoff) end = cutoff
-  return e.start <= end ? { start: e.start, end } : null
+  return start <= end ? { start, end } : null
 }
 
 export function projectPeriod(project: Project, experiments: Experiment[]) {
@@ -128,37 +125,16 @@ export function schedule(
       title: e.name,
       notes: e.summary,
       start: e.start,
-      end: offsetDay(period.end, 1),
-      allDay: true,
+      end: e.end.includes('T') ? e.end : offsetDay(period.end, 1),
+      allDay: !e.start.includes('T'),
     })
   }
   return entries.filter((item) => belongsTo(item, memberId))
 }
 
-export function validRange(a: Pick<Appointment, 'allDay' | 'start' | 'end'>) {
-  const format = a.allDay ? localDate : localTime
-  const read = (s: string) => new Date(a.allDay ? s + 'T12:00' : s)
-  return [a.start, a.end].every((s) => typeof s === 'string' && format(read(s)) === s) && a.start < a.end
-}
 export function readAppointments(): Appointment[] | null {
   try {
-    const list: Appointment[] = JSON.parse(stores.appointments.raw() ?? '[]')
-    if (
-      !Array.isArray(list) ||
-      !list.every(
-        (a) =>
-          a &&
-          typeof a.id === 'string' &&
-          typeof a.title === 'string' &&
-          typeof a.notes === 'string' &&
-          typeof a.allDay === 'boolean' &&
-          (a.ownerId === undefined || typeof a.ownerId === 'string') &&
-          (!a.participantIds || Array.isArray(a.participantIds)) &&
-          validRange(a),
-      )
-    )
-      return null
-    return list.map((a) => ({ ...a, ownerId: a.ownerId ?? localOwner.id }))
+    return parseAppointments(stores.appointments.raw() ?? '[]')
   } catch {
     return null
   }

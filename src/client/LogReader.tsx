@@ -1,12 +1,13 @@
+import { logSummary } from './logSummary.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Modal } from '@deepseek-ai/dsh-client-ui-primitives'
-import {stamp,type Entry,type Experiment,type Picture} from './demo.ts'
+import {type Entry,type Experiment,type Picture} from './demo.ts'
 import css from './page.module.css'
 
-export function LogBody({entry,showTime=true}:{entry:Entry,showTime?:boolean}){
+export function LogBody({entry,preview=false}:{entry:Entry,preview?:boolean}){
+  const text=preview?logSummary(entry.text):entry.text
   return <>
-    {showTime&&<small>{stamp(entry.time)}</small>}
-    {entry.text&&<p>{entry.text}</p>}
+    {text&&<p>{text}</p>}
     {entry.pictures?.map(({name,src},i)=><figure key={i}><img src={src} alt={name}/><figcaption>{name}</figcaption></figure>)}
   </>
 }
@@ -72,7 +73,7 @@ export function LogTimeline({entries,entry,zh,zoom,label,full=false}:{
             {!!log.pictures?.length&&<div className={css.thumbs}>{log.pictures.map((pic,index)=>
               <figure key={index}><button className={css.zoom} aria-label={(zh?'放大图片 ':'Enlarge ')+pic.name} onClick={()=>zoom(pic)}>
                 <img src={pic.src} alt={pic.name}/>
-              </button><figcaption>{pic.name}</figcaption></figure>)}</div>}</>:<LogBody entry={log} showTime={false}/>}</div>
+              </button><figcaption>{pic.name}</figcaption></figure>)}</div>}</>:<LogBody entry={log}/>}</div>
         </article>)}
     </div>
 }

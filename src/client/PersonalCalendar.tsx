@@ -18,7 +18,6 @@ import { openProject } from './recordStatus.ts'
 import { stageLabel } from './ProjectLifecycle.tsx'
 import type { Project, Experiment, Stage } from './demo.ts'
 import {
-  calendarKey,
   calendarPriority,
   localDate,
   localTime,
@@ -153,14 +152,7 @@ export function PersonalCalendar({
   useEffect(() => {
     const observer = new ResizeObserver(() => ref.current?.getApi().updateSize())
     observer.observe(box.current!)
-    function sync(e: StorageEvent) {
-      if (e.key === calendarKey || e.key === null) setPersonal(readAppointments())
-    }
-    window.addEventListener('storage', sync)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('storage', sync)
-    }
+    return ()=>observer.disconnect()
   }, [])
   const markers =
     view === 'timeGridDay'
@@ -214,7 +206,7 @@ export function PersonalCalendar({
       projectId: projectId || undefined,
     })
   }
-  function save(a: Appointment, remove = false) {
+  async function save(a: Appointment, remove = false) {
     const current = readAppointments()
     const stored = current?.find((i) => i.id === a.id)
     if (!canUseLocal(a, localOwner.id, 'write') || (stored && !canUseLocal(stored, localOwner.id, 'write'))) {
@@ -237,7 +229,7 @@ export function PersonalCalendar({
     const next = current.filter((i) => i.id !== a.id)
     if (!remove) next.push(a)
     try {
-      stores.appointments.write(next)
+      await stores.appointments.save(next)
     } catch {
       warn(t('无法保存到本机', 'Could not save locally'))
       return false
@@ -260,13 +252,13 @@ export function PersonalCalendar({
     }
     return true
   }
-  function move({ event, revert }: { event: EventApi; revert: () => void }) {
+  async function move({ event, revert }: { event: EventApi; revert: () => void }) {
     const item = personal?.find((a) => a.id === event.id)
     if (
       !item ||
       !event.start ||
       !event.end ||
-      !save({ ...item, ...range(event.start, event.end, event.allDay) })
+      !await save({ ...item, ...range(event.start, event.end, event.allDay) })
     )
       revert()
   }

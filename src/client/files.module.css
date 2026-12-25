@@ -50,12 +50,17 @@
 }
 .tree .bar{gap:2px;padding-inline:12px;flex-wrap:wrap}
 .tree .bar h2{flex:none}
+.fileActions{display:flex;align-items:center;gap:2px;margin-left:auto}
+.fileActions .fileAction{width:28px;height:28px;padding:0;color:var(--muted)}
+.fileActions .fileAction:is(:hover,:focus-visible){color:var(--dsw-alias-label-primary)}
 .preview .bar{flex-wrap:wrap;border-bottom:0;padding-bottom:8px}
 .preview .bar>:first-child{flex:1 1 195px}
 .meta{padding:0 16px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);user-select:text}
 .meta>div{display:flex;gap:10px;align-items:baseline}
 .meta span{flex:none}
 .meta code{font-size:12px;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}
-.meta small{margin-top:2px}
+.hashInfo{display:inline-flex;align-self:center;cursor:help}
+.hashInfo:hover,.hashInfo:focus-visible{color:var(--blue)}
+.references{margin:12px 8px 4px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 .library{position:relative}
 .notice{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:var(--dsw-alias-bg-base);border:1px solid var(--line);border-radius:8px;padding:6px 12px;box-shadow:0 3px 12px #0001}

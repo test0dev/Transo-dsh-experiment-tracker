@@ -1,8 +1,11 @@
+import { cellReading, readingColor, type ReadingSeries } from './readings.ts'
+import { designTitle } from '../../data/designCode.ts'
 import { Button, Segments } from './Controls.tsx'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { templateTitle } from './gelTemplates.ts'
 import { drawGel, gelGeometry } from './gelDrawing.ts'
 import {
+  readingText,
   colorInk,
   plateSummary,
   plateGrid,
@@ -23,33 +26,49 @@ import s from './design.module.css'
 
 function geometry(d: Design, w: number, h: number, mini: boolean) {
   if (d.gel) return gelGeometry(d, w, h, mini)
-  const left = mini ? 0 : d.kind === 'flow' ? 92 : 36,
+  const left = mini ? 0 : d.kind === 'flow' ? Math.min(92, Math.max(54, w * 0.16)) : 36,
     top = mini ? 0 : d.kind === 'plate' ? 32 : 44
   const dx = (w - left) / d.cols,
     dy = (h - top) / d.rows
   return { left, top, dx, dy }
 }
-function draw(surface: SVGSVGElement, d: Design, mini: boolean, exporting = false, zh = false) {
-  const w = exporting ? 1000 : surface.clientWidth,
-    h = exporting ? (d.gel ? Math.max(650, 70 + 40 * d.rows) : 650) : surface.clientHeight
+export function designSummary(d: Design, zh: boolean) {
+  const lanes = Object.entries(d.gel?.references ?? {}).map(
+    ([i, item]) => 'L' + (Number(i) + 1) + ' · ' + templateTitle(item),
+  )
+  return lanes.length
+    ? lanes.join('    ')
+    : d.gel?.template
+      ? [d.gel.template.brand, d.gel.template.name, d.gel.template.version].filter(Boolean).join(' · ')
+      : plateSummary(d, zh)
+}
+
+function draw(
+  surface: SVGSVGElement,
+  d: Design,
+  mini: boolean,
+  mode: 'interactive' | 'file' | 'preview' = 'interactive',
+  zh = false,
+  series?: ReadingSeries,
+) {
+  const exporting = mode !== 'interactive'
+  const compact = mode === 'preview' && !d.gel
+  const w = exporting ? (compact ? 720 : 1000) : surface.clientWidth,
+    h = exporting ? (compact ? 468 : d.gel ? Math.max(650, 70 + 40 * d.rows) : 650) : surface.clientHeight
   if (!w || !h) return
   const style = exporting ? undefined : getComputedStyle(surface)
   const ink = d.gel?.dark ? '#e7f0fc' : exporting ? '#26343a' : style!.color
   const line = exporting ? '#e4e9eb' : style!.getPropertyValue('--grid'),
     accent = style?.getPropertyValue('--accent') || '#20897f'
-  const painter = svgPainter(surface, w, h, exporting, ink)
+  const height = mode === 'file' ? h + 180 : h
+  const painter = svgPainter(surface, w, height, exporting, ink)
   const { box, label } = painter
   if (exporting) {
-    box(0, 0, w, h + 180, 0, d.gel?.dark ? '#101927' : '#fff')
-    const lanes = Object.entries(d.gel?.references ?? {}).map(
-      ([i, item]) => 'L' + (Number(i) + 1) + ' · ' + templateTitle(item),
-    )
-    const summary = lanes.length
-      ? lanes.join('    ')
-      : d.gel?.template
-        ? [d.gel.template.brand, d.gel.template.name, d.gel.template.version].filter(Boolean).join(' · ')
-        : plateSummary(d, zh)
-    label(d.name, w / 2, summary ? 24 : 36, w - 60, 24)
+    box(0, 0, w, height, 0, d.gel?.dark ? '#101927' : '#fff')
+  }
+  if (mode === 'file') {
+    const summary = designSummary(d, zh)
+    label(designTitle(d), w / 2, summary ? 24 : 36, w - 60, 24)
     if (summary) label(summary, w / 2, 51, w - 60, 14)
     d.labels.forEach((group, i) => {
       const x = 30 + (i % 4) * 240,
@@ -62,8 +81,41 @@ function draw(surface: SVGSVGElement, d: Design, mini: boolean, exporting = fals
     })
     painter.translate(65)
   }
+  const drawReading = series
+    ? (i: number, description: string, x: number, y: number, dx: number, dy: number) => {
+        // Keep a gutter around each reading, including its selection ring.
+        const tileWidth = Math.min(dx - 6, dx * 0.82, 76)
+        const tileHeight = Math.min(dy - 6, dy * 0.76, tileWidth, 56)
+
+        const value = series.values.get(i)
+        const fill =
+          value === undefined
+            ? d.gel?.dark
+              ? '#273548'
+              : d.gel
+                ? '#dae4eb'
+                : line
+            : readingColor(series, value)
+        const size = Math.min(14, Math.max(10, dx * 0.37), tileHeight * 0.55)
+        const text = value === undefined ? '—' : cellReading(value, tileWidth + 4)
+        const left = x - tileWidth / 2,
+          top = y - tileHeight / 2
+        painter.cell(i, description, left - 1.5, top - 1.5, tileWidth + 3, tileHeight + 3)
+        box(left, top, tileWidth, tileHeight, 3, fill)
+        label(
+          text,
+          x,
+          y,
+          tileWidth - 2,
+          size,
+          value === undefined ? (d.gel && !d.gel.dark ? '#354654' : ink) : colorInk(fill),
+          false,
+          600,
+        )
+      }
+    : undefined
   if (d.gel) {
-    drawGel(painter, d, w, h, mini)
+    drawGel(painter, d, w, h, mini, drawReading)
     painter.finish()
     return
   }
@@ -83,7 +135,7 @@ function draw(surface: SVGSVGElement, d: Design, mini: boolean, exporting = fals
     return
   }
   const plate = d.kind === 'plate'
-  const grid = plate && !mini ? plateGrid(d, w, h) : undefined
+  const grid = plate && !mini ? plateGrid(d, w, h, !!series) : undefined
   const { left, top, dx, dy } = grid ?? geometry(d, w, h, mini)
   const pitch = Math.min(dx, dy)
   const coordSize = grid?.coordSize ?? 0,
@@ -91,7 +143,7 @@ function draw(surface: SVGSVGElement, d: Design, mini: boolean, exporting = fals
   if (plate && !mini && !exporting)
     surface.style.setProperty('--well-ring', String(Math.min(2.4, pitch * 0.06)))
   if (!mini) {
-    if (plate) {
+    if (plate && mode !== 'preview') {
       box(0, top - 2, w, 1, 0, ink, undefined, 0, 0.18)
       box(left, 0, 1, h, 0, ink, undefined, 0, 0.18)
     }
@@ -121,12 +173,31 @@ function draw(surface: SVGSVGElement, d: Design, mini: boolean, exporting = fals
       const l = d.labels[n - 1]!
       return [l.name, concentration(l)].filter(Boolean).join(' ')
     })
-    const description = [cellName(d, i), well?.name, ...info, well?.note, well?.sampled ? '✓' : '']
+    const description = [
+      cellName(d, i),
+      well?.name,
+      ...info,
+      ...(well?.readings ?? d.readings?.[i] ?? []).map(readingText),
+      well?.note,
+      well?.sampled ? '✓' : '',
+    ]
       .filter(Boolean)
       .join(' · ')
-    if (!mini) painter.cell(i, description, x - dx / 2, y - dy / 2, dx, dy, plate ? radius : undefined)
+    if (drawReading) return drawReading(i, description, x, y, dx, dy)
+    if (!mini) {
+      const gap = plate ? 0 : 2
+      painter.cell(
+        i,
+        description,
+        x - dx / 2 + gap,
+        y - dy / 2 + gap,
+        dx - gap * 2,
+        dy - gap * 2,
+        plate ? radius : undefined,
+      )
+    }
     if (plate) {
-      const named = well?.color || well?.name || well?.note || well?.sampled
+      const named = well?.color || well?.name || well?.note || well?.sampled || well?.readings?.length
       const color = d.wellLabelMode ? well?.color || (named ? '#20897f' : line) : cm || line
       const split = !d.wellLabelMode && ids.length > 1
       if (split)
@@ -168,19 +239,22 @@ function draw(surface: SVGSVGElement, d: Design, mini: boolean, exporting = fals
         if (!mini) label('✓', x + radius * 0.68, y + radius * 0.68, r * 1.5, r * 1.45, 'white')
       }
     } else {
-      box(x - dx * 0.46, y - dy * 0.43, dx * 0.92, dy * 0.86, mini ? 3 : 7, cm ? cm + '23' : line)
+      const width = mini ? dx * 0.92 : dx - 8,
+        height = mini ? dy * 0.86 : dy - 8
+      box(x - width / 2, y - height / 2, width, height, mini ? 3 : 5, cm ? cm + '23' : line)
       if (cm) box(x - scale * 0.19, y - scale * 0.19, scale * 0.38, scale * 0.38, scale, cm)
     }
   })
   painter.finish()
 }
-export function exportSvg(d: Design, zh: boolean) {
+export function exportSvg(d: Design, zh: boolean, mode: 'file' | 'preview' = 'file') {
   const svg = svgSurface()
-  draw(svg, d, false, true, zh)
+  draw(svg, d, false, mode, zh)
   return new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' })
 }
 type Mode = 'select' | 'move' | 'pan'
 type Gesture = {
+  click: boolean
   pointer: number
   mode: Mode | 'marquee'
   start: number
@@ -197,6 +271,7 @@ function cellAt(target: EventTarget | null) {
 }
 export function Board({
   data: d,
+  series,
   selection = none,
   select,
   zh,
@@ -204,6 +279,7 @@ export function Board({
   edit,
 }: {
   data: Design
+  series?: ReadingSeries
   selection?: number[]
   select?: (v: number[]) => void
   zh: boolean
@@ -218,11 +294,12 @@ export function Board({
   const [focus, point] = useState(-1)
   const [preview, show] = useState<number[]>([])
   const [blocked, warn] = useState(false)
+  const [wheelActive, activateWheel] = useState(false)
   const mini = !select
   const t = (cn: string, en: string) => (zh ? cn : en)
   useLayoutEffect(() => {
     const svg = ref.current!
-    const paint = () => draw(svg, d, mini)
+    const paint = () => draw(svg, d, mini, 'interactive', zh, series)
     const sizes = new ResizeObserver(paint)
     const theme = new MutationObserver(paint)
     sizes.observe(svg)
@@ -235,7 +312,7 @@ export function Board({
       sizes.disconnect()
       theme.disconnect()
     }
-  }, [d, mini])
+  }, [d, mini, zh, series])
   useLayoutEffect(() => {
     const svg = ref.current!
     if (mini) return
@@ -246,15 +323,15 @@ export function Board({
       cell.toggleAttribute('data-focus', focus === i)
       cell.toggleAttribute('data-target', targets.has(i))
     })
-  }, [selection, preview, focus, d, mini])
+  }, [selection, preview, focus, d, mini, series])
   useLayoutEffect(() => {
     if (mini) return
     const svg = ref.current!
     for (const layer of svg.children)
       layer.setAttribute('transform', 'translate(' + view.x + ' ' + view.y + ') scale(' + view.scale + ')')
-  }, [view, d, mini])
+  }, [view, d, mini, series])
   useLayoutEffect(() => {
-    if (mini) return
+    if (mini || !wheelActive) return
     const svg = ref.current!
     function wheel(e: WheelEvent) {
       e.preventDefault()
@@ -271,7 +348,7 @@ export function Board({
     }
     svg.addEventListener('wheel', wheel, { passive: false })
     return () => svg.removeEventListener('wheel', wheel)
-  }, [mini])
+  }, [mini, wheelActive])
   if (mini) return <svg ref={ref} className={s.mini} aria-hidden="true" />
   const zoom = (n: number) => {
     const svg = ref.current!
@@ -310,9 +387,10 @@ export function Board({
       width: box.width + 'px',
       height: box.height + 'px',
     })
-    const grid = d.gel
-      ? { ...gelGeometry(d, svg.clientWidth, svg.clientHeight, false), offset: 0 }
-      : plateGrid(d, svg.clientWidth, svg.clientHeight)
+    const grid =
+      d.kind === 'plate'
+        ? plateGrid(d, svg.clientWidth, svg.clientHeight, !!series)
+        : { ...geometry(d, svg.clientWidth, svg.clientHeight, false), offset: 0 }
     choose(g, wellsInBox(d, grid, view, box))
   }
   function cancel() {
@@ -329,7 +407,10 @@ export function Board({
         <Segments
           label={t('画布工具', 'Board tools')}
           value={mode}
-          options={(['select', 'move', 'pan'] as const).map((k) => ({ value: k, label: controls[k] }))}
+          options={((change ? ['select', 'move', 'pan'] : ['select', 'pan']) as Mode[]).map((k) => ({
+            value: k,
+            label: controls[k],
+          }))}
           onChange={(k) => {
             cancel()
             tool(k)
@@ -340,25 +421,30 @@ export function Board({
             ? t('目标被占用或超出范围，无法移动', 'Occupied or outside the board')
             : mode === 'pan'
               ? t(
-                  '拖动画面，滚轮缩放，点击百分比复位',
+                  '拖动画面，单击后滚轮缩放，点击百分比复位',
                   'Drag to pan · Wheel to zoom · Click percentage to reset',
                 )
-              : mode === 'move'
-                ? t('将标注拖到空位，多选后可一起移动', 'Drag marks to free cells, individually or together')
-                : d.gel
+              : !change
+                ? t('点击查看属性', 'Select to inspect')
+                : mode === 'move'
                   ? t(
-                      '拖动框选 · 双击条带编辑 · Alt 拖动平移',
-                      'Drag to select · Double-click a band to edit · Alt-drag to pan',
+                      '将标注拖到空位，多选后可一起移动',
+                      'Drag marks to free cells, individually or together',
                     )
-                  : d.kind === 'plate'
+                  : d.gel
                     ? t(
-                        '空白处拖动框选 · 双击孔编辑首个条件 · Alt 拖动平移',
-                        'Drag to select · Double-click to edit the first condition · Alt-drag to pan',
+                        '拖动框选 · 双击条带编辑 · Alt 拖动平移',
+                        'Drag to select · Double-click a band to edit · Alt-drag to pan',
                       )
-                    : t(
-                        '拖动框选 · 双击标注编辑分组 · Alt 拖动平移',
-                        'Drag to select · Double-click to edit a group · Alt-drag to pan',
-                      )}
+                    : d.kind === 'plate'
+                      ? t(
+                          '空白处拖动框选 · 双击孔编辑首个条件 · Alt 拖动平移',
+                          'Drag to select · Double-click to edit the first condition · Alt-drag to pan',
+                        )
+                      : t(
+                          '拖动框选 · 双击标注编辑分组 · Alt 拖动平移',
+                          'Drag to select · Double-click to edit a group · Alt-drag to pan',
+                        )}
         </small>
         <div className={s.inline}>
           <Button
@@ -369,7 +455,14 @@ export function Board({
           >
             −
           </Button>
-          <Button size="sm" title={t('复位', 'Reset')} onClick={() => transform(home)}>
+          <Button
+            size="sm"
+            title={t(
+              '点击复位 · 单击画布后滚轮缩放，移出退出',
+              'Reset · Click the board to zoom with the wheel, leave to stop',
+            )}
+            onClick={() => transform(home)}
+          >
             {Math.round(view.scale * 100)}%
           </Button>
           <Button
@@ -387,22 +480,44 @@ export function Board({
       </div>
       <div
         className={s.surface}
-        style={d.gel ? { minHeight: Math.max(535, 70 + 36 * d.rows) } : undefined}
+        data-readings={series ? true : undefined}
+        style={
+          d.gel
+            ? { minHeight: 104 + 36 * d.rows }
+            : d.kind === 'flow'
+              ? { minHeight: 44 + 32 * d.rows }
+              : undefined
+        }
+        data-scrollable={d.kind !== 'plate' || !!series ? true : undefined}
         data-plate={d.kind === 'plate' ? d.rows * d.cols : undefined}
       >
         <svg
           ref={ref}
+          style={{
+            minWidth: d.gel
+              ? 58 + d.cols * 21
+              : d.kind === 'flow'
+                ? 64 + d.cols * 32
+                : series
+                  ? 36 + d.cols * 25
+                  : undefined,
+          }}
           tabIndex={0}
           className={s.vector}
           data-mode={mode}
           data-kind={d.kind}
-          onBlur={() => point(-1)}
+          onBlur={() => {
+            point(-1)
+            activateWheel(false)
+          }}
+          onPointerLeave={() => activateWheel(false)}
+          data-wheel-active={wheelActive || undefined}
           onFocus={(e) => {
             if (e.currentTarget.matches(':focus-visible')) point(pos)
           }}
           data-dark={!!d.gel?.dark}
           role="grid"
-          aria-label={d.name}
+          aria-label={designTitle(d)}
           onPointerDown={(e) => {
             if ((e.button !== 0 && e.button !== 1) || drag.current) return
             const i = cellAt(e.target)
@@ -410,7 +525,7 @@ export function Board({
             const action =
               mode === 'pan' || e.button === 1 || e.altKey
                 ? 'pan'
-                : i < 0 && (d.kind === 'plate' || d.gel) && mode === 'select'
+                : i < 0 && mode === 'select'
                   ? 'marquee'
                   : mode === 'move' && hasMark(d, i)
                     ? 'move'
@@ -429,6 +544,7 @@ export function Board({
             warn(false)
             const before = action === 'move' && !selection.includes(i) ? [i] : selection
             const g: Gesture = {
+              click: e.button === 0,
               mode: action,
               pointer: e.pointerId,
               x: e.clientX,
@@ -445,6 +561,7 @@ export function Board({
           onPointerMove={(e) => {
             const g = drag.current
             if (!g || g.pointer !== e.pointerId) return
+            if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > 2 || g.mode === 'pan') g.click = false
             if (g.mode === 'pan') {
               const dx = e.clientX - g.x,
                 dy = e.clientY - g.y
@@ -471,7 +588,7 @@ export function Board({
             if (g.mode === 'marquee') {
               dragBox(g, e.clientX, e.clientY)
               if (marquee.current?.hidden) {
-                e.currentTarget.blur()
+                if (!g.click) e.currentTarget.blur()
                 select([])
               }
             }
@@ -479,10 +596,12 @@ export function Board({
               const end = hit(e.clientX, e.clientY)
               const result = moveMarks(d, g.before, g.start, end)
               if (result && end !== g.start) {
-                change?.({ marks: result.marks, ...(result.wells ? { wells: result.wells } : {}) })
-                select(result.targets)
+                const { targets, ...patch } = result
+                change?.(patch)
+                select(targets)
               }
             }
+            if (g.click) activateWheel(true)
             cancel()
           }}
           onPointerCancel={cancel}
@@ -504,6 +623,7 @@ export function Board({
               ArrowDown: d.cols,
             }
             if (e.key === 'Escape') {
+              activateWheel(false)
               cancel()
               select([])
               point(-1)
@@ -517,9 +637,7 @@ export function Board({
             e.preventDefault()
           }}
         />
-        {(d.kind === 'plate' || d.gel) && (
-          <div aria-hidden="true" ref={marquee} hidden className={s.marquee} />
-        )}
+        <div aria-hidden="true" ref={marquee} hidden className={s.marquee} />
       </div>
     </>
   )

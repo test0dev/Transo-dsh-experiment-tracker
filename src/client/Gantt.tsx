@@ -1,3 +1,5 @@
+import { logSummary } from './logSummary.ts'
+import { recordSummary } from './RecordMarkdown.tsx'
 import {useState,type CSSProperties,type ComponentType,type PropsWithChildren} from 'react'
 import * as Primitives from '@deepseek-ai/dsh-client-ui-primitives'
 import {Button, IconChevronLeftOutlineRegular, IconChevronRightOutlineRegular} from '@deepseek-ai/dsh-client-ui-primitives'
@@ -17,7 +19,7 @@ export function Gantt({all,rows,open,labels,zh,query}:{query:string,rows:Experim
   const [reader,setReader]=useState<{experiment:Experiment,entry:Entry}>()
   const [week,setWeek]=useState<number|null>(null)
   const dates=all.flatMap(e=>[
-    ...(e.start&&e.end?[Date.parse(e.start),Date.parse(e.end)]:[]),
+    ...(e.start&&e.end?[Date.parse(e.start.slice(0,10)),Date.parse(e.end.slice(0,10))]:[]),
     ...e.logs.slice(0,3).map(log=>calendarDay(log.time)),
   ])
   const first=Math.min(now,...dates)
@@ -62,25 +64,27 @@ export function Gantt({all,rows,open,labels,zh,query}:{query:string,rows:Experim
         {rows.map(e=>{
           const hit=query.trim()&&match(e,query)?.[0]
           const logs=e.logs.slice().sort((a,b)=>b.time-a.time).slice(0,3)
-          const a=Date.parse(e.start), b=Date.parse(e.end)+DAY
-          const left=Math.max(origin,a), right=Math.min(end,b)
-          const filled=Math.max(0,Math.min(100,100*(a+(b-a)*e.progress/100-left)/(right-left)))
+          const a=Date.parse(e.start.slice(0,10)), b=Date.parse(e.end.slice(0,10))+DAY
+          const from=e.start.includes('T')?Date.parse(e.start+'Z'):a
+          const until=e.end.includes('T')?Date.parse(e.end+'Z'):b
+          const left=Math.max(origin,from), right=Math.min(end,until)
+          const filled=Math.max(0,Math.min(100,100*(from+(until-from)*e.progress/100-left)/(right-left)))
           return <div className={css.ganttRow} key={e.id} data-status={experimentTone(e.status)}>
             <button type="button" className={css.identity} onClick={()=>open(e)}>
-              <span className={css.meta}><span>{e.id}</span><ExperimentStatus status={e.status} labels={labels}/></span>
+              <span className={css.meta}><span>{e.code??e.id}</span><ExperimentStatus status={e.status} labels={labels}/></span>
               <strong>{e.name}</strong>
               {e.summary&&<small>{e.summary}</small>}
-              {hit&&![e.id,e.name,e.summary].includes(hit)&&<small className={css.hit}>{t('匹配','Match')} · {hit}</small>}
+              {hit&&![e.code??e.id,e.name,e.summary].includes(hit)&&<small className={css.hit}>{t('匹配','Match')} · {recordSummary(logSummary(hit))}</small>}
             </button>
             <div className={css.plot}>
-              {visible.map(d=><div key={d} className={css.day} data-today={d===now} data-planned={d>=a&&d<b}>
+              {visible.map(d=><div key={d} className={css.day} data-today={d===now} data-planned={d+DAY>from&&d<until}>
                 {logs.filter(log=>calendarDay(log.time)===d).map((log,i)=>{
-                  const time=new Date(log.time).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})
-                  const label=log.text.trim()||log.pictures?.[0]?.name||t('日志','Log')
+                  const content=recordSummary(logSummary(log.text,e.code))
+                  const label=content||log.pictures?.[0]?.name||t('日志','Log')
                   return <HoverCard key={log.time+'-'+i} inline grouped openDelayMs={220} disabled={!!reader}
-                    content={<article className={css.record+' '+css.logPreview}><LogBody entry={log}/></article>}
+                    content={<article className={css.record+' '+css.logPreview}><LogBody entry={log} preview/></article>}
                     anchor={<button type="button" className={css.chip}
-                    aria-label={date(d)+' '+time+' '+label}
+                    aria-label={label}
                     onClick={()=>setReader({experiment:e,entry:log})}>
                     {log.pictures?.length?<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1.5" y="2" width="13" height="12" rx="2"/><circle cx="5" cy="5.5" r="1"/><path d="m2 12 4-4 2 2 3-3 3 4"/></svg>:<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2" y="1" width="12" height="14" rx="2"/><path d="M5 5h6M5 8h6M5 11h4"/></svg>}
                     <span>{label}</span>
@@ -90,7 +94,7 @@ export function Gantt({all,rows,open,labels,zh,query}:{query:string,rows:Experim
               {right>left&&<span className={css.range} style={{left:offset(left)+'%',width:offset(right)-offset(left)+'%'}}>
                 <i style={{width:filled+'%'}}/></span>}
             </div>
-            <span className={css.percent}>{e.progress}%<small>{e.start?md(a)+' – '+md(b-DAY):t('未排期','Unscheduled')}</small></span>
+            <span className={css.percent} title={[e.start,e.end].map(x=>x.replace('T',' ')).join(' – ')}>{e.progress}%<small>{e.start?md(a)+' – '+md(b-DAY):t('未排期','Unscheduled')}</small></span>
           </div>
         })}
       </div>

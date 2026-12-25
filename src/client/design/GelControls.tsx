@@ -7,6 +7,8 @@ import {
   tick,
   unit,
   parseGelScale,
+  hasMark,
+  moveMarks,
   assign,
   colors,
   colorInk,
@@ -115,15 +117,15 @@ export function GelControls({
                   value={row}
                   onChange={(e) => {
                     const pos = Number(e.target.value) * d.cols + col
-                    const marks = d.marks.slice()
-                    marks[i] = 0
-                    marks[pos] = group
-                    change({ marks })
-                    select([pos])
+                    const moved = moveMarks(d, [i], i, pos)
+                    if (!moved) return
+                    const { targets, ...patch } = moved
+                    change(patch)
+                    select(targets)
                   }}
                 >
                   {g.scale.map((_, r) => (
-                    <option key={r} disabled={r !== row && !!d.marks[r * d.cols + col]} value={r}>
+                    <option key={r} disabled={r !== row && hasMark(d, r * d.cols + col)} value={r}>
                       {tick(g, r)}
                     </option>
                   ))}
@@ -282,7 +284,12 @@ export function GelSettings({
           </Button>
           <label>
             {t('整板备注', 'Gel notes')}
-            <textarea rows={2} value={d.notes} onChange={(e) => save({ notes: e.target.value })} />
+            <textarea
+              className={s.designMemo}
+              rows={8}
+              value={d.notes}
+              onChange={(e) => save({ notes: e.target.value })}
+            />
           </label>
         </>
       )}

@@ -28,21 +28,6 @@
   box-shadow: none;
   padding: 0;
 }
-.root .historyAction {
-  gap: 7px;
-  padding: 0 8px;
-  text-align: left;
-}
-.historyAction span {
-  line-height: 17px;
-  white-space: nowrap;
-}
-.root .historyAction small {
-  font-size: 11px;
-  line-height: 14px;
-  color: inherit;
-  opacity: 0.74;
-}
 .title input {
   font-size: 20px;
   line-height: 28px;
@@ -165,6 +150,9 @@
   display: none;
 }
 .meta small:first-child {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   color: var(--accent);
 }
 .grid article {
@@ -651,6 +639,13 @@
 .root .vector[data-kind='plate'] [data-cell]:hover {
   transform: scale(1.05);
 }
+.root .surface[data-readings] .vector [data-cell]:hover {
+  transform: none;
+}
+.root .surface[data-readings] .vector:not([data-mode='pan']) [data-cell]:hover:not([aria-selected='true']) [data-hit] {
+  stroke: var(--sub);
+  stroke-width: 1;
+}
 .root .vector[data-kind='plate'] [data-focus] [data-hit],
 .root .vector[data-kind='plate'] [data-target] [data-hit] {
   stroke: var(--ring);
@@ -1098,9 +1093,7 @@
 .panel .inspector {
   margin-top: 12px;
 }
-.surface:has([data-kind='gel']) {
-  min-height: 535px;
-}
+
 .vector[data-kind='gel'] [aria-selected='true'] [data-hit] {
   stroke-width: 2.5;
 }
@@ -1247,4 +1240,182 @@
 }
 .importGrid .templateInfo small:last-child {
   margin-right: 0;
+}
+.meta strong {display:flex;align-items:baseline}
+.meta strong > span:first-child {overflow:hidden;text-overflow:ellipsis}
+.meta .code {flex:none;white-space:pre;color:var(--sub);font-size:13px;font-weight:500}
+.editorTitle {display:flex;align-items:center;gap:8px;flex:1 1 260px}
+.editorTitle .title {flex:0 1 auto;width:auto}
+.editorTitle .title input {field-sizing:content;max-width:100%;min-width:4em}
+.editorTitle button {flex:none}
+.root.preview {
+  --muted: var(--sub);
+  --line: var(--edge);
+  --soft: var(--wash);
+  --blue: var(--accent);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  container-type: inline-size;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+
+.preview pre {
+  white-space: pre-wrap;
+}
+.designToolbar,
+.designLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.designToolbar {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+.designToolbar button {
+  flex: none;
+  min-height: 34px;
+}
+.designCode {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.designLegend {
+  gap: 4px 16px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.notes {
+  margin-top: 16px;
+}
+.notesBody,
+.notes textarea {
+  margin-top: 12px;
+  line-height: 1.75;
+}
+.notesBody {
+  max-width: 80ch;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+  user-select: text;
+}
+.notesBody :is(h1,h2,h3,h4) {
+  font-size: 15px;
+  margin: 1em 0 .4em;
+}
+.notesBody :is(p,ul,ol) {
+  margin: .5em 0;
+}
+.notesBody :is(ul,ol) {
+  padding-inline-start: 1.5em;
+}
+@container (max-width: 620px) {
+  .designToolbar {
+    width: 100%;
+    gap: 6px;
+  }
+  .root .designToolbar button {
+    padding-inline: 9px;
+  }
+}
+.saveStatus { min-height: 1.6em; text-align: right; }
+.root .plateSettings .plateNotes, .root.dialog textarea.designMemo {
+  font-size: 14px;
+  line-height: 1.7;
+  min-height: 10em;
+  height: clamp(12em, 27dvh, 24em);
+  padding: 12px 14px;
+  resize: vertical;
+}
+.cellSummary { display: none; }
+.readingForm, .readings {
+  display: grid;
+  gap: 10px;
+}
+.readings {
+  margin-block: 12px;
+  padding-block: 12px;
+  border-block: 1px solid var(--edge);
+  font-variant-numeric: tabular-nums;
+}
+.readings .row > span { flex: 1; overflow-wrap: anywhere; }
+@container (max-width: 840px) {
+  .cellSummary {display:flex}
+}
+.cellSummary {
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px 10px;
+  margin-block: 8px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.cellSummary > div { flex: 1; }
+.cellSummary strong, .cellSummary small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.designFacts, .designModes, .readingScale {
+  display: flex;
+  gap: 6px 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.designFacts, .readingScale {
+  color: var(--sub);
+  font-size: 12px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.designFacts span {
+  max-width: 100%;
+  background: var(--wash);
+  border-radius: 6px;
+  padding: 2px 6px;
+  overflow-wrap: anywhere;
+}
+.designModes select {
+  flex: 1 1 130px;
+  width: 100%;
+}
+.readingScale i {
+  height: 8px;
+  width: 76px;
+  border-radius: 4px;
+}
+.root .surface[data-scrollable] {
+  overflow-x: auto;
+}
+.designPreview .cellSummary {display:flex}
+.designPreview .editorTitle strong {font-size: 18px}
+.designPreview .toolHint {display:none}
+.designPreview .surface[data-plate='96'] {min-height: 295px;height:clamp(295px,70cqw,485px)}
+.cellDetails {display:grid;gap:6px;overflow-wrap:anywhere}
+.cellDetails p {white-space:pre-wrap}
+.cellDetails + .cellDetails {border-top:1px solid var(--edge);padding-top:12px}
+.surface:has(.vector[data-wheel-active]) {
+  outline: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  outline-offset: 1px;
+}
+
+.root .vector:not([data-kind='plate']) [data-cell]:hover { transform: none; }
+.root .vector[data-kind='gel'][data-dark='false'] { --ring: #215bb6; }
+.root .vector:not([data-kind='plate']) [aria-selected='true'] [data-hit] {
+  stroke: var(--ring);
+  stroke-width: 2;
+  fill: transparent;
+}
+.root .vector:not([data-kind='plate']) [data-target] [data-hit] {
+  stroke-dasharray: 4 3;
+  stroke: var(--ring);
 }

@@ -1,3 +1,4 @@
+import { refreshTimers } from '../data/database.ts'
 import { stores } from '../data/storage.ts'
 import { timerKey as key } from '../data/keys.ts'
 import { canUseLocal } from '../data/access.ts'
@@ -36,7 +37,7 @@ function read() {
   return data as Timer[]
 }
 
-function sync() {
+export function sync() {
   try {
     timers = read()
     storageFailed = false
@@ -48,16 +49,17 @@ function sync() {
 
 // Claim an expiry in storage before notifying, including when two windows wake up together.
 async function commit(edit: (rows: Timer[]) => Timer[]) {
-  function write() {
+  async function write() {
+    await refreshTimers()
     const rows = read()
     const next = edit(rows)
-    if (next !== rows) stores.timers.write(next)
+    if (next !== rows) await stores.timers.save(next)
     timers = next
     storageFailed = false
   }
   try {
     if (navigator.locks) await navigator.locks.request(key, write)
-    else write()
+    else await write()
     return true
   } catch {
     storageFailed = true
@@ -157,9 +159,6 @@ async function expire() {
   }
 }
 
-function storage(e: StorageEvent) {
-  if (e.key === key || e.key === null) sync()
-}
 function unlock() {
   if (timers.some((t) => t.state === 'running' && t.sound)) void enableSound()
 }
@@ -167,7 +166,6 @@ export function startTimers() {
   if (started) return
   started = true
   sync()
-  window.addEventListener('storage', storage)
   window.addEventListener('pageshow', sync)
   document.addEventListener('visibilitychange', sync)
   document.addEventListener('pointerdown', unlock)
@@ -176,7 +174,6 @@ export function startTimers() {
 export function stopTimers() {
   started = false
   window.clearTimeout(wake)
-  window.removeEventListener('storage', storage)
   window.removeEventListener('pageshow', sync)
   document.removeEventListener('visibilitychange', sync)
   document.removeEventListener('pointerdown', unlock)

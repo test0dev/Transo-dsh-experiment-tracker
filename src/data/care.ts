@@ -44,3 +44,47 @@ export type RecordItem = Entry & { history: Change[] }
 
 /** 本地整册保存的架位图和档案，位置占用由档案推算。 */
 export type Registry = { racks: Rack[]; records: RecordItem[] }
+
+export function nextRackCode(racks: Rack[], kind: Kind) {
+  const used = new Set(racks.map((r) => r.code?.toUpperCase()))
+  const prefix = kind === 'animal' ? 'AN-' : 'CL-'
+  let index = 1
+  while (used.has(prefix + String(index).padStart(3, '0'))) index++
+  return prefix + String(index).padStart(3, '0')
+}
+
+export function parseRegistry(raw: string | null): Registry {
+  if (raw === null) return { racks: [], records: [] }
+  const db: Registry = JSON.parse(raw)
+  const strings = (...values: unknown[]) => values.every((v) => typeof v === 'string')
+  const valid = (r: Rack | Entry) =>
+    r.id && typeof r.id === 'string' && (r.kind === 'animal' || r.kind === 'cell')
+  if (
+    !Array.isArray(db.racks) ||
+    !Array.isArray(db.records) ||
+    !db.racks.every(
+      (r) =>
+        valid(r) &&
+        strings(r.name) &&
+        (r.code === undefined || strings(r.code)) &&
+        [r.rows, r.columns].every((n) => Number.isInteger(n) && n >= 1 && n <= 24),
+    ) ||
+    !db.records.every(
+      (i) =>
+        valid(i) &&
+        strings(i.code, i.name, i.responsible, i.rack, i.slot, i.note) &&
+        (i.project === undefined || typeof i.project === 'string') &&
+        typeof i.archived === 'boolean' &&
+        Array.isArray(i.history) &&
+        i.history.every(
+          (e) =>
+            Number.isFinite(e.time) &&
+            strings(e.location) &&
+            ['create', 'edit', 'move', 'archive', 'restore'].includes(e.action),
+        ),
+    )
+  )
+    throw Error('storage')
+  for (const rack of db.racks) if (!rack.code?.trim()) rack.code = nextRackCode(db.racks, rack.kind)
+  return db
+}

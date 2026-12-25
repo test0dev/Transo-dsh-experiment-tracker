@@ -24,12 +24,16 @@ export type Label = {
   colorGroupHex?: string
 }
 
+/** 单次读数。未测量时不创建记录，零是有效数值。 */
+export type Reading = { metric: string; value: number; unit?: string }
+
 /** 单孔标记与附加条件，主条件保存在 Design.marks。 */
 export type Well = {
   name?: string
   color?: string
   note?: string
   sampled?: boolean
+  readings?: Reading[]
   /** 叠加的条件编号，与 marks 一样从 1 开始。 */
   extra?: number[]
 }
@@ -67,14 +71,21 @@ export type Gel = {
 
 /** 设计库中的一份设计，所有类型共用网格与分组。 */
 export type Design = Owned & {
+  created?: number
+  file?: { path: string; projectId?: string; experimentId?: string }
+
   /** 孔板参数。finalUL 为单孔终体积（μL），extraPercent 为配制余量百分比。 */
   plate?: { code?: string; owner?: string; date?: string; finalUL?: number; extraPercent?: number }
   /** 按网格下标保存的单孔信息，未单独标记的孔可省略。 */
   wells?: Record<number, Well>
+  /** 电泳和流式的读数按行优先索引保存。孔板继续使用 wells[i].readings。 */
+  readings?: Record<number, Reading[]>
   /** 开启时显示单孔标记，关闭时显示实验条件。 */
   wellLabelMode?: boolean
   gel?: Gel
   id: string
+  /** 用户可编辑的库内编号。关联始终使用 id。 */
+  code: string
   kind: Kind
   name: string
   /** 最近更新时间，Unix 毫秒。 */

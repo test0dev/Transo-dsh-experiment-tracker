@@ -1,4 +1,4 @@
-import {ConditionNote} from './ConditionNote.tsx'
+import { ConditionNote } from './ConditionNote.tsx'
 import { ConditionColor } from './ConditionColor.tsx'
 import { useState } from 'react'
 import { Button, Input } from './Controls.tsx'
@@ -223,7 +223,13 @@ export function PlateSettings({
       </Button>
       <label>
         <strong>{t('整板备注', 'Notes')}</strong>
-        <textarea name="notes" rows={2} value={d.notes} onChange={(e) => save({ notes: e.target.value })} />
+        <textarea
+          name="notes"
+          rows={8}
+          className={s.plateNotes}
+          value={d.notes}
+          onChange={(e) => save({ notes: e.target.value })}
+        />
       </label>
       <small role="status" className={failed ? s.danger : undefined}>
         {failed

@@ -1,3 +1,13 @@
+import type { DesignTarget } from './DesignPreview.tsx'
+import { encodeDesign } from '../../data/designFile.ts'
+import { DesignFileIcon, designPath } from './DesignFileIcon.tsx'
+import { designRoot, reservedCodes } from '../../data/database.ts'
+import type { Project, Experiment } from '../../data/projects.ts'
+import { containingFolderAction, type FileActions } from '../fileActions.ts'
+import { DesignNotes } from './DesignNotes.tsx'
+import { buildSearch } from '../../data/search.ts'
+import { CodeField } from '../CodeField.tsx'
+import { codeError, designTitle, nextCode } from '../../data/designCode.ts'
 import { stores } from '../../data/storage.ts'
 import { GelLibrary } from './GelLibrary.tsx'
 import { applyTemplate, preferredLane, removeReference, templateTitle } from './gelTemplates.ts'
@@ -8,7 +18,10 @@ import { PlateSettings } from './PlateSettings.tsx'
 import { plateSample, plateSummary } from './model.ts'
 import { Button, Input, Segments, Dialog, usePreviewSize } from './Controls.tsx'
 import { ModulePage } from '../ModulePage.tsx'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useMemo } from 'react'
+import { Readings } from './CellReadings.tsx'
+import { cellReadings } from './readings.ts'
+import { patchReadings } from './model.ts'
 import { Board } from './Board.tsx'
 import {
   colors,
@@ -23,8 +36,9 @@ import {
   type Kind,
 } from './model.ts'
 import { DesignActions } from './DesignActions.tsx'
+import { DesignBoard } from './DesignBoard.tsx'
 import { PlateControls, ConditionEditor } from './PlateControls.tsx'
-import { assign, conditions, countMarks, erase, concentration } from './model.ts'
+import { assign, conditions, countMarks, markerFreeSize, erase, concentration } from './model.ts'
 import { GelControls, GelSettings } from './GelControls.tsx'
 import { cellName, gelTitle, type GelFamily } from './model.ts'
 import s from './design.module.css'
@@ -39,7 +53,25 @@ function strings(zh: boolean) {
   }
   return { t, types }
 }
-export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
+export function Designs({
+  zh,
+  hidden,
+  selected,
+  target,
+  projects,
+  experiments,
+  files,
+  revision,
+}: {
+  projects: Project[]
+  experiments: Experiment[]
+  files: FileActions
+  revision: number
+  selected?: string
+  target?: DesignTarget
+  zh: boolean
+  hidden: boolean
+}) {
   const library = zh ? '设计库' : 'Designs'
   const { t, types } = strings(zh)
   const [source] = useState(() => load(zh))
@@ -47,7 +79,41 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
   const [histories, setHistories] = useState<Record<string, DesignHistory>>({})
   const [failed, fail] = useState(source.error)
   const [id, open] = useState('')
-  const [templates, showTemplates] = useState(false)
+  const [external, setExternal] = useState<DesignTarget>()
+  const [location, locate] = useState('')
+  const pending = useRef(0)
+  const [conflict, setConflict] = useState(false)
+  const locations = projects
+    .filter((p) => p.workspaceId)
+    .flatMap((p) => [
+      { id: p.id, label: p.name, projectId: p.id, experimentId: undefined },
+      ...experiments
+        .filter((e) => e.project === p.id && e.code)
+        .map((e) => ({
+          id: e.id,
+          label: p.name + ' / ' + e.code + ' · ' + e.name,
+          projectId: p.id,
+          experimentId: e.id,
+        })),
+    ])
+  useEffect(() => {
+    if (!pending.current && !failed) set(load(zh).items)
+  }, [revision, hidden])
+  useEffect(() => {
+    if (selected && !hidden) {
+      setExternal(undefined)
+      open(selected)
+    }
+  }, [selected, hidden])
+  useEffect(() => {
+    if (!target) return
+    const entry = load(zh).items.find((d) => d.id === target.data.id)
+    const file = entry?.file
+    const base = file?.projectId ? projects.find((p) => p.id === file.projectId)?.path : designRoot
+    const indexed = base && file && base.replace(/\/$/, '') + '/' + file.path === target.path
+    setExternal(indexed ? undefined : target)
+    open(indexed ? target.data.id : '')
+  }, [target])
   const [more, showMore] = useState('')
   const [filter, choose] = useState<Kind | 'all'>('all')
   const [query, search] = useState('')
@@ -56,16 +122,44 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
   const [creating, create] = useState<Kind>()
   const [family, setFamily] = useState<GelFamily>('protein')
   const [size, resize] = useState(0)
+  const [code, setCode] = useState('')
+  const [editingCode, editCode] = useState(false)
+  const [manualCode, manual] = useState(false)
   const [name, title] = useState('')
   const [deleting, remove] = useState<Design>()
   const [trash, discard] = useState<Design>()
   const current = items.find((d) => d.id === id)
-  const visible = items
-    .filter(
-      (d) =>
-        (filter === 'all' || d.kind === filter) &&
-        [
-          d.name,
+  const file = current?.file
+  const root = file?.projectId ? projects.find((p) => p.id === file.projectId)?.path : designRoot
+  const reserved = [...items, ...reservedCodes.designs, ...(trash ? [trash] : [])]
+  const error = codeError(code, reserved, editingCode ? current?.id : undefined)
+  const codeField = (kind: Kind) => (
+    <CodeField
+      label={t('设计编号', 'Design code')}
+      zh={zh}
+      code={code}
+      error={error}
+      change={(value) => {
+        manual(true)
+        setCode(value)
+      }}
+      generate={() => {
+        manual(false)
+        setCode(nextCode(kind, reserved, code))
+      }}
+    />
+  )
+  const index = useMemo(() => {
+    if (current || hidden) return
+    return buildSearch(
+      items.map((d) => ({
+        id: d.id,
+        title: d.name,
+        code: d.code,
+        d,
+        text: [
+          designTitle(d),
+          d.name + ' ' + d.code,
           d.notes,
           ...Object.values(d.gel?.references ?? {}).map(templateTitle),
           d.gel?.template?.name,
@@ -76,20 +170,27 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
           d.gel ? gelTitle(d.gel.family, zh) : '',
           ...d.labels.flatMap((l) => [l.name, l.note, concentration(l)]),
           ...Object.values(d.wells ?? {}).flatMap((w) => [w.name, w.note]),
-        ]
-          .join(' ')
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()),
+        ].join(' '),
+      })),
     )
-    .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updated - a.updated)
-  function save(next: Design[]) {
+  }, [items, zh, hidden, current])
+  const visible = (query.trim() ? (index?.(query).map((row) => row.d) ?? []) : items).filter(
+    (d) => filter === 'all' || d.kind === filter,
+  )
+  if (!query.trim()) visible.sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updated - a.updated)
+  async function save(next: Design[]) {
     set(next)
-    if (source.error) return
+    if (source.error || conflict) return
     try {
-      stores.designs.write(next)
+      pending.current++
+      await stores.designs.save(next)
+      if (pending.current === 1) set(load(zh).items)
       fail(false)
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.message === 'conflict') setConflict(true)
       fail(true)
+    } finally {
+      pending.current--
     }
   }
   function update(d: Design) {
@@ -97,12 +198,19 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
   }
   function start(k: Kind) {
     setFamily('protein')
+    locate(projects.find((p) => p.workspaceId && p.workspaceId === files.currentWorkspaceId())?.id ?? '')
     create(k)
     resize(defaults[k])
     title('')
+    manual(false)
+    setCode(nextCode(k, reserved))
   }
-  function insert(d: Design) {
-    save([d, ...items])
+  function insert(d: Design, assigned = nextCode(d.kind, reserved)) {
+    const target = locations.find((l) => l.id === location)
+    const file =
+      d.file ??
+      (target ? { path: '', projectId: target.projectId, experimentId: target.experimentId } : undefined)
+    save([{ ...d, file, code: assigned }, ...items])
     search('')
     choose('all')
     open(d.id)
@@ -116,7 +224,7 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
         <Button
           size="sm"
           title={pin}
-          aria-label={pin + ' · ' + d.name}
+          aria-label={pin + ' · ' + designTitle(d)}
           aria-pressed={d.pinned}
           onClick={() => update({ ...d, pinned: !d.pinned })}
         >
@@ -141,16 +249,22 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
           open={expanded}
           onClose={() => showMore('')}
           items={[
+            { id: 'edit', label: t('编辑', 'Edit') },
             { id: 'copy', label: t('复制', 'Copy') },
             { id: 'delete', label: t('删除', 'Delete'), danger: true },
           ]}
           onSelect={(action) => {
             showMore('')
+            if (action === 'edit') {
+              open(d.id)
+            }
             if (action === 'delete') remove(d)
             if (action === 'copy')
               insert({
                 ...d,
                 id: crypto.randomUUID(),
+                created: Date.now(),
+                file: d.file ?? { path: '' },
                 updated: Date.now(),
                 pinned: false,
                 name: d.name + t(' 副本', ' copy'),
@@ -160,7 +274,7 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
             <Button
               size="sm"
               title={moreLabel}
-              aria-label={moreLabel + ' · ' + d.name}
+              aria-label={moreLabel + ' · ' + designTitle(d)}
               aria-haspopup="menu"
               aria-expanded={expanded}
               onClick={() => showMore(expanded ? '' : d.id)}
@@ -176,11 +290,41 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
       </div>
     )
   }
+  if (external)
+    return (
+      <ModulePage hidden={hidden} className={s.root} positionKey={external.path}>
+        <div className={page.trail}>
+          <Button size="sm" onClick={() => setExternal(undefined)}>
+            ‹　{library}
+          </Button>
+          <small>{external.path}</small>
+        </div>
+        <FileEditor
+          key={external.path + '@' + external.data.updated}
+          target={external}
+          files={files}
+          zh={zh}
+        />
+      </ModulePage>
+    )
   const status = failed
     ? t('本地存储不可用，当前修改仅在本页保留', 'Storage unavailable. Changes are temporary.')
     : t('本机保存', 'Local storage')
   return (
-    <ModulePage hidden={hidden} className={s.root} positionKey={id || (templates ? 'templates' : 'library')}>
+    <ModulePage hidden={hidden} className={s.root} positionKey={id || 'library'}>
+      {conflict && (
+        <p role="alert">
+          {t(
+            '设计文件已变更，请先另存修改，再重新打开设计库。',
+            'File changed. Save a copy, then reopen Designs.',
+          )}
+        </p>
+      )}
+      {failed && !source.error && !conflict && (
+        <Button size="sm" onClick={() => save(items)}>
+          {t('重试保存', 'Retry save')}
+        </Button>
+      )}
       {current && (
         <div className={page.trail}>
           <Button size="sm" onClick={() => open('')}>
@@ -191,6 +335,7 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
           </small>
         </div>
       )}
+      {current?.file && <small>{current.file.path}</small>}
       {current ? (
         <Editor
           stack={histories[id] ?? { past: [], future: [] }}
@@ -198,11 +343,18 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
           storageFailed={failed}
           key={id}
           data={current}
+          openFolder={
+            root && file?.path
+              ? containingFolderAction(root + '/' + file.path, files.openDirectory)
+              : undefined
+          }
+          editCode={() => {
+            setCode(current.code)
+            editCode(true)
+          }}
           zh={zh}
           update={update}
         />
-      ) : templates ? (
-        <GelLibrary zh={zh} back={() => showTemplates(false)} />
       ) : (
         <>
           <div className={page.header}>
@@ -215,9 +367,6 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
               </small>
             </div>
             <div className={s.inline}>
-              <Button variant="outline" onClick={() => showTemplates(true)}>
-                {t('Marker / Ladder 模板库', 'Marker / Ladder library')}
-              </Button>
               <Button variant="outline" onClick={() => insert(plateSample(zh))}>
                 {t('＋ 孔板示例', '＋ Plate example')}
               </Button>
@@ -241,7 +390,7 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
                 className={s.search}
                 type="search"
                 value={query}
-                placeholder={t('搜索名称、条件或备注', 'Search names, conditions or notes')}
+                placeholder={t('搜索名称、编号、条件或备注', 'Search names, codes, conditions or notes')}
                 onChange={(e) => search(e.target.value)}
               />
               {sizePicker}
@@ -252,7 +401,7 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
           </div>
           {trash && (
             <div className={s.notice}>
-              {t('已删除', 'Deleted')} · {trash.name}{' '}
+              {t('已删除', 'Deleted')} · {designTitle(trash)}{' '}
               <Button
                 onClick={() => {
                   save([...items, trash])
@@ -274,16 +423,24 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
                   </div>
                   <div className={s.meta}>
                     <small>
+                      <DesignFileIcon path={designPath(d)} size={17} />{' '}
                       {d.gel ? gelTitle(d.gel.family, zh) : types[d.kind]}
                       {' · '}
                       {d.kind === 'doc'
                         ? d.notes.length + t(' 字', ' chars')
                         : sizeLabel(d.kind, d.rows, d.cols, zh)}
                     </small>
-                    <strong title={d.name}>{d.name}</strong>
+                    <strong title={designTitle(d)}>
+                      <span>{d.name}</span>
+                      <span className={s.code}> · {d.code}</span>
+                    </strong>
                     <small>
-                      <span>{new Date(d.updated).toLocaleDateString(zh ? 'zh-CN' : 'en-US')}</span>
-                      {d.kind !== 'doc' && <span>{countMarks(d) + ' / ' + d.marks.length}</span>}
+                      <span>
+                        {d.updated
+                          ? new Date(d.updated).toLocaleDateString(zh ? 'zh-CN' : 'en-US')
+                          : t('内置示例', 'Example')}
+                      </span>
+                      {d.kind !== 'doc' && <span>{countMarks(d) + ' / ' + markerFreeSize(d)}</span>}
                     </small>
                   </div>
                 </button>
@@ -300,6 +457,29 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
           )}
         </>
       )}
+      {editingCode && current && (
+        <Dialog zh={zh} title={t('修改设计编号', 'Change design code')} close={() => editCode(false)}>
+          <form
+            className={page.editor}
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (error) return
+              if (current.code !== code) update({ ...current, code })
+              editCode(false)
+            }}
+          >
+            {codeField(current.kind)}
+            <div className={s.inline}>
+              <Button type="button" onClick={() => editCode(false)}>
+                {t('取消', 'Cancel')}
+              </Button>
+              <Button type="submit" variant="primary" disabled={!!error}>
+                {t('保存编号', 'Save code')}
+              </Button>
+            </div>
+          </form>
+        </Dialog>
+      )}
       {creating && (
         <Dialog zh={zh} title={t('新建设计', 'New design')} close={() => create(undefined)}>
           <Segments
@@ -307,7 +487,11 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
             value={creating}
             options={kinds.map((k) => ({ value: k, label: types[k] }))}
             onChange={(k) => {
+              locate(
+                projects.find((p) => p.workspaceId && p.workspaceId === files.currentWorkspaceId())?.id ?? '',
+              )
               create(k)
+              if (!manualCode) setCode(nextCode(k, reserved))
               resize(defaults[k])
             }}
           />
@@ -330,6 +514,7 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
             className={page.editor}
             onSubmit={(e) => {
               e.preventDefault()
+              if (error) return
               insert(
                 make(
                   creating,
@@ -342,10 +527,22 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
                   false,
                   family,
                 ),
+                code,
               )
               create(undefined)
             }}
           >
+            <label>
+              {t('保存位置', 'Save to')}
+              <select value={location} onChange={(e) => locate(e.target.value)}>
+                <option value="">{t('本机公共设计', 'Local designs')}</option>
+                {locations.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label>
               {t('设计名称', 'Design name')}
               <Input
@@ -356,6 +553,7 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
                 placeholder={t('留空自动命名', 'Optional')}
               />
             </label>
+            {codeField(creating)}
             {creating !== 'doc' && (
               <label>
                 {t('布局', 'Layout')}
@@ -368,7 +566,7 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
                 </select>
               </label>
             )}
-            <Button type="submit" variant="primary">
+            <Button type="submit" disabled={!!error} variant="primary">
               {t('创建并编辑', 'Create and edit')}
             </Button>
           </form>
@@ -376,11 +574,11 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
       )}
       {deleting && (
         <Dialog zh={zh} title={t('删除设计？', 'Delete design?')} close={() => remove(undefined)}>
-          <p>{deleting.name}</p>
+          <p>{designTitle(deleting)}</p>
           <p>
             {t(
-              '离开设计库前，可撤销最近一次删除。',
-              'You can restore the last deletion before leaving Designs.',
+              '将同时删除设计文件，离开设计库前可撤销最近一次删除。',
+              'This removes the file. You can undo the last deletion before leaving Designs.',
             )}
           </p>
           <div className={s.inline}>
@@ -402,8 +600,69 @@ export function Designs({ zh, hidden }: { zh: boolean; hidden: boolean }) {
   )
 }
 
-function Editor({
+// Standalone workspace files stay outside the library and use the owning document tab.
+function FileEditor({ target, files, zh }: { target: DesignTarget; files: FileActions; zh: boolean }) {
+  const { editor, path } = target
+  const [data, set] = useState(target.data)
+  const [stack, setStack] = useState<DesignHistory>({ past: [], future: [] })
+  const [status, report] = useState(editor?.draft?.status)
+  useEffect(() => {
+    target.onStatus = report
+    return () => {
+      delete target.onStatus
+    }
+  }, [target])
+  const t = (cn: string, en: string) => (zh ? cn : en)
+  const failed = status === 'failed' || status === 'conflict'
+  return (
+    <>
+      {!editor && (
+        <small role="status">
+          {t('原文件不可写，请编辑后另存为。', 'Read-only source. Save your changes as a copy.')}
+        </small>
+      )}
+      {editor && (
+        <small role="status">
+          {status === 'saved'
+            ? t('已保存', 'Saved')
+            : status === 'saving'
+              ? t(
+                  '等待原文件确认保存，可另存副本。',
+                  'Waiting for the source tab to confirm. You can save a copy.',
+                )
+              : t('工作区文件，未加入设计库', 'Workspace file outside the library')}
+        </small>
+      )}
+      {failed && (
+        <p role="alert">
+          {t('未能保存到原文件，请另存副本。', 'Could not save changes. Save a copy.')}
+          {status === 'failed' && <Button onClick={() => editor?.retry()}>{t('重试', 'Retry')}</Button>}
+        </p>
+      )}
+      <Editor
+        data={data}
+        zh={zh}
+        storageFailed={failed}
+        stack={stack}
+        setStack={setStack}
+        openFolder={containingFolderAction(path, files.openDirectory)}
+        update={(next) => {
+          const value = { ...next, updated: Date.now() }
+          set(value)
+          if (editor) {
+            if (!failed) report('saving')
+            editor.edit(encodeDesign(value), true)
+          }
+        }}
+      />
+    </>
+  )
+}
+
+export function Editor({
   data: d,
+  openFolder,
+  editCode,
   zh,
   update,
   storageFailed,
@@ -414,6 +673,8 @@ function Editor({
   setStack: (stack: DesignHistory) => void
   storageFailed: boolean
   data: Design
+  openFolder?: () => Promise<boolean>
+  editCode?: () => void
   zh: boolean
   update: (d: Design) => void
 }) {
@@ -493,11 +754,7 @@ function Editor({
       const key = event.key.toLowerCase()
       if (key !== 'z' && key !== 'y') return
       const el = event.target
-      if (
-        !(el instanceof Element) ||
-        (!editor.current?.closest('section')?.contains(el) && el !== document.body)
-      )
-        return
+      if (!(el instanceof Element) || !editor.current?.contains(el)) return
       if (el.closest('[contenteditable=true],[role=dialog],textarea:not([data-design-text])')) return
       event.preventDefault()
       event.stopPropagation()
@@ -588,7 +845,6 @@ function Editor({
         >
           <GelLibrary
             zh={zh}
-            back={() => setLane(undefined)}
             target={{
               d,
               lane,
@@ -613,24 +869,39 @@ function Editor({
         }}
       >
         <div className={s.row}>
-          <Input
-            className={s.title}
-            aria-label={t('设计名称', 'Design name')}
-            value={d.name}
-            maxLength={80}
-            onChange={(e) => change({ name: e.target.value })}
-            onBlur={() => {
-              if (!d.name.trim()) change({ name: types[d.kind] })
-            }}
-          />
+          <div className={s.editorTitle}>
+            <DesignFileIcon path={designPath(d)} size={24} />
+            <Input
+              className={s.title}
+              aria-label={t('设计名称', 'Design name')}
+              value={d.name}
+              maxLength={80}
+              onChange={(e) => change({ name: e.target.value })}
+              onBlur={() => {
+                if (!d.name.trim()) change({ name: types[d.kind] })
+              }}
+            />
+            {editCode ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={editCode}
+                aria-label={t('修改设计编号', 'Change design code') + ' ' + d.code}
+              >
+                {d.code}
+              </Button>
+            ) : (
+              <small className={s.designCode}>{d.code}</small>
+            )}
+          </div>
           <DesignActions
             d={d}
             zh={zh}
-            canUndo={!!stack.past.length}
-            canRedo={!!stack.future.length}
+            openFolder={openFolder}
             menu={menu}
             setMenu={setMenu}
-            travel={travel}
+            preview={read}
+            togglePreview={() => preview(!read)}
           />
         </div>
         {d.kind === 'doc' ? (
@@ -644,7 +915,9 @@ function Editor({
                 {!read && (
                   <Button
                     onClick={() =>
-                      change({ notes: d.notes + (d.notes && !d.notes.endsWith('\n') ? '\n' : '') + '□ ' })
+                      change({
+                        notes: d.notes + (d.notes && !d.notes.endsWith('\n') ? '\n' : '') + '□ ',
+                      })
                     }
                   >
                     {t('＋ 待办', '＋ Task')}
@@ -685,6 +958,10 @@ function Editor({
               />
             )}
           </div>
+        ) : read ? (
+          <div className={s.designPreview}>
+            <DesignBoard data={d} zh={zh} selection={selection} select={select} />
+          </div>
         ) : (
           <div className={s.workspace}>
             <div className={s.panel}>
@@ -721,18 +998,7 @@ function Editor({
                   )}
                 </div>
               </div>
-              {d.kind === 'plate' && (
-                <small>
-                  {[
-                    plateSummary(d, zh),
-                    countMarks(d) + ' / ' + d.marks.length + t(' 已标注', ' marked'),
-                    Object.values(d.wells ?? {}).filter((w) => w.sampled).length + t(' 已采样', ' sampled'),
-                  ]
-                    .filter(Boolean)
-                    .join('　·　')}
-                </small>
-              )}
-              <Board
+              <DesignBoard
                 data={d}
                 zh={zh}
                 selection={selection}
@@ -743,7 +1009,7 @@ function Editor({
               <div className={s.row}>
                 <small>
                   {t('已选 ', 'Selected ')}
-                  {selection.length}　·　{countMarks(d)} / {d.marks.length} {t('已标注', 'marked')}
+                  {selection.length}　·　{countMarks(d)} / {markerFreeSize(d)} {t('已标注', 'marked')}
                 </small>
                 <div className={s.inline}>
                   <Button onClick={() => select(d.marks.map((_, i) => i))}>{t('全选', 'Select all')}</Button>
@@ -764,7 +1030,7 @@ function Editor({
                       ? t('孔位属性', 'Well properties')
                       : d.gel
                         ? t('条带属性', 'Band properties')
-                        : t('对象属性', 'Properties')}
+                        : t('检测属性', 'Test properties')}
                   </strong>
                   <small>
                     {selection.length === 1 && i !== undefined
@@ -774,6 +1040,16 @@ function Editor({
                         : t('未选择', 'No selection')}
                   </small>
                 </div>
+                {selection.length === 1 && i !== undefined && !d.gel?.references?.[i % d.cols] && (
+                  <Readings
+                    key={i}
+                    zh={zh}
+                    kind={d.kind}
+                    position={cellName(d, i)}
+                    items={cellReadings(d, i)}
+                    change={(items) => change(patchReadings(d, i, items))}
+                  />
+                )}
                 {d.kind === 'plate' && (
                   <PlateControls
                     select={select}
@@ -831,7 +1107,7 @@ function Editor({
 
                       return (
                         <label key={key}>
-                          {col ? t('列名称', 'Column') : t('行名称', 'Row')}
+                          {col ? t('检测项目', 'Test') : t('样本名称', 'Sample')}
                           <Input
                             maxLength={22}
                             value={d[key][idx]}
@@ -857,18 +1133,11 @@ function Editor({
               ) : (
                 groups
               )}
-              <label>
-                {t('备注', 'Notes')}
-                <textarea
-                  data-design-text=""
-                  rows={4}
-                  placeholder={t('记录说明…', 'Add notes…')}
-                  value={d.notes}
-                  onChange={(e) => change({ notes: e.target.value })}
-                />
-              </label>
             </aside>
           </div>
+        )}
+        {d.kind !== 'doc' && (
+          <DesignNotes value={d.notes} zh={zh} change={read ? undefined : (notes) => change({ notes })} />
         )}
         {settings && (
           <Dialog

@@ -1,3 +1,4 @@
+import { logSummary } from '../src/client/logSummary.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { dayBrief, durationHint, timerOnDay, timerEndsOn, focusWithTimers } from '../src/client/todayModel.ts'
@@ -125,4 +126,31 @@ test('only exact local deadline day gets a marker, including midnight and comple
   assert.equal(timerEndsOn({ ...timer, state: 'finished' }, tomorrow), true)
   assert.equal(timerEndsOn({ ...timer, state: 'paused' }, tomorrow), false)
   assert.equal(timerEndsOn({ ...timer, state: 'ready' }, tomorrow), false)
+})
+
+test('timed experiments become overdue at the scheduled minute', () => {
+  const current = { ...exp, start: date + 'T09:00', end: date + 'T10:30' }
+  const label = (hour: string) =>
+    dayBrief(date, 0, [project], [current], [], [], true, date + 'T' + hour).find((i) => i.title === exp.name)
+      ?.label
+  assert.equal(label('10:29'), '截止')
+  assert.equal(label('10:30'), '已逾期')
+})
+
+test('log summaries keep the message and any title inside a timestamp', () => {
+  assert.equal(logSummary('[2026-12-25 13:45] WHEY-0004 已完成并归档', 'WHEY-0004'), '已完成并归档')
+  assert.equal(logSummary('[2026-12-25 报告复核与完成] 已核对'), '报告复核与完成 · 已核对')
+  assert.equal(logSummary('【2026/12/25 08:30:00】核验'), '核验')
+  assert.equal(logSummary('[09:00] '), '')
+  assert.equal(logSummary('[复核] 计划 12:00 开始'), '[复核] 计划 12:00 开始')
+  assert.equal(logSummary('[2026-12-25](notes.md)'), '[2026-12-25](notes.md)')
+  assert.equal(logSummary('WHEY-0002 已完成', 'WHEY-0004'), 'WHEY-0002 已完成')
+})
+
+test('day brief drops log timestamps without altering the full record', () => {
+  const text = '[2026-12-21 12:30] 数据已核对'
+  const item = { ...exp, logs: [{ time, text, ownerId }] }
+  const rows = dayBrief(date, -1, [project], [item], [], [], true)
+  assert.equal(rows[0]?.detail, '数据已核对')
+  assert.equal(item.logs[0]?.text, text)
 })

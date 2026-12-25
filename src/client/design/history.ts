@@ -12,7 +12,7 @@ export function stepHistory(stack: DesignHistory, current: Snapshot, forward: bo
   const target = forward ? future[0] : past.at(-1)
   if (!target) return
   return {
-    design: { ...target.design, pinned: current.design.pinned },
+    design: { ...target.design, code: current.design.code, pinned: current.design.pinned },
     selection: target.selection,
     stack: forward
       ? { past: [...past, current], future: future.slice(1) }

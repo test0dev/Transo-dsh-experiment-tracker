@@ -1,22 +1,49 @@
-import {useState} from 'react'
-import {Button,FileTypeIcon,MarkdownText} from '@deepseek-ai/dsh-client-ui-primitives'
-import type {Experiment} from './demo.ts'
-import {basename} from './directory.ts'
+import { recordSummary } from './RecordMarkdown.tsx'
+import {DesignFileIcon as FileTypeIcon} from './design/DesignFileIcon.tsx'
+import {documentPath,documentPaths,planPath,sopPath} from '../data/experimentDocuments.ts'
+import {request,type Library} from './templates/library.ts'
+import {useEffect,useState} from 'react'
+import {Button} from '@deepseek-ai/dsh-client-ui-primitives'
+import type {Experiment,Project} from './demo.ts'
+import {basename,useDirectory,fileLabel} from './directory.ts'
 import css from './page.module.css'
 
 import {Materials,materialMatches} from './Materials.tsx'
 import {Tabs} from './Tabs.tsx'
 
 type Props={
+  newer?:number
+  zh:boolean
   editPlan:()=>void
   search:string
+  project:Project
   experiment:Experiment
   t:(cn:string,en:string)=>string
-  change:(patch:Partial<Experiment>,event:string)=>void
+  change:(patch:Partial<Experiment>,event:string)=>Promise<boolean>
   openFile:(path:string)=>void
 }
 
-export function Protocol({experiment:e,t,change,openFile,editPlan,search}:Props){
+export function usePersonalSops(enabled:boolean){
+  const [docs,setDocs]=useState<Library['docs']>()
+  const [failed,fail]=useState(false)
+  useEffect(()=>{
+    if(!enabled)return
+    const ctrl=new AbortController()
+    setDocs(undefined)
+    fail(false)
+    request<Library>(undefined,ctrl.signal).then(l=>{
+      if(!ctrl.signal.aborted)setDocs(l.docs.filter(d=>!d.archived))
+    }).catch(()=>{if(!ctrl.signal.aborted)fail(true)})
+    return ()=>ctrl.abort()
+  },[enabled])
+  return {docs,failed}
+}
+
+export function Protocol({zh,project,experiment:e,t,change,openFile,editPlan,search,newer}:Props){
+  const sop=e.sop
+  const {linkedFiles:files}=useDirectory(project,e)
+  const docs=documentPaths(e)
+  const linkedFiles=files.filter(path=>!docs.includes(path))
   const match=search?e.materials.find(m=>materialMatches(m,search)):undefined
   const [tab,setTab]=useState(match?1:0)
   const [phase,setPhase]=useState(Math.max(0,match?.allocations.findIndex(Boolean)??0))
@@ -28,16 +55,25 @@ export function Protocol({experiment:e,t,change,openFile,editPlan,search}:Props)
     <div className={css.protocolMain}>
       <section>
         <h2>{t('实验方案','Protocol')}</h2>
-        <p>{e.goal||t('未填写实验目标','No objective provided')}</p>
-        {e.plan&&<MarkdownText text={e.plan} labels={{code:{copyLabel:t('复制','Copy'),copiedLabel:t('已复制','Copied')},footnotes:t('脚注','Footnotes')}}/>}
+        <p>{recordSummary(e.goal||e.plan)||t('未填写实验目标','No objective provided')}</p>
+        <Button size="sm" variant="outline" onClick={()=>openFile(documentPath(e.code,planPath))}>{t('预览方案','Preview protocol')}</Button>
+      </section>
+      <section>
+        <h3>{t('标准操作规程','Standard operating procedure')} · SOP</h3>
+        {sop?<>
+          <strong>{[sop.body.code,sop.body.title,'v'+sop.revision].filter(Boolean).join(' · ')}</strong>
+          {newer&&<small className={css.sopUpdate}>{t('有新版本','Update available')} v{newer} · {t('在编辑方案中更新','Update in Edit protocol')}</small>}
+          <p>{recordSummary(sop.body.sections[1]||sop.body.method||sop.body.domain||'')}</p>
+          <Button size="sm" variant="outline" onClick={()=>openFile(documentPath(e.code,sopPath))}>{t('预览 SOP','Preview SOP')}</Button>
+        </>:<p>{t('未关联 SOP','No SOP linked')}</p>}
       </section>
     </div>
     <aside>
       <h3>{t('预期产出','Expected output')}</h3>
-      <p>{e.deliverable||t('未填写','Not specified')}</p>
-      <h3>{t('关联文件','Linked files')} · {e.files.length}</h3>
-      {e.files.map(path=><button key={path} title={path} onClick={()=>openFile(path)}><FileTypeIcon path={path} size={17}/><span>{basename(path)}</span></button>)}
-      {!e.files.length&&<small>{t('在「实验文件」中关联项目资料。','Link project files in Files.')}</small>}
+      <p>{recordSummary(e.deliverable)||t('未填写','Not specified')}</p>
+      <h3>{t('关联文件','Linked files')} · {linkedFiles.length}</h3>
+      {linkedFiles.map(path=><button key={path} title={path} onClick={()=>openFile(path)}><FileTypeIcon path={path} size={17}/><span>{fileLabel(path,e.code,zh)}{basename(path)}</span></button>)}
+      {!linkedFiles.length&&<small>{t('在「实验文件」中关联项目资料。','Link project files in Files.')}</small>}
     </aside>
       </article>}
     </Tabs>

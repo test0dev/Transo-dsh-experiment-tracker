@@ -6,7 +6,7 @@ import css from './page.module.css'
 type Props={
   experiment:Experiment
   t:(cn:string,en:string)=>string
-  change:(patch:Partial<Experiment>,event:string)=>void
+  change:(patch:Partial<Experiment>,event:string)=>Promise<boolean>
   phase:number,setPhase:(i:number)=>void,initialSearch:string
 }
 
@@ -41,7 +41,7 @@ export function Materials({experiment:e,t,change,phase,setPhase,initialSearch}:P
     notify('')
     change({materials:updated},[phaseName,m.name,next?next.qty+' '+m.unit+' · '+(next.ready?t('已备齐','Ready'):t('待准备','Pending')):t('取消选用','Deselected')].join(' · '))
   }
-  function save(event:FormEvent<HTMLFormElement>){
+  async function save(event:FormEvent<HTMLFormElement>){
     event.preventDefault()
     const form=new FormData(event.currentTarget)
     const field=(key:string)=>String(form.get(key)??'').trim()
@@ -52,7 +52,7 @@ export function Materials({experiment:e,t,change,phase,setPhase,initialSearch}:P
       if(phases.some((p,i)=>p===name&&i!==next))return warn(t('阶段名称已存在','Phase already exists'))
       const names=phases.slice()
       names[next]=name
-      change({phases:names},editor==='rename'?phaseName+' → '+name:t('新增阶段','Added phase')+' · '+name)
+      if(!await change({phases:names},editor==='rename'?phaseName+' → '+name:t('新增阶段','Added phase')+' · '+name))return warn(t('保存失败，请重试','Could not save. Please retry.'))
       switchTo(next);filter(false);open();return
     }
     const code=field('code'),unit=field('unit'),qty=Number(field('qty'))
@@ -63,7 +63,7 @@ export function Materials({experiment:e,t,change,phase,setPhase,initialSearch}:P
     allocations[phase]={qty,ready:!!allocation?.ready&&qty===allocation.qty&&unit===current?.unit}
     const updated=materials.slice()
     updated[typeof editor==='number'?editor:materials.length]={name,code,unit,locationText:field('location'),allocations}
-    change({materials:updated},[phaseName,current?t('修改物料','Updated material'):t('添加物料','Added material'),name,qty+' '+unit].join(' · '))
+    if(!await change({materials:updated},[phaseName,current?t('修改物料','Updated material'):t('添加物料','Added material'),name,qty+' '+unit].join(' · ')))return warn(t('保存失败，请重试','Could not save. Please retry.'))
     search('');open()
   }
   const title=editor==='rename'?t('重命名阶段','Rename phase'):editor==='newPhase'?t('添加阶段','Add phase'):

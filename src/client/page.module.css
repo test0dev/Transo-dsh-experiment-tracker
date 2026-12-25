@@ -21,6 +21,14 @@
 .trail,.header,.toolbar {justify-content:space-between}
 .trail {margin-bottom:14px;color:var(--muted);font-size:13px}
 .header {margin-bottom:20px}
+.projectHeader{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;margin-bottom:14px}
+.projectHeader .titleLine{margin:0}
+.projectHeader>small{grid-column:1/-1}
+.projectActions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+@container(max-width:660px){
+  .projectHeader{grid-template-columns:minmax(0,1fr)}
+  .projectActions{grid-row:3;margin-top:4px}
+}
 .actions {margin:12px 0}
 .toolbar {margin:21px 0 12px}
 .search {float:right;max-width:45%;margin-top:16px}
@@ -135,8 +143,11 @@
 /* Experiment page shares the project header, summary and tab rhythm. */
 .titleLine,.completion,.dialogButtons {display:flex;align-items:center;gap:12px}
 .titleLine {flex-wrap:wrap;margin-bottom:4px}
-.completion {width:min(330px,100%);font-variant-numeric:tabular-nums}
-.completion progress {min-width:60px;height:6px;border:0;border-radius:8px;overflow:hidden}
+.completion {width:min(470px,100%);flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.deleteExperiment.deleteExperiment {color:var(--dsw-alias-state-error-primary)}
+.deletionNotice {overflow-wrap:anywhere;margin-bottom:12px;font-size:13px}
+.dialogForm .picks details {overflow-wrap:anywhere;font-size:13px;max-height:150px;overflow:auto}
+.completion progress {flex:1;min-width:60px;height:6px;border:0;border-radius:8px;overflow:hidden}
 .completion progress::-webkit-progress-bar {background:color-mix(in srgb,var(--blue) 17%,var(--dsw-alias-bg-base))}
 .completion progress::-webkit-progress-value {background:var(--blue);border-radius:8px}
 .detailAction {float:right;margin-top:16px}
@@ -166,9 +177,9 @@
 .finding>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
 .finding small{margin-top:3px}
 .closedBrief{display:flex;gap:14px;align-items:baseline;padding:12px 16px;background:var(--soft);border-radius:var(--dsw-radius-md);font-size:13px}
-.closedBrief strong{flex:none;color:var(--muted)}
+.closedBrief>strong{flex:none;color:var(--muted)}
 .mobileLabel{display:none}
-.closedBrief span{white-space:pre-wrap}
+.closedBrief>span{white-space:pre-wrap}
 .outcome{display:grid;grid-template-columns:minmax(0,2fr) minmax(245px,1fr);gap:32px}
 .outcome aside{border-left:1px solid var(--line);padding-left:24px}
 .outcome h3{margin:24px 0 4px;font-weight:500;font-size:14px}
@@ -176,6 +187,7 @@
 .outcome .header{margin-bottom:6px}
 .picks{border:1px solid var(--line);border-radius:10px;min-width:0;padding:10px}
 .dialogForm .picks label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:3px}
+.dialogForm .memberList {max-height:150px;overflow:auto}
 .picks input{accent-color:var(--dsw-alias-state-business-primary)}
 @container(max-width:800px){
   .page .search{float:none;max-width:100%;flex-wrap:wrap}
@@ -212,6 +224,10 @@
 }
 .protocol{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,25%,320px);gap:28px;padding:18px 0;user-select:text}
 .protocolMain{min-width:0}
+.protocolMain section+section{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.protocolMain strong{display:inline-block;margin-top:10px;overflow-wrap:anywhere}
+.protocol p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.sopUpdate{margin-left:10px;color:var(--blue)}
 .protocol h2,.protocol h3{font-size:16px;margin:0;font-weight:550}
 .protocol p{white-space:pre-line;line-height:1.75;margin:10px 0}
 .protocol aside{border-left:1px solid var(--line);padding-left:22px}
@@ -296,3 +312,28 @@
   .moduleNav {justify-content: space-between; gap: 8px}
   .moduleNav button {flex-direction: column; gap: 4px; font-size: 13px; padding: 8px 0}
 }
+
+.quickSearch {position:relative;margin-bottom:20px}
+.quickSearch input {
+  width:100%;box-sizing:border-box;padding:9px 13px;border:1px solid var(--line);
+  border-radius:10px;background:var(--soft);color:inherit;font:inherit
+}
+.quickHits {
+  position:absolute;inset:calc(100% + 4px) 0 auto;z-index:5;
+  max-height:min(40vh,360px);overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--line);border-radius:10px;
+  background:var(--dsw-alias-bg-base);box-shadow:0 6px 18px rgb(0 0 0 / 14%)
+}
+.quickHits:empty,.quickSearch:not(:focus-within) .quickHits {display:none}
+.quickHits > p,.quickHits > small {margin:0;padding:12px 14px;color:var(--muted)}
+.quickHits .result:last-child {border-bottom:0}
+.quickHits .result {
+  grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline;
+  padding:10px 12px;text-align:left
+}
+.quickHits .result > span:last-child {
+  order:-1;white-space:nowrap;color:var(--muted);font-size:13px
+}
+.quickHits .result small {display:inline;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.quickHits .result:focus-visible,.quickSearch input:focus-visible {outline:2px solid var(--blue);outline-offset:-2px}
+.quickHits .result:focus-visible {background:var(--soft)}

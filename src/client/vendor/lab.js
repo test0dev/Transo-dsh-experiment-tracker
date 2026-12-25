@@ -1,3 +1,4 @@
+import {labRoutes as ROUTES} from '../../data/labRoutes.ts';
 import { responsibleKey, withResponsible } from "../sampleResponsible.ts";
 import registrationStyles from "../registration.module.css";
 import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -249,13 +250,13 @@ const enCopy = {
 	"settings.apply-to-sample-types-materials": "Apply to sample types, materials, batches, documents and equipment; deleting a field does not migrate existing data.",
 	"settings.batch": "Batch",
 	"settings.batches-close-to-expiry-are": "Batches close to expiry are flagged on the Materials tab.",
-	"settings.change-it-with-the-datadir": "Change it with the dataDir plugin option or the LAB_MATERIALS_DATA_DIR environment variable.",
+	"settings.change-it-with-the-datadir": "Close Transo before backing up this folder.",
 	"settings.check": "Check",
 	"settings.check-and-fix": "Check and fix",
-	"settings.check-file-integrity-repair-indexes": "Check file integrity, repair indexes or export everything.",
+
 	"settings.check-integrity": "Check integrity",
 	"settings.choice": "Choice",
-	"settings.command-line": "Command line",
+
 	"settings.custom-fields": "Custom fields",
 	"settings.data-directory": "Data directory",
 	"settings.data-location": "Data location",
@@ -264,18 +265,18 @@ const enCopy = {
 	"settings.days-ahead": "Days ahead",
 	"settings.delete": "Delete",
 	"settings.document": "Document",
-	"settings.download-one-json-file-with": "Download one JSON file with every record.",
+
 	"settings.each-sample-type-can-carry": "Each sample type can carry its own fields. Edit a row to change its icon.",
 	"settings.edit-sample-type": "Edit sample type",
-	"settings.everything-is-stored-as-local": "Everything is stored as local JSON files; back it up or use the CLI to read and write it.",
+	"settings.everything-is-stored-as-local": "Lab records share the local experiment database.",
 	"settings.expiry-alert": "Expiry alert",
 	"settings.expiry-warning-days": "Warn {days} days before a batch expires",
 	"settings.export-data": "Export data",
 	"settings.export-json": "Export JSON",
 	"settings.fields": "Fields",
 	"settings.fixed": "fixed",
-	"settings.fixes-whatever-can-be-repaired": "Fixes whatever can be repaired safely.",
-	"settings.for-scripts-and-agents-prints": "For scripts and agents; prints a uniform JSON envelope.",
+
+
 	"settings.general": "General",
 	"settings.icon": "Icon",
 	"settings.key": "Key",
@@ -301,7 +302,7 @@ const enCopy = {
 	"settings.project-code": "Project code",
 	"settings.project-codes-tag-the-owner": "Project codes tag the owner of samples, stock issues and equipment use.",
 	"settings.projects": "Projects",
-	"settings.read-only-lists-broken-references": "Read-only: lists broken references, duplicate numbers and similar problems.",
+
 	"settings.reference-data": "Reference data",
 	"settings.remove": "Remove",
 	"settings.required": "Required",
@@ -309,7 +310,7 @@ const enCopy = {
 	"settings.sample": "Sample",
 	"settings.sample-types": "Sample types",
 	"settings.settings-categories": "Settings categories",
-	"settings.skills": "Skills",
+
 	"settings.storage-index": "Storage index",
 	"settings.text": "Text",
 	"settings.the-fridge-cabinet-shelf-position": "The fridge / cabinet / shelf / position tree is maintained under Samples → Storage.",
@@ -601,13 +602,13 @@ const zhCopy = {
 	"settings.apply-to-sample-types-materials": "适用于样品类型、物料、批次、单据和设备；删除字段不会迁移已有数据。",
 	"settings.batch": "批次",
 	"settings.batches-close-to-expiry-are": "批次临近到期时在物料页提醒。",
-	"settings.change-it-with-the-datadir": "在插件配置中设置 dataDir，或设置环境变量 LAB_MATERIALS_DATA_DIR 可更换位置。",
+	"settings.change-it-with-the-datadir": "完整备份前请先退出 Transo，再复制此目录。",
 	"settings.check": "检查",
 	"settings.check-and-fix": "检查并修复",
-	"settings.check-file-integrity-repair-indexes": "检查文件完整性、修复索引，或导出全部数据。",
+
 	"settings.check-integrity": "检查完整性",
 	"settings.choice": "选项",
-	"settings.command-line": "命令行",
+
 	"settings.custom-fields": "自定义字段",
 	"settings.data-directory": "数据目录",
 	"settings.data-location": "数据位置",
@@ -616,18 +617,18 @@ const zhCopy = {
 	"settings.days-ahead": "提前天数",
 	"settings.delete": "删除",
 	"settings.document": "单据",
-	"settings.download-one-json-file-with": "下载包含全部记录的 JSON 文件。",
+
 	"settings.each-sample-type-can-carry": "每种样品类型可以有自己的字段。点一行的编辑可以更换图标。",
 	"settings.edit-sample-type": "编辑样品类型",
-	"settings.everything-is-stored-as-local": "所有数据以 JSON 文件保存在本机，可直接备份或用命令行读写。",
+	"settings.everything-is-stored-as-local": "实验室台账与实验管理共用本机 SQLite 数据库。",
 	"settings.expiry-alert": "效期预警",
 	"settings.expiry-warning-days": "批次到期前 {days} 天开始预警",
 	"settings.export-data": "导出数据",
 	"settings.export-json": "导出 JSON",
 	"settings.fields": "字段数",
 	"settings.fixed": "已修复",
-	"settings.fixes-whatever-can-be-repaired": "自动修复能安全修复的问题。",
-	"settings.for-scripts-and-agents-prints": "供脚本与 Agent 调用，输出统一的 JSON。",
+
+
 	"settings.general": "通用",
 	"settings.icon": "图标",
 	"settings.key": "标识",
@@ -653,7 +654,7 @@ const zhCopy = {
 	"settings.project-code": "项目代码",
 	"settings.project-codes-tag-the-owner": "项目代码用于标记样品、领用与设备使用的归属。",
 	"settings.projects": "项目",
-	"settings.read-only-lists-broken-references": "只读检查，列出引用丢失、重复编号等问题。",
+
 	"settings.reference-data": "基础数据",
 	"settings.remove": "移除",
 	"settings.required": "必填",
@@ -661,7 +662,7 @@ const zhCopy = {
 	"settings.sample": "样品",
 	"settings.sample-types": "样品类型",
 	"settings.settings-categories": "设置分类",
-	"settings.skills": "技能",
+
 	"settings.storage-index": "存放位置索引",
 	"settings.text": "文本",
 	"settings.the-fridge-cabinet-shelf-position": "冰箱 / 柜 / 层架 / 位置 四级树，在「样品 → 存放位置」中维护。",
@@ -890,12 +891,6 @@ function formatQty(n) {
 	return Number(n.toFixed(6)).toLocaleString(isZhActive() ? "zh-CN" : "en-US", { maximumFractionDigits: 6 });
 }
 // src/shared/protocol.ts
-const API_PREFIX = "/api/transo-lab-materials";
-const ROUTES = {
-	command: `${API_PREFIX}/cmd`,
-	info: `${API_PREFIX}/info`,
-	events: `${API_PREFIX}/events`
-};
 // src/client/api.ts
 /** Fetch + SSE helpers for the lab routes (work over browser HTTP and the Electron fetch bridge). */
 /**
@@ -3963,10 +3958,10 @@ const LayoutContext = createContext({
 const ActiveContext = createContext(true);
 // \0lab-css:src/client/type-icons.module.css.mjs
 const css$5 = ".labEmbedded_C2My8a_palette{flex-wrap:wrap;gap:6px;min-width:0;margin:4px 0 8px;display:flex}.labEmbedded_C2My8a_cell{border-radius:var(--dsw-radius-md);width:68px;color:var(--dsw-alias-label-secondary);background:0 0;border:1px solid #0000;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;display:flex;position:relative}.labEmbedded_C2My8a_cellButton{font:inherit;cursor:pointer}@media (hover:hover){.labEmbedded_C2My8a_cellButton:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}}.labEmbedded_C2My8a_cellChosen{border-color:var(--dsw-alias-state-business-primary);background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}.labEmbedded_C2My8a_glyph{justify-content:center;align-items:center;height:22px;display:flex}.labEmbedded_C2My8a_caption{text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:11px;line-height:14px;overflow:hidden}.labEmbedded_C2My8a_mark{color:var(--dsw-alias-state-business-primary);display:flex;position:absolute;top:3px;right:3px}";
-const tagId$5 = "@transo/transo-lab-materials/labEmbedded/type-icons.module.css";
+const tagId$5 = "@transo/transo-experiment-tracker/labEmbedded/type-icons.module.css";
 if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$5) + "]") === null) {
 	const tag = document.createElement("style");
-	tag.dataset.plugin = "@transo/transo-lab-materials";
+	tag.dataset.plugin = "@transo/transo-experiment-tracker";
 	tag.dataset.pluginCss = tagId$5;
 	tag.textContent = css$5;
 	document.head.appendChild(tag);
@@ -4053,10 +4048,10 @@ function IconPalette({ value, onChange }) {
 }
 // \0lab-css:src/client/ui.module.css.mjs
 const css$4 = ".labEmbedded_dFofva_view{flex-direction:column;gap:16px;min-width:0;display:flex}.labEmbedded_dFofva_toolbar{flex-wrap:wrap;align-items:center;gap:8px;min-width:0;display:flex}.labEmbedded_dFofva_grow{flex:160px;min-width:0}.labEmbedded_dFofva_chips{flex-wrap:wrap;gap:6px;min-width:0;display:flex}.labEmbedded_dFofva_section{flex-direction:column;gap:8px;min-width:0;display:flex}.labEmbedded_dFofva_sectionHead{min-width:0;color:var(--dsw-alias-label-primary);justify-content:space-between;align-items:center;gap:8px;font-weight:500;display:flex}.labEmbedded_dFofva_sectionTitle{text-overflow:ellipsis;white-space:nowrap;min-width:0;overflow:hidden}.labEmbedded_dFofva_list{flex-direction:column;gap:2px;min-width:0;display:flex}.labEmbedded_dFofva_row{border-radius:var(--dsw-radius-lg);min-width:0;color:inherit;text-align:start;background:0 0;border:none;align-items:center;gap:12px;padding:8px;display:flex}.labEmbedded_dFofva_rowButton{cursor:pointer}@media (hover:hover){.labEmbedded_dFofva_rowButton:hover{background:var(--dsw-alias-interactive-bg-hover)}}.labEmbedded_dFofva_rowGlyph{color:var(--dsw-alias-label-tertiary);flex:none;align-items:center;display:flex}.labEmbedded_dFofva_rowMain{flex-direction:row;flex:auto;align-items:baseline;gap:8px;min-width:0;display:flex}.labEmbedded_dFofva_rowTitle{text-overflow:ellipsis;white-space:nowrap;flex:0 160px;font-weight:500;line-height:23px;overflow:hidden}.labEmbedded_dFofva_metaInline{color:var(--dsw-alias-label-tertiary);white-space:nowrap;font-size:13px}.labEmbedded_dFofva_rowTitleOnly{flex-basis:100%}.labEmbedded_dFofva_rowMeta{min-width:0;color:var(--dsw-alias-label-tertiary);text-overflow:ellipsis;white-space:nowrap;flex:1 1 0;font-size:13px;line-height:21px;overflow:hidden}.labEmbedded_dFofva_rowEnd{color:var(--dsw-alias-label-tertiary);flex:none;align-items:center;gap:8px;font-size:13px;display:flex}.labEmbedded_dFofva_rowWrap{flex-wrap:wrap}.labEmbedded_dFofva_filters,.labEmbedded_dFofva_filterTabs{flex-wrap:wrap;align-items:center;gap:8px 12px;display:flex}.labEmbedded_dFofva_filterTab{height:28px;color:var(--dsw-alias-label-tertiary);font:inherit;white-space:nowrap;cursor:pointer;background:0 0;border:0;border-radius:14px;flex:none;align-items:center;padding:0 10px;line-height:22px;display:inline-flex}@media (hover:hover){.labEmbedded_dFofva_filterTab:hover{background:var(--dsw-alias-interactive-bg-hover)}}.labEmbedded_dFofva_filterTabActive{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}.labEmbedded_dFofva_filterDivider{border-left:.5px solid var(--dsw-alias-border-l3);width:0;height:16px}.labEmbedded_dFofva_searchRow{align-items:center;gap:8px;min-width:0;display:flex}.labEmbedded_dFofva_catalogMore{flex:none;width:36px;height:36px;padding:0}.labEmbedded_dFofva_searchField{box-sizing:border-box;border:.5px solid var(--dsw-alias-border-l3);min-width:0;height:36px;color:var(--dsw-alias-label-tertiary);border-radius:12px;flex:1;align-items:center;margin:0;padding:0 10px;transition:border-color .15s;display:flex}@media (hover:hover){.labEmbedded_dFofva_searchField:hover{border-color:var(--dsw-alias-border-l2)}}.labEmbedded_dFofva_searchField:focus-within{border-color:var(--dsw-alias-state-business-primary)}.labEmbedded_dFofva_searchField>:first-child{background:0 0;border:0;border-radius:0;flex:1;min-width:0;height:100%;padding:0}.labEmbedded_dFofva_searchField>:first-child:focus-within{border-color:#0000}.labEmbedded_dFofva_searchField input::placeholder{color:var(--dsw-alias-label-caption)}.labEmbedded_dFofva_searchField input:focus-visible{outline:none}.labEmbedded_dFofva_searchField input::-webkit-search-cancel-button{display:none}.labEmbedded_dFofva_searchClear{width:28px;height:28px;color:var(--dsw-alias-label-tertiary);flex:none;margin-right:-6px;padding:0}.labEmbedded_dFofva_headerAction{border-radius:16px;height:32px;padding:0 12px;font-size:13px;line-height:20px}.labEmbedded_dFofva_paneAction{justify-content:flex-end;display:flex}.labEmbedded_dFofva_detail{--detail-gutter:24px;flex-direction:column;flex:auto;min-width:0;height:100%;min-height:0;display:flex}.labEmbedded_dFofva_detailBar{height:44px;min-height:44px;padding:0 calc(var(--detail-gutter) - 8px) 0 var(--detail-gutter);border-bottom:.5px solid var(--dsw-alias-border-l3);flex-shrink:0;justify-content:flex-end;align-items:center;display:flex}.labEmbedded_dFofva_detailIconButton{width:28px;height:28px;color:var(--dsw-alias-label-tertiary);flex:none;padding:0}.labEmbedded_dFofva_detailScroll{min-height:0;padding:24px var(--detail-gutter) 28px;scrollbar-gutter:stable;flex-direction:column;flex:1;gap:20px;display:flex;overflow:auto}.labEmbedded_dFofva_detailHeader{flex-direction:column;gap:4px;min-width:0;display:flex}.labEmbedded_dFofva_detailTitle{overflow-wrap:anywhere;margin:0;font-size:20px;font-weight:500;line-height:28px}.labEmbedded_dFofva_detailDescription{color:var(--dsw-alias-label-tertiary);font-size:13px;line-height:20px}.labEmbedded_dFofva_actions{flex-wrap:wrap;gap:6px;min-width:0;display:flex}.labEmbedded_dFofva_form{flex-direction:column;gap:12px;min-width:0;display:flex}.labEmbedded_dFofva_formGrid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;min-width:0;display:grid}.labEmbedded_dFofva_field{flex-direction:column;gap:4px;min-width:0;display:flex}.labEmbedded_dFofva_fieldWide{grid-column:1/-1}.labEmbedded_dFofva_fieldLabel{color:var(--dsw-alias-label-secondary);font:var(--dsw-font-xxs-12)}.labEmbedded_dFofva_required{color:var(--dsw-alias-state-error-primary)}.labEmbedded_dFofva_hint{color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xxs-12)}.labEmbedded_dFofva_notice{border:.5px solid var(--dsw-alias-border-l3);border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-layer-2);min-width:0;color:var(--dsw-alias-label-secondary);font:var(--dsw-font-xs-13);align-items:flex-start;gap:8px;padding:8px 12px;display:flex}.labEmbedded_dFofva_noticeText{overflow-wrap:anywhere;flex:auto;min-width:0}.labEmbedded_dFofva_center{color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xs-13);justify-content:center;align-items:center;padding:24px 0;display:flex}.labEmbedded_dFofva_kv{font:var(--dsw-font-xs-13);grid-template-columns:minmax(72px,max-content) minmax(0,1fr);gap:4px 12px;display:grid}.labEmbedded_dFofva_kvPair{display:contents}.labEmbedded_dFofva_kvKey{color:var(--dsw-alias-label-tertiary)}.labEmbedded_dFofva_kvValue{overflow-wrap:anywhere;min-width:0}.labEmbedded_dFofva_timelineItem{border-bottom:.5px solid var(--dsw-alias-border-l2);font:var(--dsw-font-xs-13);flex-direction:column;gap:2px;padding:6px 0;display:flex}.labEmbedded_dFofva_timelineHead{flex-wrap:wrap;align-items:baseline;gap:4px 8px;display:flex}.labEmbedded_dFofva_timelineTime{color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xxs-12)}.labEmbedded_dFofva_timelineNote{color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xxs-12);overflow-wrap:anywhere}.labEmbedded_dFofva_modalBody{flex-direction:column;gap:16px;min-width:0;display:flex}.labEmbedded_dFofva_mono{overflow-wrap:anywhere}.labEmbedded_dFofva_indent{padding-inline-start:16px}.labEmbedded_dFofva_labelPreview{flex-wrap:wrap;align-items:center;gap:12px;display:flex}.labEmbedded_dFofva_qrBox{flex:none;width:112px;height:112px}.labEmbedded_dFofva_barBox{width:min(100%,280px);height:56px}.labEmbedded_dFofva_qrBox svg,.labEmbedded_dFofva_barBox svg{width:100%;height:100%;display:block}.labEmbedded_dFofva_checkCell{flex:none}.labEmbedded_dFofva_checkOnly{gap:0;position:relative}.labEmbedded_dFofva_checkOnly span{clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;position:absolute;overflow:hidden}.labEmbedded_dFofva_steps{color:var(--dsw-alias-label-tertiary);font:var(--dsw-font-xxs-12);flex-wrap:wrap;gap:6px 12px;display:flex}.labEmbedded_dFofva_step{align-items:center;gap:4px;display:inline-flex}.labEmbedded_dFofva_stepActive{color:var(--dsw-alias-label-primary)}@container (width<=480px){.labEmbedded_dFofva_filterDivider{display:none}}@container (width<=340px){.labEmbedded_dFofva_row{flex-wrap:wrap}.labEmbedded_dFofva_rowEnd{flex-wrap:wrap;flex-basis:100%}}";
-const tagId$4 = "@transo/transo-lab-materials/labEmbedded/ui.module.css";
+const tagId$4 = "@transo/transo-experiment-tracker/labEmbedded/ui.module.css";
 if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$4) + "]") === null) {
 	const tag = document.createElement("style");
-	tag.dataset.plugin = "@transo/transo-lab-materials";
+	tag.dataset.plugin = "@transo/transo-experiment-tracker";
 	tag.dataset.pluginCss = tagId$4;
 	tag.textContent = css$4;
 	document.head.appendChild(tag);
@@ -5099,11 +5094,11 @@ function EquipmentDetail({ id, lab, onClose }) {
 		})
 	] });
 }
-function EquipmentView({ lab }) {
+function EquipmentView({ lab, initialDetail }) {
 	const [search, setSearch] = useState("");
 	const [q, setQ] = useState("");
 	const [status, setStatus] = useState("");
-	const [detail, setDetail] = useState(void 0);
+	const [detail, setDetail] = useState(initialDetail);
 	const [creating, setCreating] = useState(false);
 	useEffect(() => {
 		const timer = setTimeout(() => {
@@ -5719,11 +5714,11 @@ function MaterialDetail({ id, lab, expiringDays, onClose }) {
 		})
 	] });
 }
-function MaterialsView({ lab }) {
+function MaterialsView({ lab, initialDetail }) {
 	const [search, setSearch] = useState("");
 	const [q, setQ] = useState("");
 	const [mode, setMode] = useState("");
-	const [detail, setDetail] = useState(void 0);
+	const [detail, setDetail] = useState(initialDetail);
 	const [creating, setCreating] = useState(false);
 	const [rejecting, setRejecting] = useState(void 0);
 	useEffect(() => {
@@ -5986,10 +5981,10 @@ function MaterialsView({ lab }) {
 }
 // \0lab-css:src/client/panel.module.css.mjs
 const css$3 = ".labEmbedded_BuiYtW_root{box-sizing:border-box;overscroll-behavior:contain;background:var(--dsw-alias-bg-layer-1);width:100%;min-width:0;height:100%;min-height:0;color:var(--dsw-alias-label-primary);font:var(--dsw-font-xs-13);flex-direction:column;gap:16px;padding:12px;display:flex;overflow-y:auto;container:labEmbedded_BuiYtW_lab-panel/inline-size}.labEmbedded_BuiYtW_page{height:auto;font:inherit;background:0 0;padding:0;overflow:visible}.labEmbedded_BuiYtW_nav{border-bottom:.5px solid var(--dsw-alias-border-l3);scrollbar-width:none;flex:none;gap:28px;min-width:0;padding-bottom:1px;display:flex;overflow-x:auto}.labEmbedded_BuiYtW_nav::-webkit-scrollbar{display:none}.labEmbedded_BuiYtW_tab{color:var(--dsw-alias-label-tertiary);font:inherit;white-space:nowrap;cursor:pointer;background:0 0;border:none;flex:none;padding:0 0 11px;font-weight:500;line-height:20px;position:relative}.labEmbedded_BuiYtW_tab:after{content:\"\";background:0 0;border-radius:2px;height:2px;position:absolute;bottom:-1px;left:0;right:0}@media (hover:hover){.labEmbedded_BuiYtW_tab:hover{color:var(--dsw-alias-label-primary)}}.labEmbedded_BuiYtW_tabActive{color:var(--dsw-alias-state-business-primary)}.labEmbedded_BuiYtW_tabActive:after{background:var(--dsw-alias-state-business-primary)}.labEmbedded_BuiYtW_body{flex-direction:column;flex:auto;min-width:0;display:flex}.labEmbedded_BuiYtW_hidden{display:none}@container labEmbedded_BuiYtW_lab-panel (width<=380px){.labEmbedded_BuiYtW_root{gap:12px;padding:8px}.labEmbedded_BuiYtW_nav{gap:20px}}";
-const tagId$3 = "@transo/transo-lab-materials/labEmbedded/panel.module.css";
+const tagId$3 = "@transo/transo-experiment-tracker/labEmbedded/panel.module.css";
 if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$3) + "]") === null) {
 	const tag = document.createElement("style");
-	tag.dataset.plugin = "@transo/transo-lab-materials";
+	tag.dataset.plugin = "@transo/transo-experiment-tracker";
 	tag.dataset.pluginCss = tagId$3;
 	tag.textContent = css$3;
 	document.head.appendChild(tag);
@@ -6006,10 +6001,10 @@ var panel_module_css_default = {
 };
 // \0lab-css:src/client/storage.module.css.mjs
 const css$2 = ".labEmbedded_bN91AG_tree{flex-direction:column;gap:16px;min-width:0;display:flex}.labEmbedded_bN91AG_crumbs{flex-wrap:wrap;align-items:center;gap:2px 4px;min-width:0;display:flex}.labEmbedded_bN91AG_crumbItem{align-items:center;gap:4px;min-width:0;display:inline-flex}.labEmbedded_bN91AG_crumbSep{color:var(--dsw-alias-label-tertiary)}.labEmbedded_bN91AG_crumb{border-radius:var(--dsw-radius-sm);max-width:100%;color:var(--dsw-alias-label-tertiary);font:inherit;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;background:0 0;border:none;padding:2px 6px;overflow:hidden}@media (hover:hover){.labEmbedded_bN91AG_crumb:hover{background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-primary)}}.labEmbedded_bN91AG_crumbCurrent{color:var(--dsw-alias-label-primary);font-weight:500}.labEmbedded_bN91AG_levelHead{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;min-width:0;display:flex}.labEmbedded_bN91AG_levelText{flex-direction:column;flex:200px;gap:2px;min-width:0;display:flex}.labEmbedded_bN91AG_levelTitle{overflow-wrap:anywhere;margin:0;font-size:15px;font-weight:500;line-height:22px}.labEmbedded_bN91AG_levelMeta{color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px}.labEmbedded_bN91AG_levelActions{flex-wrap:wrap;align-items:center;gap:8px;display:flex}.labEmbedded_bN91AG_guide{border-radius:var(--dsw-radius-lg);background:var(--dsw-alias-interactive-bg-hover);color:var(--dsw-alias-label-secondary);text-align:center;text-wrap:balance;padding:24px 12px}";
-const tagId$2 = "@transo/transo-lab-materials/labEmbedded/storage.module.css";
+const tagId$2 = "@transo/transo-experiment-tracker/labEmbedded/storage.module.css";
 if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$2) + "]") === null) {
 	const tag = document.createElement("style");
-	tag.dataset.plugin = "@transo/transo-lab-materials";
+	tag.dataset.plugin = "@transo/transo-experiment-tracker";
 	tag.dataset.pluginCss = tagId$2;
 	tag.textContent = css$2;
 	document.head.appendChild(tag);
@@ -6677,7 +6672,7 @@ function SampleDetail({ id, lab, tree, onClose, onOpen }) {
 		})()
 	] });
 }
-function SamplesView({ lab }) {
+function SamplesView({ lab, initialDetail }) {
 	const [panel, setPanel] = useState("list");
 	const [search, setSearch] = useState("");
 	const [q, setQ] = useState("");
@@ -6686,7 +6681,7 @@ function SamplesView({ lab }) {
 	const [place, setPlace] = useState(void 0);
 	const [viewName, setViewName] = useState("");
 	const [selected, setSelected] = useState(/* @__PURE__ */ new Set());
-	const [detail, setDetail] = useState(void 0);
+	const [detail, setDetail] = useState(initialDetail);
 	const [dialog, setDialog] = useState(void 0);
 	useEffect(() => {
 		const timer = setTimeout(() => {
@@ -7093,10 +7088,10 @@ function SamplesView({ lab }) {
 }
 // \0lab-css:src/client/settings.module.css.mjs
 const css$1 = ".labEmbedded_Td-WHa_settings{min-width:0;container:labEmbedded_Td-WHa_lab-settings/inline-size}.labEmbedded_Td-WHa_layout{flex-direction:column;gap:16px;min-width:0;display:flex}.labEmbedded_Td-WHa_nav{scrollbar-width:none;flex:none;gap:4px;min-width:0;display:flex;overflow-x:auto}.labEmbedded_Td-WHa_nav::-webkit-scrollbar{display:none}.labEmbedded_Td-WHa_navCell{border-radius:var(--dsw-radius-md);height:32px;color:var(--dsw-alias-label-secondary);font:inherit;white-space:nowrap;text-align:start;cursor:pointer;background:0 0;border:none;flex:none;align-items:center;padding:0 12px;display:flex}@media (hover:hover){.labEmbedded_Td-WHa_navCell:hover{background:var(--dsw-alias-interactive-bg-hover)}}.labEmbedded_Td-WHa_navCellActive{background:var(--dsw-specific-sidebar-nav-item-active);color:var(--dsw-alias-label-primary);font-weight:500}.labEmbedded_Td-WHa_content{flex-direction:column;flex:auto;gap:28px;min-width:0;display:flex}.labEmbedded_Td-WHa_group{flex-direction:column;gap:2px;min-width:0;display:flex}.labEmbedded_Td-WHa_groupHead{justify-content:space-between;align-items:center;gap:12px;min-width:0;display:flex}.labEmbedded_Td-WHa_groupText{flex-direction:column;flex:auto;gap:2px;min-width:0;display:flex}.labEmbedded_Td-WHa_groupTitle{overflow-wrap:anywhere;font-size:15px;font-weight:500;line-height:22px}.labEmbedded_Td-WHa_groupDescription{color:var(--dsw-alias-label-tertiary);overflow-wrap:anywhere;font-size:12px;line-height:18px}.labEmbedded_Td-WHa_groupActions{flex-wrap:wrap;flex:none;justify-content:flex-end;align-items:center;gap:8px;display:flex}.labEmbedded_Td-WHa_groupBody{flex-direction:column;min-width:0;display:flex}.labEmbedded_Td-WHa_setting{border-bottom:.5px solid var(--dsw-alias-border-l2);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;min-width:0;padding:12px 0;display:flex}.labEmbedded_Td-WHa_groupBody>:last-child{border-bottom:none}.labEmbedded_Td-WHa_settingText{flex-direction:column;flex:200px;gap:2px;min-width:0;display:flex}.labEmbedded_Td-WHa_settingTitle{font-size:14px;line-height:20px}.labEmbedded_Td-WHa_settingDescription{color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;font-size:12px;line-height:18px}.labEmbedded_Td-WHa_settingControl{flex:none;align-items:center;gap:8px;max-width:100%;display:flex}.labEmbedded_Td-WHa_settingInput{width:220px;max-width:100%}.labEmbedded_Td-WHa_settingBelow{min-width:0;color:var(--dsw-alias-label-secondary);overflow-wrap:anywhere;flex:100%}.labEmbedded_Td-WHa_addRow{align-items:center;gap:8px;min-width:0;display:flex}.labEmbedded_Td-WHa_addInput{width:180px;min-width:0}.labEmbedded_Td-WHa_tableWrap{min-width:0;margin-top:4px;overflow-x:auto}.labEmbedded_Td-WHa_table{border-collapse:collapse;width:100%;min-width:420px;font-size:13px;line-height:20px}.labEmbedded_Td-WHa_table th{border-bottom:.5px solid var(--dsw-alias-border-l3);color:var(--dsw-alias-label-tertiary);text-align:start;white-space:nowrap;padding:8px 12px 8px 0;font-size:12px;font-weight:400;line-height:18px}.labEmbedded_Td-WHa_table td{border-bottom:.5px solid var(--dsw-alias-border-l2);overflow-wrap:anywhere;vertical-align:middle;padding:8px 12px 8px 0}.labEmbedded_Td-WHa_table tbody tr:last-child td{border-bottom:none}.labEmbedded_Td-WHa_cellNarrow{white-space:nowrap;width:1%}.labEmbedded_Td-WHa_cellEnd{text-align:end;padding-right:0}.labEmbedded_Td-WHa_tableEmpty{color:var(--dsw-alias-label-tertiary);text-align:center;padding:16px 0}.labEmbedded_Td-WHa_mono{color:var(--dsw-alias-label-secondary);font-size:12px}.labEmbedded_Td-WHa_empty{color:var(--dsw-alias-label-tertiary);padding:12px 0}@container labEmbedded_Td-WHa_lab-settings (width>=600px){.labEmbedded_Td-WHa_layout{flex-direction:row;align-items:flex-start;gap:32px}.labEmbedded_Td-WHa_nav{flex-direction:column;width:152px;position:sticky;top:0;overflow:visible}.labEmbedded_Td-WHa_navCell{height:36px}}.labEmbedded_Td-WHa_typeIcon{color:var(--dsw-alias-label-secondary);align-items:center;display:inline-flex}";
-const tagId$1 = "@transo/transo-lab-materials/labEmbedded/settings.module.css";
+const tagId$1 = "@transo/transo-experiment-tracker/labEmbedded/settings.module.css";
 if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId$1) + "]") === null) {
 	const tag = document.createElement("style");
-	tag.dataset.plugin = "@transo/transo-lab-materials";
+	tag.dataset.plugin = "@transo/transo-experiment-tracker";
 	tag.dataset.pluginCss = tagId$1;
 	tag.textContent = css$1;
 	document.head.appendChild(tag);
@@ -7160,10 +7155,6 @@ const categories = () => [
 	{
 		id: "fields",
 		label: t("settings.custom-fields")
-	},
-	{
-		id: "data",
-		label: t("settings.data-tools")
 	}
 ];
 /** A titled group of settings with an optional description and header actions. */
@@ -7331,7 +7322,6 @@ function SettingsView({ lab, info, operator, onOperator, embeddedCategory }) {
 	const category = embeddedCategory ?? selected;
 	const [dialog, setDialog] = useState(void 0);
 	const [editType, setEditType] = useState(void 0);
-	const [report, setReport] = useState(void 0);
 	const close = () => {
 		setDialog(void 0);
 	};
@@ -7355,27 +7345,6 @@ function SettingsView({ lab, info, operator, onOperator, embeddedCategory }) {
 		wide: true,
 		initial: isSampleTypeIcon(stored) ? stored : defaultTypeIcon(typeKey)
 	});
-	const runDoctor = async (fix) => {
-		const result = await lab.exec("doctor", { fix });
-		if (result.ok) setReport(result.data);
-		else lab.toast(formatError(result.error));
-	};
-	const exportData = async () => {
-		const result = await lab.exec("export");
-		if (!result.ok) {
-			lab.toast(formatError(result.error));
-			return;
-		}
-		const blob = new Blob([JSON.stringify(result.data, null, 2)], { type: "application/json" });
-		const url = URL.createObjectURL(blob);
-		const anchor = document.createElement("a");
-		anchor.href = url;
-		anchor.download = `lab-materials-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`;
-		anchor.click();
-		setTimeout(() => {
-			URL.revokeObjectURL(url);
-		}, 1e4);
-	};
 	const cf = schema?.customFields;
 	const saveFields = (next) => saveConfig("custom-fields", next);
 	const expiringDays = alerts.data?.expiringDays ?? 30;
@@ -7429,16 +7398,7 @@ function SettingsView({ lab, info, operator, onOperator, embeddedCategory }) {
 									/* @__PURE__ */ jsx(Setting, {
 										title: t("settings.storage-index"),
 										description: t("settings.the-fridge-cabinet-shelf-position"),
-										below: /* @__PURE__ */ jsx("span", { children: "config/storage-tree.json" })
-									}),
-									/* @__PURE__ */ jsx(Setting, {
-										title: t("settings.command-line"),
-										description: t("settings.for-scripts-and-agents-prints"),
-										below: /* @__PURE__ */ jsx("span", { children: `node ${info.cli}` })
-									}),
-									/* @__PURE__ */ jsx(Setting, {
-										title: t("settings.skills"),
-										description: info.skills.join(", ")
+										below: /* @__PURE__ */ jsx("span", { children: "protocols.sqlite" })
 									})
 								] })
 							}),
@@ -7650,53 +7610,6 @@ function SettingsView({ lab, info, operator, onOperator, embeddedCategory }) {
 								})
 							})] });
 						})(),
-						category === "data" && /* @__PURE__ */ jsxs(Group, {
-							title: t("settings.data-tools"),
-							description: t("settings.check-file-integrity-repair-indexes"),
-							children: [
-								/* @__PURE__ */ jsx(Setting, {
-									title: t("settings.check-integrity"),
-									description: t("settings.read-only-lists-broken-references"),
-									control: /* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "outline",
-										onClick: () => {
-											runDoctor(false);
-										},
-										children: t("settings.check")
-									})
-								}),
-								/* @__PURE__ */ jsx(Setting, {
-									title: t("settings.check-and-fix"),
-									description: t("settings.fixes-whatever-can-be-repaired"),
-									control: /* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "outline",
-										onClick: () => {
-											runDoctor(true);
-										},
-										children: t("settings.check-and-fix")
-									})
-								}),
-								/* @__PURE__ */ jsx(Setting, {
-									title: t("settings.export-data"),
-									description: t("settings.download-one-json-file-with"),
-									control: /* @__PURE__ */ jsx(Button, {
-										size: "sm",
-										variant: "outline",
-										icon: icon(ICON.download, 16),
-										onClick: () => {
-											exportData();
-										},
-										children: t("settings.export-json")
-									})
-								}),
-								report !== void 0 && /* @__PURE__ */ jsx(Setting, {
-									title: t("settings.result"),
-									below: report.issues.length === 0 ? /* @__PURE__ */ jsx(Notice, { text: t("settings.no-problems-found") }) : /* @__PURE__ */ jsx(Notice, { text: `${t("settings.problems")} (${String(report.issues.length)}): ${report.issues.slice(0, 10).map((i) => `${i.check} ${i.id}: ${i.message}${i.fixed === true ? ` (${t("settings.fixed")})` : ""}`).join("; ")}` })
-								})
-							]
-						})
 					]
 				})]
 			}),
@@ -7872,16 +7785,16 @@ function SettingsView({ lab, info, operator, onOperator, embeddedCategory }) {
 }
 // src/client/LabPanel.tsx
 /** Right-sidebar panel: tab navigation, shared LabApi, SSE-driven refresh and the toast host. */
-const OPERATOR_KEY = "transo-lab-materials.operator";
+const OPERATOR_KEY = "transo.experiment-tracker.operator";
 const READ_ONLY = /^(search|scan|alerts|info|export|schema|doctor)$|\.(list|get|history|tree|views|usage|maintenance|tx)$/;
 function loadOperator() {
 	try {
-		return window.localStorage.getItem(OPERATOR_KEY) ?? "";
+		return window.localStorage.getItem(OPERATOR_KEY) ?? window.localStorage.getItem("transo-lab-materials.operator") ?? "";
 	} catch {
 		return "";
 	}
 }
-function LabPanel({ labTab, labCategory }) {
+function LabPanel({ initialDetail, labTab, labCategory }) {
 	const trackerProjects = useContext(TrackerProjects);
 	useLabLocale();
 	/** In the main-column page the page owns scrolling, padding and the surface; in the sidebar pane the panel does. */
@@ -8029,9 +7942,9 @@ function LabPanel({ labTab, labCategory }) {
 		}
 	];
 	const views = {
-		samples: () => /* @__PURE__ */ jsx(SamplesView, { lab }),
-		materials: () => /* @__PURE__ */ jsx(MaterialsView, { lab }),
-		equipment: () => /* @__PURE__ */ jsx(EquipmentView, { lab }),
+		samples: () => /* @__PURE__ */ jsx(SamplesView, { lab, initialDetail }),
+		materials: () => /* @__PURE__ */ jsx(MaterialsView, { lab, initialDetail }),
+		equipment: () => /* @__PURE__ */ jsx(EquipmentView, { lab, initialDetail }),
 		settings: () => /* @__PURE__ */ jsx(SettingsView, {
 			lab,
 			info,
@@ -8088,10 +8001,10 @@ function LabPanel({ labTab, labCategory }) {
 }
 // \0lab-css:src/client/page.module.css.mjs
 const css = ".labEmbedded_IbkzdG_page{width:100%;min-width:0;height:100%;min-height:0;color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-base);font-size:14px;line-height:1.6;display:flex;overflow:hidden;container:labEmbedded_IbkzdG_lab-page/inline-size}.labEmbedded_IbkzdG_listPane{flex-direction:column;flex:1;min-width:0;min-height:0;display:flex}.labEmbedded_IbkzdG_scroll{scrollbar-gutter:stable;flex:1;min-height:0;overflow:auto}.labEmbedded_IbkzdG_content{box-sizing:border-box;max-width:960px;margin:0 auto;padding:0 clamp(24px,4vw,48px) 48px}.labEmbedded_IbkzdG_heading{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px;padding-top:28px;display:flex}[data-platform=darwin] .labEmbedded_IbkzdG_heading{padding-top:calc(28px + var(--dsh-frame-top-clearance,0px))}.labEmbedded_IbkzdG_heading h1{flex:0 auto;min-width:0;max-width:100%;margin:0;font-size:20px;font-weight:500;line-height:28px}.labEmbedded_IbkzdG_headingActions{white-space:nowrap;flex:none;align-items:center;gap:16px;display:flex}.labEmbedded_IbkzdG_detailHost{border-left:.5px solid var(--dsw-alias-border-l4);background:var(--dsw-alias-bg-base);flex-direction:column;flex:0 0 47%;min-width:0;min-height:0;display:flex}.labEmbedded_IbkzdG_detailHost[hidden]{display:none}@container labEmbedded_IbkzdG_lab-page (width<=760px){.labEmbedded_IbkzdG_hasDetail .labEmbedded_IbkzdG_listPane{display:none}.labEmbedded_IbkzdG_detailHost{border-left:0;flex-basis:100%}.labEmbedded_IbkzdG_content{padding-inline:20px}}.labEmbedded_IbkzdG_embedded{padding:0 12px 32px 0}";
-const tagId = "@transo/transo-lab-materials/labEmbedded/page.module.css";
+const tagId = "@transo/transo-experiment-tracker/labEmbedded/page.module.css";
 if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId) + "]") === null) {
 	const tag = document.createElement("style");
-	tag.dataset.plugin = "@transo/transo-lab-materials";
+	tag.dataset.plugin = "@transo/transo-experiment-tracker";
 	tag.dataset.pluginCss = tagId;
 	tag.textContent = css;
 	document.head.appendChild(tag);
@@ -8110,7 +8023,7 @@ var page_module_css_default = {
 };
 // src/client/LabPage.tsx
 /** Main-column page opened from the left sidebar's panel list: the Tasks page's layout around the lab panel. */
-function LabPage({ labTab, labCategory, labActions }) {
+function LabPage({ initialDetail, labTab, labCategory, labActions }) {
 	useLabLocale();
 	const [actionHost, setActionHost] = useState(null);
 	const [detailHost, setDetailHost] = useState(null);
@@ -8148,6 +8061,7 @@ function LabPage({ labTab, labCategory, labActions }) {
 					}), /* @__PURE__ */ jsx(LayoutContext.Provider, {
 						value: layout,
 						children: /* @__PURE__ */ jsx(LabPanel, {
+							initialDetail,
 							labTab,
 							labCategory
 						})

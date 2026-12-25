@@ -1,7 +1,10 @@
+import {IconInfoOutlineRegular,Tooltip} from '@deepseek-ai/dsh-client-ui-primitives'
+import { RecordMarkdown } from './RecordMarkdown.tsx'
 import {fingerprint} from './fingerprint.ts'
 import {useEffect,useState} from 'react'
-import {MarkdownText} from '@deepseek-ai/dsh-client-ui-primitives'
 import type {Entry} from './directory.ts'
+import {DesignPreview} from './design/DesignPreview.tsx'
+import {isDesignFile} from '../data/designFile.ts'
 import css from './files.module.css'
 
 // Read a bounded sample, preserving delimiters and line breaks inside quoted cells.
@@ -28,11 +31,11 @@ export function parseTable(text:string,delimiter:string){
 
 const images:Record<string,string>={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',bmp:'image/bmp'}
 const texts=['md','markdown','txt','log','csv','tsv','json','yaml','yml','xml','py','r','js','ts','html','css']
-function PreviewBody({entry,zh,blob}:{entry:Entry,blob:Blob,zh:boolean}){
+function PreviewBody({entry,zh,blob,document}:{entry:Entry,blob:Blob,zh:boolean,document?:boolean}){
   const t=(cn:string,en:string)=>zh?cn:en
   const ext=entry.path.split('.').at(-1)!.toLowerCase()
   const mime=Object.hasOwn(images,ext)?images[ext]:undefined
-  const supported=mime||texts.includes(ext)
+  const supported=mime||texts.includes(ext)||isDesignFile(entry.path)
   const large=entry.size>(mime?16:2)*1024*1024
   const [content,set]=useState<string>()
   const [failed,fail]=useState(false)
@@ -58,6 +61,7 @@ function PreviewBody({entry,zh,blob}:{entry:Entry,blob:Blob,zh:boolean}){
   if(failed)return <p role="alert">{t('无法读取文件，请刷新目录后重试。','Cannot read file. Refresh the folder to retry.')}</p>
   if(content===undefined)return <p>{t('正在加载…','Loading…')}</p>
   if(!content)return <p>{t('空文件','Empty file')}</p>
+  if(isDesignFile(entry.path))return <DesignPreview resourceAddress={entry.path} zh={zh} content={{data:new TextEncoder().encode(content)}}/>
   if(mime)return <button className={css.image} aria-pressed={zoom} title={t('切换原始尺寸','Toggle actual size')} onClick={()=>toggle(!zoom)}>
     <img src={content} alt={entry.path} onError={()=>fail(true)}/></button>
   if(ext==='csv'||ext==='tsv'){
@@ -65,12 +69,12 @@ function PreviewBody({entry,zh,blob}:{entry:Entry,blob:Blob,zh:boolean}){
     return <><small>{t('最多展示前 200 行数据、40 列','Preview up to 200 rows and 40 columns')}</small>
       <table><tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,j)=>i?<td key={j}>{v}</td>:<th key={j}>{v}</th>)}</tr>)}</tbody></table></>
   }
-  if((ext==='md'||ext==='markdown')&&!content.includes('![')&&content.length<200000)
-    return <MarkdownText text={content} labels={{code:{copyLabel:t('复制','Copy'),copiedLabel:t('已复制','Copied')},footnotes:t('脚注','Footnotes')}}/>
+  if(document||(ext==='md'||ext==='markdown')&&!content.includes('![')&&content.length<200000)
+    return <RecordMarkdown text={content} zh={zh}/>
   return <pre>{content}</pre>
 }
 
-export function FilePreview({entry,project,zh}:{entry:Entry,project:string,zh:boolean}){
+export function FilePreview({entry,project,zh,children,document}:{entry:Entry,project:string,zh:boolean,children?:React.ReactNode,document?:boolean}){
   const t=(cn:string,en:string)=>zh?cn:en
   const [loaded,set]=useState<{entry:Entry,blob:Blob}>()
   const [digest,show]=useState<{entry:Entry,hash:string}>()
@@ -96,15 +100,20 @@ export function FilePreview({entry,project,zh}:{entry:Entry,project:string,zh:bo
     return ()=>controller.abort()
   },[entry,project])
   const iso=new Date(entry.modified).toISOString()
+  const rule=t('SHA-256（文件原始字节 + 最后修改时间，UTC、UTF-8 编码）','SHA-256(file bytes + last modified time in UTC, UTF-8)')+' · '+iso
   const hash=digest?.entry===entry?digest.hash:undefined
   return <>
     <div className={css.meta}>
-      <div><span>SHA-256</span><code>{hash??(failed===entry?t('计算失败','Unavailable'):t('计算中…','Computing…'))}</code></div>
-      <small title={iso}>{t('哈希 = SHA-256（文件原始内容 + 最后修改时间）','Hash = SHA-256(file bytes + modified time)')} · {iso}</small>
+      <div><span>SHA-256</span><code>{hash??(failed===entry?t('计算失败','Unavailable'):t('计算中…','Computing…'))}</code>
+        <Tooltip label={rule} side="top">
+          <span className={css.hashInfo} tabIndex={0} role="img" aria-label={rule}><IconInfoOutlineRegular size={15}/></span>
+        </Tooltip>
+      </div>
     </div>
     <div className={css.body}>
-      {loaded?.entry===entry?<PreviewBody key={entry.modified} entry={entry} zh={zh} blob={loaded.blob}/>:failed===entry?
+      {loaded?.entry===entry?<PreviewBody key={entry.modified} entry={entry} zh={zh} blob={loaded.blob} document={document}/>:failed===entry?
         <p role="alert">{t('无法读取文件，请重新读取项目目录。','Unable to read file. Reload the project folder.')}</p>:t('加载中…','Loading…')}
+      {children}
     </div>
   </>
 }

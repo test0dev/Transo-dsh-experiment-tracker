@@ -1,8 +1,10 @@
 import type { CalendarView } from './planning.ts'
 
+export const homeModules=['projects','today','calendar','resources','care','designs','templates','tools'] as const
+
 /** 本机界面偏好和新计时器的默认值。 */
 export type Preferences = {
-  home: 'projects' | 'today' | 'calendar' | 'resources' | 'care' | 'designs' | 'tools'
+  home: typeof homeModules[number]
   view: CalendarView
   /** 每周起始日，0 为周日，1 为周一。 */
   firstDay: 0 | 1
@@ -19,6 +21,7 @@ export type Entry = {
   size: number
   modified: number
   file?: File
+  divergent?: boolean
 }
 
 /** 本地项目目录与文件清单。 */

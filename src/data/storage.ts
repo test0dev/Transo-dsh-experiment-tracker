@@ -1,3 +1,4 @@
+import { initialized, readRaw, persist } from './database.ts'
 import * as keys from './keys.ts'
 import type { Entities } from './catalog.ts'
 import type { Registry } from './care.ts'
@@ -7,8 +8,14 @@ import type { Registry } from './care.ts'
 function jsonStore<T>(key: string) {
   return {
     key,
-    raw: () => localStorage.getItem(key),
+    raw: () => (keys.collections.includes(key) ? readRaw(key) : localStorage.getItem(key)),
+    async save(value: T, expected?: string | null) {
+      if (!keys.collections.includes(key)) throw Error('Invalid SQLite key')
+      await persist({ [key]: JSON.stringify(value) }, expected)
+    },
     write(value: T, expected?: string | null) {
+      // Keep the V1 adapter for offline import fixtures. A mounted UI must never write two sources.
+      if (keys.collections.includes(key) && initialized()) throw Error('Use save for SQLite data')
       if (expected !== undefined && localStorage.getItem(key) !== expected) throw Error('conflict')
       const raw = JSON.stringify(value)
       localStorage.setItem(key, raw)
@@ -35,6 +42,7 @@ function textStore<T extends string>(key: string) {
     write: (value: T) => localStorage.setItem(key, value),
   }
 }
+export const demoMode = textStore<'enabled' | 'disabled'>(keys.demoKey)
 export const careMode = textStore<'examples' | 'local'>(keys.modeKey)
 export const previewSize = (gallery: 'designs' | 'templates') =>
   textStore<'small' | 'medium' | 'large'>(keys.previewKey(gallery))

@@ -1,0 +1,400 @@
+{
+  "total": [
+    2126485,
+    1772439,
+    771272,
+    14443
+  ],
+  "filters": [
+    "SRC:MED AND IN_EPMC:Y AND FIRST_PDATE:[2023-01-01 TO 2025-12-31] AND PUB_TYPE:\"Journal Article\" NOT (PUB_TYPE:review OR PUB_TYPE:\"Meta-Analysis\" OR PUB_TYPE:\"Retracted Publication\" OR PUB_TYPE:editorial OR PUB_TYPE:letter OR TITLE:\"study protocol\")",
+    "(AFF:\"University\" OR AFF:\"Universities\")",
+    "(AFF:\"Institute\" OR AFF:\"Institutes\" OR AFF:\"Academy of Sciences\")",
+    "(AFF:\"Pharmaceuticals Inc\" OR AFF:\"Therapeutics Inc\" OR AFF:\"Pharmaceutical Co\" OR AFF:\"Biosciences Inc\" OR AFF:\"Biotech Co\" OR AFF:\"Biotechnology Co\" OR AFF:\"Pharma Inc\" OR AFF:\"Biotech Inc\" OR AFF:\"Biotechnology Inc\" OR AFF:\"Biopharma Co\" OR AFF:\"AstraZeneca\" OR AFF:\"Novartis\" OR AFF:\"Pfizer\" OR AFF:\"Genentech\" OR AFF:\"Amgen\")"
+  ],
+  "projects": {
+    "BC-P01": {
+      "label": "SDS-PAGE 蛋白电泳",
+      "counts": [
+        117171,
+        105946,
+        54601,
+        1336
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22SDS-PAGE%22+OR+METHODS%3A%22SDS+polyacrylamide+gel+electrophoresis%22+OR+METHODS%3A%22sodium+dodecyl+sulfate+polyacrylamide+gel+electrophoresis%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"SDS-PAGE\" OR METHODS:\"SDS polyacrylamide gel electrophoresis\" OR METHODS:\"sodium dodecyl sulfate polyacrylamide gel electrophoresis\")"
+    },
+    "BC-P02": {
+      "label": "蛋白定量（比色或 A280）",
+      "counts": [
+        92211,
+        83386,
+        40928,
+        1155
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22BCA+assay%22+OR+METHODS%3A%22BCA+protein%22+OR+METHODS%3A%22bicinchoninic+acid%22+OR+METHODS%3A%22BCA+kit%22+OR+METHODS%3A%22BCA+method%22%29+OR+%28METHODS%3A%22Bradford+assay%22+OR+METHODS%3A%22Bradford+method%22+OR+METHODS%3A%22Bradford+protein%22+OR+METHODS%3A%22Bradford+reagent%22%29+OR+%28%28METHODS%3A%22absorbance+at+280+nm%22+OR+METHODS%3A%22A280%22+OR+METHODS%3A%22OD280%22%29+AND+%28METHODS%3A%22protein+concentration%22+OR+METHODS%3A%22protein+quantification%22%29%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"BCA assay\" OR METHODS:\"BCA protein\" OR METHODS:\"bicinchoninic acid\" OR METHODS:\"BCA kit\" OR METHODS:\"BCA method\") OR (METHODS:\"Bradford assay\" OR METHODS:\"Bradford method\" OR METHODS:\"Bradford protein\" OR METHODS:\"Bradford reagent\") OR ((METHODS:\"absorbance at 280 nm\" OR METHODS:\"A280\" OR METHODS:\"OD280\") AND (METHODS:\"protein concentration\" OR METHODS:\"protein quantification\")))"
+    },
+    "BC-P03": {
+      "label": "总蛋白提取",
+      "counts": [
+        40382,
+        36457,
+        18149,
+        398
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22protein+extraction%22+OR+METHODS%3A%22protein+extracts%22+OR+METHODS%3A%22total+protein+was+extracted%22+OR+METHODS%3A%22total+proteins+were+extracted%22+OR+METHODS%3A%22total+protein+extraction%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"protein extraction\" OR METHODS:\"protein extracts\" OR METHODS:\"total protein was extracted\" OR METHODS:\"total proteins were extracted\" OR METHODS:\"total protein extraction\")"
+    },
+    "BC-P04": {
+      "label": "考马斯亮蓝染色",
+      "counts": [
+        16924,
+        14805,
+        8955,
+        194
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22Coomassie%22+OR+METHODS%3A%22Coomassie+brilliant+blue%22%29+AND+%28METHODS%3A%22stained%22+OR+METHODS%3A%22staining%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"Coomassie\" OR METHODS:\"Coomassie brilliant blue\") AND (METHODS:\"stained\" OR METHODS:\"staining\"))"
+    },
+    "BC-P05": {
+      "label": "体积排阻色谱（SEC）",
+      "counts": [
+        14218,
+        11995,
+        8495,
+        370
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22size+exclusion+chromatography%22+OR+METHODS%3A%22gel+filtration+chromatography%22+OR+METHODS%3A%22size+exclusion+HPLC%22+OR+METHODS%3A%22size+exclusion+high+performance+liquid+chromatography%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"size exclusion chromatography\" OR METHODS:\"gel filtration chromatography\" OR METHODS:\"size exclusion HPLC\" OR METHODS:\"size exclusion high performance liquid chromatography\")"
+    },
+    "BC-P06": {
+      "label": "丙二醛测定",
+      "counts": [
+        9204,
+        8530,
+        3383,
+        61
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22MDA+levels%22+OR+METHODS%3A%22MDA+content%22+OR+METHODS%3A%22malondialdehyde+levels%22+OR+METHODS%3A%22malondialdehyde+content%22+OR+METHODS%3A%22MDA+assay%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"MDA levels\" OR METHODS:\"MDA content\" OR METHODS:\"malondialdehyde levels\" OR METHODS:\"malondialdehyde content\" OR METHODS:\"MDA assay\")"
+    },
+    "BC-P07": {
+      "label": "ATP 含量测定",
+      "counts": [
+        6796,
+        6197,
+        3126,
+        83
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22ATP+assay%22+OR+METHODS%3A%22ATP+content%22+OR+METHODS%3A%22ATP+levels%22+OR+METHODS%3A%22ATP+concentration%22+OR+METHODS%3A%22ATP+measurement%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"ATP assay\" OR METHODS:\"ATP content\" OR METHODS:\"ATP levels\" OR METHODS:\"ATP concentration\" OR METHODS:\"ATP measurement\")"
+    },
+    "BC-P08": {
+      "label": "超氧化物歧化酶活性测定",
+      "counts": [
+        7251,
+        6602,
+        2817,
+        45
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22SOD+activity%22+OR+METHODS%3A%22superoxide+dismutase+activity%22+OR+METHODS%3A%22SOD+assay%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"SOD activity\" OR METHODS:\"superoxide dismutase activity\" OR METHODS:\"SOD assay\")"
+    },
+    "MB-P01": {
+      "label": "实时定量 PCR（含 RT-qPCR）",
+      "counts": [
+        208772,
+        185625,
+        96550,
+        2207
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22qPCR%22+OR+METHODS%3A%22quantitative+PCR%22+OR+METHODS%3A%22real+time+PCR%22+OR+METHODS%3A%22real+time+polymerase+chain+reaction%22+OR+METHODS%3A%22quantitative+polymerase+chain+reaction%22+OR+METHODS%3A%22qRT-PCR%22+OR+METHODS%3A%22RT-qPCR%22%29+OR+%28METHODS%3A%22RT-qPCR%22+OR+METHODS%3A%22qRT-PCR%22+OR+METHODS%3A%22reverse+transcription+quantitative+PCR%22+OR+METHODS%3A%22quantitative+reverse+transcription+PCR%22+OR+METHODS%3A%22real+time+reverse+transcription+PCR%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"qPCR\" OR METHODS:\"quantitative PCR\" OR METHODS:\"real time PCR\" OR METHODS:\"real time polymerase chain reaction\" OR METHODS:\"quantitative polymerase chain reaction\" OR METHODS:\"qRT-PCR\" OR METHODS:\"RT-qPCR\") OR (METHODS:\"RT-qPCR\" OR METHODS:\"qRT-PCR\" OR METHODS:\"reverse transcription quantitative PCR\" OR METHODS:\"quantitative reverse transcription PCR\" OR METHODS:\"real time reverse transcription PCR\"))"
+    },
+    "MB-P02": {
+      "label": "总 RNA 提取",
+      "counts": [
+        180479,
+        161388,
+        87304,
+        1937
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22RNA+extraction%22+OR+METHODS%3A%22RNA+isolation%22+OR+METHODS%3A%22RNA+was+extracted%22+OR+METHODS%3A%22RNA+was+isolated%22+OR+METHODS%3A%22isolation+of+RNA%22+OR+METHODS%3A%22extraction+of+RNA%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"RNA extraction\" OR METHODS:\"RNA isolation\" OR METHODS:\"RNA was extracted\" OR METHODS:\"RNA was isolated\" OR METHODS:\"isolation of RNA\" OR METHODS:\"extraction of RNA\")"
+    },
+    "MB-P03": {
+      "label": "逆转录与 cDNA 合成",
+      "counts": [
+        120685,
+        108709,
+        57196,
+        1177
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22cDNA+synthesis%22+OR+METHODS%3A%22cDNA+was+synthesized%22+OR+METHODS%3A%22cDNA+was+synthesised%22+OR+METHODS%3A%22reverse+transcribed%22+OR+METHODS%3A%22first+strand+cDNA%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"cDNA synthesis\" OR METHODS:\"cDNA was synthesized\" OR METHODS:\"cDNA was synthesised\" OR METHODS:\"reverse transcribed\" OR METHODS:\"first strand cDNA\")"
+    },
+    "MB-P04": {
+      "label": "DNA 提取",
+      "counts": [
+        121438,
+        104882,
+        61457,
+        1230
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22DNA+extraction%22+OR+METHODS%3A%22DNA+isolation%22+OR+METHODS%3A%22DNA+was+extracted%22+OR+METHODS%3A%22DNA+was+isolated%22+OR+METHODS%3A%22isolation+of+DNA%22+OR+METHODS%3A%22extraction+of+DNA%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"DNA extraction\" OR METHODS:\"DNA isolation\" OR METHODS:\"DNA was extracted\" OR METHODS:\"DNA was isolated\" OR METHODS:\"isolation of DNA\" OR METHODS:\"extraction of DNA\")"
+    },
+    "MB-P05": {
+      "label": "核酸纯度与定量（紫外）",
+      "counts": [
+        72802,
+        63656,
+        34632,
+        743
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22NanoDrop%22+OR+METHODS%3A%22A260%2FA280%22+OR+METHODS%3A%22260%2F280%22+OR+METHODS%3A%22OD260%2FOD280%22%29+AND+%28METHODS%3A%22DNA%22+OR+METHODS%3A%22RNA%22+OR+METHODS%3A%22nucleic+acid%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"NanoDrop\" OR METHODS:\"A260/A280\" OR METHODS:\"260/280\" OR METHODS:\"OD260/OD280\") AND (METHODS:\"DNA\" OR METHODS:\"RNA\" OR METHODS:\"nucleic acid\"))"
+    },
+    "MB-P06": {
+      "label": "琼脂糖凝胶电泳",
+      "counts": [
+        67573,
+        58530,
+        32443,
+        571
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22agarose+gel+electrophoresis%22+OR+METHODS%3A%22agarose+gel%22+OR+METHODS%3A%22agarose+gels%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"agarose gel electrophoresis\" OR METHODS:\"agarose gel\" OR METHODS:\"agarose gels\")"
+    },
+    "MB-P07": {
+      "label": "Sanger 测序",
+      "counts": [
+        35239,
+        30385,
+        19433,
+        374
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22Sanger+sequencing%22+OR+METHODS%3A%22Sanger+sequenced%22+OR+METHODS%3A%22Sanger+method%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"Sanger sequencing\" OR METHODS:\"Sanger sequenced\" OR METHODS:\"Sanger method\")"
+    },
+    "MB-P08": {
+      "label": "RNA 完整性评估",
+      "counts": [
+        20318,
+        17993,
+        10770,
+        263
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22RNA+integrity%22+OR+METHODS%3A%22RNA+quality+was+assessed%22+OR+METHODS%3A%22RNA+integrity+number%22+OR+METHODS%3A%22RIN+values%22+OR+METHODS%3A%22RIN+value%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"RNA integrity\" OR METHODS:\"RNA quality was assessed\" OR METHODS:\"RNA integrity number\" OR METHODS:\"RIN values\" OR METHODS:\"RIN value\")"
+    },
+    "CB-P01": {
+      "label": "细胞活力检测（CCK-8、MTT 或 ATP 发光）",
+      "counts": [
+        72800,
+        66655,
+        29771,
+        874
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22CCK-8%22+OR+METHODS%3A%22CCK8%22+OR+METHODS%3A%22cell+counting+kit+8%22+OR+METHODS%3A%22WST-8%22%29+OR+%28METHODS%3A%22MTT+assay%22+OR+METHODS%3A%22MTT+solution%22+OR+METHODS%3A%22MTT+reagent%22+OR+METHODS%3A%22MTT+method%22+OR+METHODS%3A%22MTT+cell%22%29+OR+%28METHODS%3A%22CellTiter+Glo%22+OR+METHODS%3A%22CellTiterGlo%22+OR+METHODS%3A%22luminescent+cell+viability+assay%22+OR+METHODS%3A%22ATP+based+viability+assay%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"CCK-8\" OR METHODS:\"CCK8\" OR METHODS:\"cell counting kit 8\" OR METHODS:\"WST-8\") OR (METHODS:\"MTT assay\" OR METHODS:\"MTT solution\" OR METHODS:\"MTT reagent\" OR METHODS:\"MTT method\" OR METHODS:\"MTT cell\") OR (METHODS:\"CellTiter Glo\" OR METHODS:\"CellTiterGlo\" OR METHODS:\"luminescent cell viability assay\" OR METHODS:\"ATP based viability assay\"))"
+    },
+    "CB-P02": {
+      "label": "荧光核染色（DAPI / Hoechst）",
+      "counts": [
+        51412,
+        46889,
+        25857,
+        656
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22stained+with+DAPI%22+OR+METHODS%3A%22counterstained+with+DAPI%22+OR+METHODS%3A%22DAPI+staining%22+OR+METHODS%3A%22DAPI+was+used%22+OR+METHODS%3A%22Hoechst+33342%22+OR+METHODS%3A%22Hoechst+33258%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"stained with DAPI\" OR METHODS:\"counterstained with DAPI\" OR METHODS:\"DAPI staining\" OR METHODS:\"DAPI was used\" OR METHODS:\"Hoechst 33342\" OR METHODS:\"Hoechst 33258\")"
+    },
+    "CB-P03": {
+      "label": "细胞凋亡检测（Annexin V）",
+      "counts": [
+        26587,
+        24277,
+        10803,
+        289
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22Annexin+V%22+OR+METHODS%3A%22Annexin+V+FITC%22+OR+METHODS%3A%22Annexin+V+APC%22+OR+METHODS%3A%22Annexin+V+PE%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"Annexin V\" OR METHODS:\"Annexin V FITC\" OR METHODS:\"Annexin V APC\" OR METHODS:\"Annexin V PE\")"
+    },
+    "CB-P04": {
+      "label": "细胞计数（手动或自动）",
+      "counts": [
+        20557,
+        17733,
+        10373,
+        249
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22hemocytometer%22+OR+METHODS%3A%22haemocytometer%22+OR+METHODS%3A%22Neubauer+chamber%22+OR+METHODS%3A%22manual+cell+counting%22%29+OR+%28METHODS%3A%22automated+cell+counter%22+OR+METHODS%3A%22automatic+cell+counter%22+OR+METHODS%3A%22automated+cell+counting%22+OR+METHODS%3A%22Countess%22+OR+METHODS%3A%22TC20+cell+counter%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"hemocytometer\" OR METHODS:\"haemocytometer\" OR METHODS:\"Neubauer chamber\" OR METHODS:\"manual cell counting\") OR (METHODS:\"automated cell counter\" OR METHODS:\"automatic cell counter\" OR METHODS:\"automated cell counting\" OR METHODS:\"Countess\" OR METHODS:\"TC20 cell counter\"))"
+    },
+    "CB-P05": {
+      "label": "细胞内活性氧检测",
+      "counts": [
+        17619,
+        16200,
+        7444,
+        174
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22intracellular+ROS%22+OR+METHODS%3A%22DCFH-DA%22+OR+METHODS%3A%22H2DCFDA%22+OR+METHODS%3A%22DCFDA%22+OR+METHODS%3A%22intracellular+reactive+oxygen+species%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"intracellular ROS\" OR METHODS:\"DCFH-DA\" OR METHODS:\"H2DCFDA\" OR METHODS:\"DCFDA\" OR METHODS:\"intracellular reactive oxygen species\")"
+    },
+    "CB-P06": {
+      "label": "细胞划痕实验",
+      "counts": [
+        13662,
+        12637,
+        4972,
+        102
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22wound+healing+assay%22+OR+METHODS%3A%22scratch+assay%22+OR+METHODS%3A%22scratch+wound+assay%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"wound healing assay\" OR METHODS:\"scratch assay\" OR METHODS:\"scratch wound assay\")"
+    },
+    "CB-P07": {
+      "label": "TUNEL 凋亡检测",
+      "counts": [
+        10939,
+        10157,
+        4327,
+        99
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22TUNEL+assay%22+OR+METHODS%3A%22TUNEL+staining%22+OR+METHODS%3A%22TUNEL+kit%22+OR+METHODS%3A%22TUNEL+detection%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"TUNEL assay\" OR METHODS:\"TUNEL staining\" OR METHODS:\"TUNEL kit\" OR METHODS:\"TUNEL detection\")"
+    },
+    "CB-P08": {
+      "label": "细胞周期分析",
+      "counts": [
+        10500,
+        9616,
+        4878,
+        125
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22cell+cycle+analysis%22+OR+METHODS%3A%22cell+cycle+distribution%22+OR+METHODS%3A%22cell+cycle+assay%22+OR+METHODS%3A%22cell+cycle+detection%22+OR+METHODS%3A%22cell+cycle+was+analyzed%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"cell cycle analysis\" OR METHODS:\"cell cycle distribution\" OR METHODS:\"cell cycle assay\" OR METHODS:\"cell cycle detection\" OR METHODS:\"cell cycle was analyzed\")"
+    },
+    "IM-P01": {
+      "label": "Western blot 蛋白免疫印迹",
+      "counts": [
+        154735,
+        140539,
+        72336,
+        1847
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22western+blot%22+OR+METHODS%3A%22western+blotting%22+OR+METHODS%3A%22western+blots%22+OR+METHODS%3A%22immunoblotting%22+OR+METHODS%3A%22immunoblot%22+OR+METHODS%3A%22immunoblots%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"western blot\" OR METHODS:\"western blotting\" OR METHODS:\"western blots\" OR METHODS:\"immunoblotting\" OR METHODS:\"immunoblot\" OR METHODS:\"immunoblots\")"
+    },
+    "IM-P02": {
+      "label": "ELISA（含多种格式）",
+      "counts": [
+        124308,
+        108947,
+        54300,
+        1870
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22ELISA%22+OR+METHODS%3A%22enzyme+linked+immunosorbent+assay%22+OR+METHODS%3A%22enzyme+linked+immunosorbent+assays%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"ELISA\" OR METHODS:\"enzyme linked immunosorbent assay\" OR METHODS:\"enzyme linked immunosorbent assays\")"
+    },
+    "IM-P03": {
+      "label": "免疫荧光或免疫细胞化学",
+      "counts": [
+        95481,
+        86911,
+        47453,
+        1120
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22immunofluorescence%22+OR+METHODS%3A%22immunofluorescent+staining%22+OR+METHODS%3A%22immunofluorescent+labeling%22%29+OR+%28METHODS%3A%22immunocytochemistry%22+OR+METHODS%3A%22immunocytochemical+staining%22+OR+METHODS%3A%22immunocytochemical+analysis%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"immunofluorescence\" OR METHODS:\"immunofluorescent staining\" OR METHODS:\"immunofluorescent labeling\") OR (METHODS:\"immunocytochemistry\" OR METHODS:\"immunocytochemical staining\" OR METHODS:\"immunocytochemical analysis\"))"
+    },
+    "IM-P04": {
+      "label": "免疫组织化学",
+      "counts": [
+        89915,
+        81776,
+        39809,
+        1215
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22immunohistochemistry%22+OR+METHODS%3A%22immunohistochemical+staining%22+OR+METHODS%3A%22IHC+staining%22+OR+METHODS%3A%22immunohistochemical+analysis%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"immunohistochemistry\" OR METHODS:\"immunohistochemical staining\" OR METHODS:\"IHC staining\" OR METHODS:\"immunohistochemical analysis\")"
+    },
+    "IM-P05": {
+      "label": "流式免疫表型分析",
+      "counts": [
+        43644,
+        38574,
+        23932,
+        990
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28%28METHODS%3A%22flow+cytometry%22+OR+METHODS%3A%22flow+cytometric%22+OR+METHODS%3A%22FACS%22%29+AND+%28METHODS%3A%22immunophenotyping%22+OR+METHODS%3A%22CD3%22+OR+METHODS%3A%22CD4%22+OR+METHODS%3A%22CD8%22+OR+METHODS%3A%22CD45%22+OR+METHODS%3A%22CD19%22+OR+METHODS%3A%22CD11b%22+OR+METHODS%3A%22cell+surface+markers%22%29%29&format=json&pageSize=1&resultType=idlist",
+      "query": "((METHODS:\"flow cytometry\" OR METHODS:\"flow cytometric\" OR METHODS:\"FACS\") AND (METHODS:\"immunophenotyping\" OR METHODS:\"CD3\" OR METHODS:\"CD4\" OR METHODS:\"CD8\" OR METHODS:\"CD45\" OR METHODS:\"CD19\" OR METHODS:\"CD11b\" OR METHODS:\"cell surface markers\"))"
+    },
+    "IM-P06": {
+      "label": "免疫沉淀及共免疫沉淀",
+      "counts": [
+        40569,
+        37326,
+        20737,
+        380
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22immunoprecipitation%22+OR+METHODS%3A%22coimmunoprecipitation%22+OR+METHODS%3A%22co+immunoprecipitation%22+OR+METHODS%3A%22co-IP%22+OR+METHODS%3A%22immunoprecipitated%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"immunoprecipitation\" OR METHODS:\"coimmunoprecipitation\" OR METHODS:\"co immunoprecipitation\" OR METHODS:\"co-IP\" OR METHODS:\"immunoprecipitated\")"
+    },
+    "IM-P07": {
+      "label": "多重免疫检测",
+      "counts": [
+        13303,
+        11337,
+        7117,
+        283
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22multiplex+immunoassay%22+OR+METHODS%3A%22multiplex+assay%22+OR+METHODS%3A%22multiplex+cytokine%22+OR+METHODS%3A%22Luminex%22+OR+METHODS%3A%22cytometric+bead+array%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"multiplex immunoassay\" OR METHODS:\"multiplex assay\" OR METHODS:\"multiplex cytokine\" OR METHODS:\"Luminex\" OR METHODS:\"cytometric bead array\")"
+    },
+    "IM-P08": {
+      "label": "ELISpot 检测",
+      "counts": [
+        3233,
+        2687,
+        1993,
+        144
+      ],
+      "date": "2026-12-21",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=SRC%3AMED+AND+IN_EPMC%3AY+AND+FIRST_PDATE%3A%5B2023-01-01+TO+2025-12-31%5D+AND+PUB_TYPE%3A%22Journal+Article%22+NOT+%28PUB_TYPE%3Areview+OR+PUB_TYPE%3A%22Meta-Analysis%22+OR+PUB_TYPE%3A%22Retracted+Publication%22+OR+PUB_TYPE%3Aeditorial+OR+PUB_TYPE%3Aletter+OR+TITLE%3A%22study+protocol%22%29+AND+%28METHODS%3A%22ELISpot%22+OR+METHODS%3A%22enzyme+linked+immunospot%22+OR+METHODS%3A%22enzyme+linked+immune+spot%22%29&format=json&pageSize=1&resultType=idlist",
+      "query": "(METHODS:\"ELISpot\" OR METHODS:\"enzyme linked immunospot\" OR METHODS:\"enzyme linked immune spot\")"
+    }
+  }
+}

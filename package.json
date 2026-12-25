@@ -1,6 +1,6 @@
 {
   "name": "@transo/transo-experiment-tracker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "实验跟踪系统，关联 Protocol、湿实验记录与最终报告",
   "license": "MIT",
   "author": "Transo",
@@ -14,7 +14,9 @@
   },
   "files": [
     "lib",
+    "skills",
     "examples",
+    "resources/protocols",
     "cordis.patch.yml",
     "licenses",
     "src/client/images",
@@ -37,7 +39,8 @@
   },
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts tests/*.test.mjs"
   },
   "packageManager": "pnpm@10.33.4",
   "devDependencies": {
@@ -52,6 +55,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.3.0",
     "lightningcss": "1.32.0",
+    "minisearch": "^7.3.0",
     "pdf-lib": "1.17.1",
     "react": "^19.0.0",
     "react-dom": "^19.3.1",

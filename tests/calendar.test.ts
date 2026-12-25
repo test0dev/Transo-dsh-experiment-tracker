@@ -166,3 +166,14 @@ test('calendar ranks project and experiment states together with completed items
   assert.ok(calendarPriority({ kind: 'personal' }) < priorities[0]!)
   assert.ok(priorities.every((value, i) => !i || value > priorities[i - 1]!))
 })
+
+test('timed experiments use exact local hours and project dates exclude a midnight boundary', () => {
+  const e = experiment('timed', '2026-12-24T23:15', '2026-12-25T00:00')
+  const item = schedule([project], [e], [], ownerId).find((i) => i.experimentId === e.id)!
+  assert.equal(item.allDay, false)
+  assert.equal(item.start, e.start)
+  assert.equal(item.end, e.end)
+  assert.deepEqual(projectPeriod(project, [e]), { start: '2026-12-24', end: '2026-12-24' })
+  e.end = '2026-12-25T01:00'
+  assert.equal(projectPeriod(project, [e])?.end, '2026-12-25')
+})

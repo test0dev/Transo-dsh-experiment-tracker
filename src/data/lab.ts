@@ -289,3 +289,18 @@ export interface AlertConfig {
   /** 到期前提前多少天提示。 */
   expiringDays: number
 }
+
+export interface Issue {
+  severity: 'error' | 'warn'
+  check: string
+  entity: string
+  id: string
+  message: string
+  fixed?: boolean
+}
+
+export interface DoctorReport {
+  ok: boolean
+  issues: Issue[]
+  counts: Record<string, number>
+}

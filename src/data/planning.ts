@@ -1,3 +1,4 @@
+import { localOwner } from './identity.ts'
 import type { Owned } from './identity.ts'
 import type { Stage } from './projects.ts'
 
@@ -93,4 +94,94 @@ export type BriefItem = {
   context?: string
   todo?: Todo
   timer?: Timer
+}
+
+export function validEndpoint(address: string) {
+  try {
+    const url = new URL(address)
+    return (
+      !url.username &&
+      !url.password &&
+      !url.hash &&
+      (url.protocol === 'https:' ||
+        (url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)))
+    )
+  } catch {
+    return false
+  }
+}
+
+export function isTimer(value: unknown): value is Timer {
+  const t = value as Timer
+  return (
+    !!t &&
+    typeof t.id === 'string' &&
+    typeof t.ownerId === 'string' &&
+    typeof t.runId === 'string' &&
+    typeof t.name === 'string' &&
+    typeof t.sound === 'boolean' &&
+    (!t.webhook || (typeof t.webhook === 'string' && validEndpoint(t.webhook))) &&
+    (t.changedAt === undefined || Number.isSafeInteger(t.changedAt)) &&
+    (t.todoId === undefined || typeof t.todoId === 'string') &&
+    (!t.experimentId || typeof t.experimentId === 'string') &&
+    ['running', 'paused', 'ready', 'finished'].includes(t.state) &&
+    Number.isSafeInteger(t.duration) &&
+    t.duration > 0 &&
+    Number.isSafeInteger(t.deadline) &&
+    Math.abs(t.deadline) < 8.64e15 &&
+    Number.isSafeInteger(t.remaining) &&
+    t.remaining >= 0 &&
+    t.remaining <= t.duration
+  )
+}
+
+export const pad = (v: number) => String(v).padStart(2, '0')
+export function localDate(d: Date) {
+  return [d.getFullYear(), pad(d.getMonth() + 1), pad(d.getDate())].join('-')
+}
+export function localTime(d: Date) {
+  return localDate(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes())
+}
+export function validRange(a: Pick<Appointment, 'allDay' | 'start' | 'end'>) {
+  const format = a.allDay ? localDate : localTime
+  const read = (s: string) => new Date(a.allDay ? s + 'T12:00' : s)
+  return [a.start, a.end].every((s) => typeof s === 'string' && format(read(s)) === s) && a.start < a.end
+}
+
+export function parseAppointments(raw: string) {
+  const list: Appointment[] = JSON.parse(raw)
+  if (
+    !Array.isArray(list) ||
+    !list.every(
+      (a) =>
+        a &&
+        typeof a.id === 'string' &&
+        typeof a.title === 'string' &&
+        typeof a.notes === 'string' &&
+        typeof a.allDay === 'boolean' &&
+        (a.ownerId === undefined || typeof a.ownerId === 'string') &&
+        (!a.participantIds || Array.isArray(a.participantIds)) &&
+        validRange(a),
+    )
+  )
+    return null
+  return list.map((a) => ({ ...a, ownerId: a.ownerId ?? localOwner.id }))
+}
+
+export function parseTodos(raw: string) {
+  const rows: unknown = JSON.parse(raw)
+  if (
+    !Array.isArray(rows) ||
+    !rows.every(
+      (r) =>
+        r &&
+        typeof r.id === 'string' &&
+        typeof r.title === 'string' &&
+        typeof r.date === 'string' &&
+        typeof r.ownerId === 'string' &&
+        (!r.completed || typeof r.completed === 'string'),
+    )
+  )
+    return null
+  return rows
 }

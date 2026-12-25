@@ -1,7 +1,10 @@
-// Generated implementation from @transo/transo-lab-materials 0.1.7, lib/embedded.js.
 import type { ComponentType } from 'react'
-import type { RenderLab } from '../LabWorkspace.tsx'
-export const LabPage: ComponentType<Parameters<RenderLab>[1]>
+export const LabPage: ComponentType<{
+  initialDetail?: string
+  labTab: 'samples' | 'equipment' | 'materials' | 'settings'
+  labCategory?: 'general' | 'reference' | 'fields'
+  labActions?: HTMLElement | null
+}>
 export function followLabLanguage(locale: {
   getSnapshot(): { active: string }
   subscribe(cb: () => void): () => void

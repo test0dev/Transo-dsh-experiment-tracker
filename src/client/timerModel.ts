@@ -1,3 +1,5 @@
+import { validEndpoint } from '../data/planning.ts'
+export { validEndpoint, isTimer } from '../data/planning.ts'
 import type { Timer } from '../data/planning.ts'
 export type { TimerConfig, Timer } from '../data/planning.ts'
 
@@ -43,45 +45,6 @@ export function transition(
     }
   }
   return t
-}
-
-export function validEndpoint(address: string) {
-  try {
-    const url = new URL(address)
-    return (
-      !url.username &&
-      !url.password &&
-      !url.hash &&
-      (url.protocol === 'https:' ||
-        (url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)))
-    )
-  } catch {
-    return false
-  }
-}
-
-export function isTimer(value: unknown): value is Timer {
-  const t = value as Timer
-  return (
-    !!t &&
-    typeof t.id === 'string' &&
-    typeof t.ownerId === 'string' &&
-    typeof t.runId === 'string' &&
-    typeof t.name === 'string' &&
-    typeof t.sound === 'boolean' &&
-    (!t.webhook || (typeof t.webhook === 'string' && validEndpoint(t.webhook))) &&
-    (t.changedAt === undefined || Number.isSafeInteger(t.changedAt)) &&
-    (t.todoId === undefined || typeof t.todoId === 'string') &&
-    (!t.experimentId || typeof t.experimentId === 'string') &&
-    ['running', 'paused', 'ready', 'finished'].includes(t.state) &&
-    Number.isSafeInteger(t.duration) &&
-    t.duration > 0 &&
-    Number.isSafeInteger(t.deadline) &&
-    Math.abs(t.deadline) < 8.64e15 &&
-    Number.isSafeInteger(t.remaining) &&
-    t.remaining >= 0 &&
-    t.remaining <= t.duration
-  )
 }
 
 export async function sendWebhook(t: Timer) {

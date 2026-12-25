@@ -1,3 +1,5 @@
+import { logSummary } from './logSummary.ts'
+import { parseTodos } from '../data/planning.ts'
 import { stores } from '../data/storage.ts'
 export { todoKey } from '../data/keys.ts'
 import type { Todo, BriefItem } from '../data/planning.ts'
@@ -17,21 +19,7 @@ import type { Timer } from './timerModel.ts'
 
 export function readTodos(): Todo[] | null {
   try {
-    const rows: unknown = JSON.parse(stores.todos.raw() ?? '[]')
-    if (
-      !Array.isArray(rows) ||
-      !rows.every(
-        (r) =>
-          r &&
-          typeof r.id === 'string' &&
-          typeof r.title === 'string' &&
-          typeof r.date === 'string' &&
-          typeof r.ownerId === 'string' &&
-          (!r.completed || typeof r.completed === 'string'),
-      )
-    )
-      return null
-    return rows
+    return parseTodos(stores.todos.raw() ?? '[]')
   } catch {
     return null
   }
@@ -161,7 +149,7 @@ export function dayBrief(
           title: e.name,
           label:
             e.completedOn === day ? t('已完成', 'Done') : t(`${logs.length} 条日志`, `${logs.length} logs`),
-          detail: logs[0]?.text || e.summary,
+          detail: logSummary(logs[0]?.text ?? '', e.code) || e.summary,
           rank: 0,
         })
     }
@@ -174,21 +162,22 @@ export function dayBrief(
     const ongoing = new Map<string, string[]>()
     const openIds = new Set(projects.filter(openProject).map((p) => p.id))
     for (const e of experiments) {
-      if (!openIds.has(e.project) || !active(e) || !e.start || !e.end || e.start > day || e.start > e.end)
-        continue
-      const late = e.end < day
+      const start = e.start.slice(0, 10),
+        end = e.end.slice(0, 10)
+      if (!openIds.has(e.project) || !active(e) || !start || !end || start > day || start > end) continue
+      const late = end < day || (relative === 0 && now.startsWith(day) && e.end.includes('T') && e.end <= now)
       if (late && relative === 1) continue
-      if (relative === 1 && e.start < day && e.end > day) {
-        const group = ongoing.get(e.end) ?? []
+      if (relative === 1 && start < day && end > day) {
+        const group = ongoing.get(end) ?? []
         group.push(e.name)
-        ongoing.set(e.end, group)
+        ongoing.set(end, group)
         continue
       }
       const label = late
         ? t('已逾期', 'Overdue')
-        : e.end === day
+        : end === day
           ? t('截止', 'Due')
-          : e.start === day
+          : start === day
             ? t('开始', 'Starts')
             : e.progress + '%'
       rows.push({
@@ -200,9 +189,9 @@ export function dayBrief(
         context: projects.find((p) => p.id === e.project)?.name,
         rank: late
           ? -1
-          : e.end === day
+          : end === day
             ? 0
-            : e.start === day
+            : start === day
               ? 2
               : 3 + calendarPriority({ kind: 'experiment', status: e.status }),
       })

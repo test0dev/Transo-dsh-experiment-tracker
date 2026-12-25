@@ -1,4 +1,4 @@
-import type { Owned } from './identity.ts'
+import { localOwner, type Owned } from './identity.ts'
 
 /** 项目阶段，包括筹备中、进行中、结题中、已结题和已终止。 */
 export type Stage = 'planning' | 'running' | 'review' | 'completed' | 'stopped'
@@ -17,10 +17,15 @@ export type ProjectResult = Owned & {
 
 /** 实验项目。项目页、设置及各模块的项目选择器共用此数据。 */
 export type Project = Owned & {
+  code?: string
   id: string
   name: string
   /** 项目在本机的目录路径。 */
   path: string
+  /** DSH 工作区的稳定标识，旧项目和示例项目可为空。 */
+  workspaceId?: string
+  /** 业务成员姓名，不用于授予访问权限。 */
+  memberNames?: string[]
   intro: string
   /** 最近更新时间，Unix 毫秒。 */
   updated: number
@@ -45,6 +50,7 @@ export type Material = {
 
 /** 项目下的单项实验，包含计划、执行记录和报告。 */
 export type Experiment = Owned & {
+  code?: string
   goal: string
   deliverable: string
   phases: string[]
@@ -62,10 +68,11 @@ export type Experiment = Owned & {
   summary: string
   /** 实际完成日期，与计划结束日期分开保存。 */
   completedOn?: string
-  /** 计划开始日期，格式为 YYYY-MM-DD。 */
+  /** 本地计划开始时间 YYYY-MM-DDTHH:mm，兼容旧版日期。 */
   start: string
-  /** 计划结束日期，包含当天。 */
+  /** 本地计划结束时间。旧版仅日期时包含当天。 */
   end: string
+  sop?: { id: string; revision: number; body: import('./protocol/model.ts').Body }
   plan: string
   report: string
   /** 关联的本地文件路径。 */
@@ -81,6 +88,7 @@ export type Picture = { src: string; name: string }
 
 /** 实验日志或时间线中的一条记录，随实验保存。 */
 export type Entry = Owned & {
+  requestId?: string
   /** 记录时间，Unix 毫秒。 */
   time: number
   text: string
@@ -97,4 +105,52 @@ export type Attachment = {
   bytes: number
   /** 文件内容在对象存储中的标识。 */
   objectId: string
+}
+
+export function sopSnapshot({ id, revision, body }: NonNullable<Experiment['sop']>) {
+  return { id, revision, body }
+}
+
+export const sopLocked = (experiment: Pick<Experiment, 'status'>) => experiment.status >= 3
+
+export const isClosed = (stage: Stage) => stage === 'completed' || stage === 'stopped'
+
+export function newExperiment(
+  project: string,
+  name: string,
+  summary = '',
+  id: string = crypto.randomUUID(),
+): Experiment {
+  return {
+    id,
+    project,
+    ownerId: localOwner.id,
+    name: name.trim(),
+    summary,
+    updated: Date.now(),
+    status: 0,
+    progress: 0,
+    start: '',
+    end: '',
+    plan: '',
+    report: '',
+    goal: '',
+    deliverable: '',
+    phases: ['Plan'],
+    materials: [],
+    logs: [],
+    events: [],
+    files: [],
+  }
+}
+
+export function suggestProjectCode(taken: (code: string) => boolean) {
+  const size = 26 ** 4
+  const start = Math.floor(Math.random() * size)
+  for (let i = 0; i < size; i++) {
+    const n = (start + i) % size
+    const code = [3, 2, 1, 0].map((k) => String.fromCharCode(65 + (Math.floor(n / 26 ** k) % 26))).join('')
+    if (!taken(code)) return code
+  }
+  throw Error('No project codes left')
 }

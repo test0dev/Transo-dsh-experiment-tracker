@@ -107,7 +107,7 @@ export function TimerForm({
                 .filter((e) => e.project === p.id)
                 .map((e) => (
                   <option value={e.id} key={e.id}>
-                    {e.id} · {e.name}
+                    {e.code??e.id} · {e.name}
                   </option>
                 ))}
             </optgroup>
@@ -206,7 +206,7 @@ function TimerCard({ timer: a, zh, experiment }: { timer: Timer; zh: boolean; ex
       </div>
       <small>
         {experiment
-          ? experiment.id + ' · ' + experiment.name
+          ? (experiment.code??experiment.id) + ' · ' + experiment.name
           : a.experimentId || t('独立计时器', 'Standalone')}
       </small>
       <div className={s.clock}>{clockText(ms)}</div>
@@ -279,11 +279,12 @@ function TimerCard({ timer: a, zh, experiment }: { timer: Timer; zh: boolean; ex
   )
 }
 
-type Props = { zh: boolean; experiments: Experiment[]; projects: Project[]; initial?: string }
-export function Timers({ zh, experiments, projects, initial }: Props) {
+type Props = { selected?: string; zh: boolean; experiments: Experiment[]; projects: Project[]; initial?: string }
+export function Timers({ zh, experiments, projects, initial, selected }: Props) {
   const { items, failed } = useTimers()
   const [creating, create] = useState(false)
   const list = items.filter((t) => !initial || t.experimentId === initial)
+  if (selected) list.sort((a,b) => Number(b.id === selected) - Number(a.id === selected))
   const running = list.filter((t) => t.state === 'running').length
   const t = (cn: string, en: string) => (zh ? cn : en)
   return (

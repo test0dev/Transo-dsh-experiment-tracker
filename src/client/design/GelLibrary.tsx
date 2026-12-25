@@ -1,7 +1,8 @@
+import { buildSearch } from '../../data/search.ts'
 import { stores } from '../../data/storage.ts'
 import {localOwner} from '../members.ts'
 import page from '../page.module.css'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Button, Input, Segments, Dialog, usePreviewSize } from './Controls.tsx'
 import { ConditionColor } from './ConditionColor.tsx'
 import { validTemplate, type GelTemplate, type Design } from './model.ts'
@@ -31,18 +32,22 @@ function Preview({ item }: { item: GelTemplate }) {
 }
 
 type Props = {
-  back: () => void
+  selected?: string
   zh: boolean
   target?: { d: Design; lane: number; setLane: (n: number) => void; remove: () => void }
   apply?: (item: GelTemplate) => void
 }
-export function GelLibrary({ zh, target, apply, back }: Props) {
+export function GelLibrary({ zh, target, apply, selected }: Props) {
   const family = target?.d.gel?.family
   const current = target?.d.gel?.references?.[target.lane]
   const t = (cn: string, en: string) => (zh ? cn : en)
   const [kind, choose] = useState<GelTemplate['family']>(family ?? 'protein')
   const [items, set] = useState(readTemplates)
   const [query, search] = useState('')
+  useEffect(() => {
+    const match = items?.find(item => item.id === selected)
+    if (match) { choose(match.family); search(match.name) }
+  }, [selected])
   const [draft, edit] = useState<GelTemplate>()
   const [failed, fail] = useState(false)
   const { previewSize, sizePicker } = usePreviewSize(zh, 'templates')
@@ -52,23 +57,21 @@ export function GelLibrary({ zh, target, apply, back }: Props) {
   const local = new Map((items ?? []).filter((x) => x.family === kind).map((x) => [x.id, x]))
   const defaults = new Set(catalog.map((x) => x.id))
   const personal = [...local.values()].filter((x) => !defaults.has(x.id))
-  const entries = [...personal, ...catalog.map((x) => local.get(x.id) ?? x)].filter((x) =>
-    [x.brand, x.name, x.version, ...x.bands.map((b) => b.value)]
-      .join(' ')
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
-  )
+  const all = [...personal, ...catalog.map((x) => local.get(x.id) ?? x)]
+  const entries = query.trim() ? buildSearch(all.map(x=>({
+    id:x.id,title:x.name,text:[x.brand,x.version,...x.bands.map(b=>b.value)].join(' '),x,
+  })))(query).map(hit=>hit.x) : all
   const isNew = draft && !defaults.has(draft.id) && !local.has(draft.id)
   function close() {
     edit(undefined)
     fail(false)
   }
-  function save(value?: GelTemplate) {
+  async function save(value?: GelTemplate) {
     if (!items || !draft) return
     const next = items.filter((x) => x.id !== draft.id)
     if (value) next.unshift({...value,ownerId:value.ownerId??localOwner.id})
     try {
-      stores.templates.write(next)
+      await stores.templates.save(next)
       set(next)
       close()
       if (isNew) search('')
@@ -119,16 +122,9 @@ export function GelLibrary({ zh, target, apply, back }: Props) {
         </div>
       ) : (
         <>
-          <div className={page.trail}>
-            <Button size="sm" onClick={back}>
-              {'‹　'}
-              {t('设计库', 'Designs')}
-            </Button>
-            <small>{t('本机模板', 'Local templates')}</small>
-          </div>
           <div className={page.header}>
             <h1>
-              {t('Marker / Ladder 模板库', 'Marker / Ladder library')} <sup>{entries.length}</sup>
+              {t('Marker / Ladder', 'Marker / Ladder')} <sup>{entries.length}</sup>
             </h1>
             <Button
               variant="primary"

@@ -6,7 +6,7 @@ test('reads only Lab people on demand, preserving order', async (t) => {
   const signal = new AbortController().signal
   const data = { people: ['王明', '', '王明', '陈一'], projects: ['P-1'] }
   t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
-    assert.equal(url, '/api/transo-lab-materials/cmd')
+    assert.equal(url, '/api/transo-experiment-tracker/lab/cmd')
     assert.equal(init.signal, signal)
     assert.deepEqual(JSON.parse(String(init.body)), { command: 'config.get', params: { name: 'people' } })
     return Response.json({ ok: true, data })

@@ -1,6 +1,6 @@
 import { stores } from '../data/storage.ts'
 export { preferencesKey } from '../data/keys.ts'
-import type { Preferences } from '../data/local.ts'
+import { homeModules, type Preferences } from '../data/local.ts'
 export type { Preferences } from '../data/local.ts'
 
 export const defaults: Preferences = {
@@ -15,7 +15,7 @@ export function parsePreferences(value: unknown): Preferences {
   const p = (value ?? {}) as Partial<Preferences>
   return {
     home:
-      p.home && ['projects', 'today', 'calendar', 'resources', 'care', 'designs', 'tools'].includes(p.home)
+      p.home && homeModules.includes(p.home)
         ? p.home
         : defaults.home,
     view: p.view === 'dayGridMonth' || p.view === 'timeGridDay' ? p.view : defaults.view,

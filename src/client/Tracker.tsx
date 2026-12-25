@@ -1,24 +1,36 @@
+import { logSummary } from './logSummary.ts'
+import { recordSummary } from './RecordMarkdown.tsx'
+import {sync as syncTimers} from './timerService.ts'
+import {forgetFiles} from './directory.ts'
+import {CreateExperiment} from './CreateExperiment.tsx'
+import type {SearchHit} from '../data/database.ts'
+import {RelatedResults,TodaySearch} from './RelatedResults.tsx'
 import {CreateProjectDialog} from './CreateProjectDialog.tsx'
-import {loadProjects,saveProject} from '../data/projectStore.ts'
+import {readTracker,commitProject,commitExperiment} from './trackerData.ts'
+import {refreshAfterTool} from '../data/database.ts'
+import {buildSearch,experimentText,projectText} from '../data/search.ts'
 import {Care} from './Care.tsx'
-import {LabWorkspace,type RenderLab} from './LabWorkspace.tsx'
+import {LabWorkspace} from './LabWorkspace.tsx'
 import {preferences} from './preferences.ts'
 import {Today} from './Today.tsx'
 import {Timers,TimerAlerts} from './Timers.tsx'
 import {PersonalCalendar} from './PersonalCalendar.tsx'
-import {localDate,projectPeriod,type CalendarState} from './calendarModel.ts'
+import {localTime} from '../data/planning.ts'
+import {readAppointments,localDate,projectPeriod,type CalendarState} from './calendarModel.ts'
 import {localOwner,memberLabel} from './members.ts'
 import type {FileActions} from './fileActions.ts'
-import {useLayoutEffect,useState} from 'react'
+import {useLayoutEffect,useState,useEffect,useMemo} from 'react'
 import {Button,Input} from '@deepseek-ai/dsh-client-ui-primitives'
-import {active,demo,latest,match,stamp,date,today,calendarDay,currentResult,isClosed,type Experiment} from './demo.ts'
-import {ExperimentStatus} from './ExperimentStatus.tsx'
+import {active,latest,match,stamp,date,today,calendarDay,currentResult,isClosed,type Experiment} from './demo.ts'
+import {ExperimentStatus,experimentLabels} from './ExperimentStatus.tsx'
 import {Outcomes,StageEditor,StageTag,resultLabel,stageLabel,stageKeys} from './ProjectLifecycle.tsx'
 import {ProjectFiles} from './ProjectFiles.tsx'
 import {Detail} from './Detail.tsx'
 import {Tabs} from './Tabs.tsx'
 import {ModulePage} from './ModulePage.tsx'
 import {ModuleNav,type ModuleId} from './ModuleNav.tsx'
+import {Templates} from './templates/Templates.tsx'
+import type {DesignTarget} from './design/DesignPreview.tsx'
 import {Designs} from './design/Designs.tsx'
 import {Gantt} from './Gantt.tsx'
 import css from './page.module.css'
@@ -26,34 +38,53 @@ import css from './page.module.css'
 function ProjectSummary({rows,zh}:{rows:Experiment[],zh:boolean}){
   const ongoing=rows.filter(active)
   const next=ongoing.filter(e=>e.end).sort((a,b)=>a.end.localeCompare(b.end))[0]
-  const late=next&&next.end<date(today())
+  const late=next&&(next.end.includes('T')?next.end<=localTime(new Date()):next.end<date(today()))
   const count=zh?`共 ${rows.length} 项实验，${ongoing.length} 项进行中。`:`${ongoing.length} of ${rows.length} experiments active. `
   const suggestion=next?(zh
-    ? `${next.id} ${late?'已超过计划结束日，建议核对进度。':'计划于 '+next.end.slice(5).replace('-','/')+' 结束。'}${next.summary}`
-    : `${next.id} ${late?'is past its target date. Review progress.':'is due '+next.end+'.'} ${next.summary}`)
+    ? `${next.code??next.id} ${late?'已超过计划结束日，建议核对进度。':'计划于 '+next.end.slice(5).replace('-','/').replace('T',' ')+' 结束。'}${next.summary}`
+    : `${next.code??next.id} ${late?'is past its target date. Review progress.':'is due '+next.end.replace('T',' ')+'.'} ${next.summary}`)
     : ongoing.length?(zh?'进行中的实验暂未排期。':'No target dates set.'):''
   return <div className={css.brief}>
-    <strong>{zh?'Agent 小结 · 示例':'Agent summary · Demo'}</strong>
+    <strong>{zh?'项目小结':'Project summary'}</strong>
     <span>{rows.length?count+suggestion:(zh?'暂无实验记录，关联数据后可查看项目进展。':'No experiment records yet.')}</span>
   </div>
 }
 
 let returnTo:{project:string,file:string,experiment?:string}|undefined
-export function Tracker({zh,actions,renderLab}:{zh:boolean,actions:FileActions,renderLab:RenderLab}){
+export function Tracker({zh,actions,target:request,consumed}:{zh:boolean,actions:FileActions,target?:DesignTarget,consumed:()=>void}){
   const [restore]=useState(returnTo)
   useLayoutEffect(()=>{returnTo=undefined},[])
   const t=(cn:string,en:string)=>zh?cn:en
-  const labels=zh?['方案设计','湿实验','报告整理','已完成','已终止']:['Design','In progress','Reporting','Completed','Stopped']
-  const [data,setData]=useState(()=>{
-    try{return {...demo,projects:loadProjects(localStorage,demo.projects)}}
-    catch{return demo}
-  })
+  const labels=experimentLabels(zh)
+  const [module,setModule]=useState<ModuleId>(()=>restore?'projects':preferences().home)
+  const [toolRevision,refresh]=useState(0)
+  const [data,setData]=useState(()=>readTracker())
+  useEffect(()=>{
+    let active=true
+    async function check(){
+      try{
+        if(await refreshAfterTool() && active){
+          setData(previous=>readTracker(previous))
+          refresh(v=>v+1)
+        }
+      }catch{/* Retry on the next check. */}
+    }
+    void check()
+    const checkVisible=()=>{if(!document.hidden)void check()}
+    const timer=window.setInterval(checkVisible,3000)
+    document.addEventListener('visibilitychange',checkVisible)
+    window.addEventListener('focus',check)
+    return ()=>{active=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',checkVisible);window.removeEventListener('focus',check)}
+  },[module])
+  const [deletionNotice,notice]=useState('')
+  const [workspaceError,warnWorkspace]=useState(false)
   const [storageError,failStorage]=useState(false)
   const [pid,setPid]=useState(restore?.project??'')
   const [eid,setEid]=useState(restore?.experiment??'')
-  const [module,setModule]=useState<ModuleId>(()=>restore?'projects':preferences().home)
+  const [destination,jump]=useState<SearchHit>()
   const [calendar,setCalendar]=useState<CalendarState>(()=>({day:localDate(new Date()),view:preferences().view,projectId:'',layers:['project','experiment','personal']}))
   const [fromCalendar,setFromCalendar]=useState(false)
+  const [visitedTemplates,setVisitedTemplates]=useState(module==='templates')
   const [visitedDesigns,setVisitedDesigns]=useState(module==='designs')
   const [global,setGlobal]=useState(0)
   const [terms,setTerms]=useState(['',''])
@@ -67,30 +98,42 @@ export function Tracker({zh,actions,renderLab}:{zh:boolean,actions:FileActions,r
   const [creating,create]=useState(false)
   const [fromSearch,setSource]=useState(false)
   const {projects,experiments,recent}=data
+  const workspaceId=module==='projects'&&!pid?actions.currentWorkspaceId():undefined
+  const linked=workspaceId&&projects.find(p=>p.workspaceId===workspaceId)
   const project=projects.find(p=>p.id===pid)
   const period=project&&projectPeriod(project,experiments)
   const result=project?currentResult(project):undefined
   const phaseStart=project?.history.findLast((r,i)=>project.history[i-1]?.stage!==r.stage)
   const current=experiments.find(e=>e.id===eid)
-  const forProject=(id:string)=>experiments.filter(e=>e.project===id).sort(latest)
-  const rows=forProject(pid)
-  const filtered=rows.filter(e=>(!filter||String(e.status)===filter)&&match(e,query))
-  const term=terms[global]||''
-  function update(changes:Partial<typeof demo>){
-    if(changes.projects){
-      try{
-        for(const p of changes.projects)if(!projects.includes(p))saveProject(localStorage,p)
-        failStorage(false)
-      }catch{failStorage(true)}
+  const grouped=useMemo(()=>{
+    const byProject=new Map<string,Experiment[]>()
+    for(const e of [...experiments].sort(latest)){
+      if(!byProject.has(e.project))byProject.set(e.project,[])
+      byProject.get(e.project)!.push(e)
     }
-    if(changes.experiments)demo.experiments=changes.experiments
-    if(changes.recent)demo.recent=changes.recent
-    setData(previous=>({...previous,...changes}))
+    return byProject
+  },[experiments])
+  const forProject=(id:string)=>grouped.get(id)??[]
+  const rows=forProject(pid)
+  const searchExperiments=useMemo(()=>buildSearch(experiments.map(e=>({id:e.id,title:e.name,code:e.code??e.id,text:experimentText(e),e}))),[experiments])
+  const searchProjects=useMemo(()=>buildSearch(projects.map(p=>({id:p.id,title:p.name,code:p.code,text:p.path+' '+projectText(p),p}))),[projects])
+  const filtered=(query.trim()?searchExperiments(query).map(r=>r.e).filter(e=>e.project===pid):rows).filter(e=>!filter||String(e.status)===filter)
+  const term=terms[global]||''
+  function showSavedProject(p:typeof projects[number]){
+    failStorage(false)
+    setData(prev=>({...prev,projects:[...prev.projects.filter(x=>x.id!==p.id),p]}))
+  }
+  async function storeProject(p:typeof projects[number]){
+    try{await commitProject(p)}catch{failStorage(true);return false}
+    showSavedProject(p)
+    return true
   }
   function visit(id:string){
-    update({recent:[id,...demo.recent.filter(x=>x!==id)].slice(0,3)})
+    setData(prev=>({...prev,recent:[id,...prev.recent.filter(x=>x!==id)].slice(0,3)}))
   }
   function navigate(id='',e?:Experiment,section=1,search=''){
+    notice('')
+    warnWorkspace(false)
     if(!id)setFromCalendar(false)
     if(id&&pid!==id){
       const next=projects.find(p=>p.id===id)
@@ -104,110 +147,160 @@ export function Tracker({zh,actions,renderLab}:{zh:boolean,actions:FileActions,r
   function open(e:Experiment,search=''){
     navigate(e.project,e,search?match(e,search)?.[1]:1,search.trim())
   }
-  function change(patch:Partial<Experiment>,text:string){
-    if(!current)return
+  async function change(patch:Partial<Experiment>,text:string){
+    if(!current)return false
     const time=Date.now()
     const completedOn=patch.status===undefined||patch.status===current.status
       ?current.completedOn:patch.status===3?localDate(new Date(time)):undefined
     const next={...current,...patch,completedOn,updated:time,events:[...current.events,{ownerId:localOwner.id,time,text}]}
-    update({experiments:experiments.map(e=>e===current?next:e)})
+    if(!project?.path.startsWith('examples/')){
+      try{await commitExperiment(next)}catch(error){
+        if(error instanceof Error&&error.message==='document-conflict'){
+          notice(t('方案或 SOP 文件已在外部修改，请先备份并移开冲突文件。','Plan or SOP edited externally. Back up and move the conflicting file first.'))
+          return false
+        }
+        failStorage(true);return false
+      }
+      failStorage(false)
+    }
+    setData(prev=>({...prev,experiments:prev.experiments.map(e=>e.id===next.id?next:e)}))
+    return true
   }
   const title=t('实验项目','Projects')
-  const demoNotice=(!project||project.path.startsWith('examples/'))&&<small>{t('公开图像 · 模拟记录 · 模拟进度刷新后重置','Public images · simulated records · resets on reload')}</small>
+  const demoNotice=(project?[project]:projects).some(p=>p.path.startsWith('examples/'))&&<small>{t('公开图像 · 模拟记录 · 模拟进度刷新后重置','Public images · simulated records · resets on reload')}</small>
   const results=(list:Experiment[],search:string)=>list.map(e=>
     <button key={e.id} className={css.result} onClick={()=>open(e,search)}>
       <span><strong>{e.name}</strong>　<ExperimentStatus status={e.status} labels={labels}/>
-      <small>{projects.find(p=>p.id===e.project)?.name} / {e.id} · {stamp(e.updated)}</small>
-      {search?match(e,search)?.[0]:e.summary}</span><span>{e.progress}%　›</span>
+      <small>{projects.find(p=>p.id===e.project)?.name} / {e.code??e.id} · {stamp(e.updated)}</small>
+      {search?recordSummary(logSummary(match(e,search)?.[0]??e.summary)):e.summary}</span><span>{e.progress}%　›</span>
     </button>)
-  const listing=projects.filter(p=>{
-    const r=currentResult(p)
-    return (!stageFilter||stageFilter===r.stage)&&[p.name,p.path,p.intro,r.conclusion,...r.files].some(x=>x.toLowerCase().includes(term.trim().toLowerCase()))
-  }).map(p=>{
+  const listing=global?[]:searchProjects(term).map(r=>r.p).filter(p=>!stageFilter||stageFilter===currentResult(p).stage).map(p=>{
     const all=forProject(p.id)
     return {...p,result:currentResult(p),recent:all.find(active)?.summary,total:all.length,ongoing:all.filter(active).length,updated:Math.max(p.updated,all[0]?.updated??0)}
-  }).sort(latest)
-  const found=experiments.filter(e=>match(e,term)).sort(latest)
-  const empty=<p className={css.empty}>{t('暂无匹配记录','No matching records')}</p>
+  })
+  if(!term.trim())listing.sort(latest)
+  const found=!global?[]:term.trim()?searchExperiments(term).map(r=>r.e):[...experiments].sort(latest)
+  const empty=<p className={css.empty}>{!global&&!projects.length?t('暂无项目','No projects yet'):t('暂无匹配记录','No matching records')}</p>
   function selectModule(next:ModuleId){
+    if(next==='templates')setVisitedTemplates(true)
     if(next==='designs')setVisitedDesigns(true)
+    jump(undefined)
     setModule(next)
+  }
+  const [designTarget,setDesignTarget]=useState<DesignTarget>()
+  useLayoutEffect(()=>{
+    if(!request)return
+    selectModule('designs')
+    setDesignTarget(request)
+    consumed()
+  },[request])
+  function openResult(target:ModuleId,hit:SearchHit){
+    selectModule(target)
+    jump(hit)
+    if(hit.entity==='project')navigate(hit.id)
+    if(hit.entity==='experiment'){
+      const e=experiments.find(item=>item.id===hit.id)
+      if(e){open(e);setSource(false)}
+    }
+    if(hit.entity==='appointment'){
+      const event=readAppointments()?.find(a=>a.id===hit.id)
+      if(event)setCalendar({day:event.start.slice(0,10),view:'timeGridDay',projectId:'',layers:['project','experiment','personal']})
+    }
   }
   const lab = module==='resources'||module==='settings'
   const moduleProps = {zh,experiments,projects}
   function renderModule(){
     switch(module){
-      case 'care': return <Care zh={zh} projects={projects}/>
-      case 'today': return <Today {...moduleProps} showDay={day=>{
+      case 'care': return <Care destination={destination} zh={zh} projects={projects}/>
+      case 'today': return <Today {...moduleProps} search={<TodaySearch zh={zh} open={openResult}
+        local={q=>[
+          ...searchProjects(q).map(({p})=>({entity:'project',id:p.id,title:p.name,code:p.code??p.id})),
+          ...searchExperiments(q).map(({e})=>({entity:'experiment',id:e.id,title:e.name,code:e.code??e.id}))
+        ]}/>} destination={destination} toolRevision={toolRevision} showDay={day=>{
         setCalendar({day,view:'timeGridDay',projectId:'',layers:['project','experiment','personal']})
         selectModule('calendar')
       }}/>
       case 'calendar': return <PersonalCalendar {...moduleProps} state={calendar} change={setCalendar} open={(id,e)=>{
         selectModule('projects');navigate(id,e);setFromCalendar(true);setSource(false)
       }}/>
-      case 'tools': return <Timers {...moduleProps}/>
+      case 'tools': return <Timers {...moduleProps} selected={destination?.id}/>
       case 'resources':
-      case 'settings': return <LabWorkspace projects={projects} zh={zh} settings={module==='settings'} renderLab={renderLab} onView={view=>setCalendar(c=>({...c,view}))}/>
+      case 'settings': return <LabWorkspace onExamples={()=>{setData(previous=>readTracker(previous));refresh(v=>v+1)}} destination={destination} projects={projects} zh={zh} settings={module==='settings'} onView={view=>setCalendar(c=>({...c,view}))}/>
     }
   }
   return <div className={css.shell}>
     <ModuleNav zh={zh} active={module} select={selectModule}/>
     <TimerAlerts zh={zh}/>
-    {storageError&&<small role="alert">{t('项目未能保存到本机，刷新后更改将丢失。','Project changes could not be saved locally.')}</small>}
-    {visitedDesigns&&<Designs zh={zh} hidden={module!=='designs'}/>}
-    {module!=='projects'&&module!=='designs'&&<ModulePage key={module} className={lab?css.fill:undefined}>{renderModule()}</ModulePage>}
+    {storageError&&<small role="alert">{t('保存失败，请重试。','Could not save. Please retry.')}</small>}
+    {visitedDesigns&&<Designs target={designTarget} revision={toolRevision} projects={projects} experiments={experiments} files={actions} selected={destination?.entity==='design'?destination.id:undefined} zh={zh} hidden={module!=='designs'}/>}
+    {visitedTemplates&&<Templates destination={destination} zh={zh} hidden={module!=='templates'}/>}
+    {module!=='projects'&&module!=='designs'&&module!=='templates'&&<ModulePage key={module} className={lab?css.fill:undefined}>{renderModule()}</ModulePage>}
     <ModulePage hidden={module!=='projects'} positionKey={eid||pid||'library'}>
       {project&&<div className={css.trail}>
         <nav aria-label={t('项目路径','Project path')}>
           {fromCalendar&&<Button size="sm" onClick={()=>{navigate();selectModule('calendar')}}>{t('‹ 返回日历','‹ Calendar')}</Button>}
           <Button size="sm" onClick={()=>navigate()}>{title}</Button> /
-          {current?<><Button size="sm" onClick={()=>navigate(pid)}>{project.name}</Button> / {eid}</>:project.name}
+          {current?<><Button size="sm" onClick={()=>navigate(pid)}>{project.name}</Button> / {current.code??eid}</>:project.name}
         </nav>
         {demoNotice}
       </div>}
+      {deletionNotice&&<div role="status" className={css.deletionNotice}>{deletionNotice} <Button size="sm" onClick={()=>notice('')}>{t('关闭','Dismiss')}</Button></div>}
       {!current&&<>
-        <header className={css.header}><div>
-          <div className={css.titleLine}><h1>{project?.name||t('我的项目','My projects')}</h1>{result&&<StageTag stage={result.stage} zh={zh}/>}</div>
-          {!project&&demoNotice}
-          {project&&<small>{project.path}　·　{t('立项','Opened')} {date(calendarDay(project.history[0]!.time))}　·　{t('负责人','Owner')} {project.responsible||memberLabel(project.ownerId,zh)}{period&&<>　·　{result?.stage==='completed'?t('项目周期','Project period'):t('计划周期','Schedule')} {period.start} – {period.end}</>}</small>}
+        <header className={project?css.projectHeader:css.header}>
+          <div>
+            <div className={css.titleLine}><h1>{project?.name||t('我的项目','My projects')}</h1>{result&&<StageTag stage={result.stage} zh={zh}/>}</div>
+            {!project&&demoNotice}
           </div>
-           {project&&<div className={css.actions}>{result&&!isClosed(result.stage)&&<Button onClick={()=>{
-            const today=localDate(new Date())
-            const day=period?(period.start<=today&&today<=period.end?today:period.start):localDate(new Date(project.history[0]!.time))
-            setCalendar({...calendar,day,projectId:project.id,layers:['project','experiment','personal']})
-            navigate();selectModule('calendar')
-          }}>{t('查看日历','View calendar')}</Button>}<Button variant="outline" onClick={()=>setEditingProject(true)}>{t('更新项目','Update project')}</Button></div>}
+          {project&&<div className={css.projectActions}>
+            {project.workspaceId&&<Button size="sm" variant="outline" onClick={async()=>{
+              warnWorkspace(false)
+              try{await actions.openWorkspace(project.workspaceId!)}catch{warnWorkspace(true)}
+            }}>{t('打开工作区','Open workspace')}</Button>}
+            {result&&!isClosed(result.stage)&&<Button size="sm" variant="outline" onClick={()=>{
+              const today=localDate(new Date())
+              const day=period?(period.start<=today&&today<=period.end?today:period.start):localDate(new Date(project.history[0]!.time))
+              setCalendar({...calendar,day,projectId:project.id,layers:['project','experiment','personal']})
+              navigate();selectModule('calendar')
+            }}>{t('查看日历','View calendar')}</Button>}
+            <Button size="sm" variant="outline" onClick={()=>setEditingProject(true)}>{t('更新项目','Update project')}</Button>
+          </div>}
+          {project&&<small>{project.code&&project.code+' · '}{project.path}　·　{t('立项','Opened')} {date(calendarDay(project.history[0]!.time))}　·　{t('负责人','Owner')} {project.responsible||memberLabel(project.ownerId,zh)}{!!project.memberNames?.length&&<>　·　{t('成员','Members')} {project.memberNames.join(zh?'、':', ')}</>}{period&&<>　·　{result?.stage==='completed'?t('项目周期','Project period'):t('计划周期','Schedule')} {period.start} – {period.end}</>}</small>}
           {!project&&<div className={css.actions}>
+            {linked&&<Button variant="outline" onClick={()=>navigate(linked.id)}>{t('当前工作区项目','Workspace project')} · {linked.name}</Button>}
             <Button variant="primary" onClick={()=>create(true)}>{t('＋ 新建项目','＋ Project')}</Button></div>}
         </header>
-        {creating&&<CreateProjectDialog zh={zh} projects={projects} close={()=>create(false)} save={next=>{
-          update({projects:[...projects,next]})
+        {workspaceError&&<small role="alert">{t('无法打开关联的 DSH 工作区，请检查工作区是否仍存在。','Cannot open the linked DSH workspace. Check that it still exists.')}</small>}
+        {creating&&<CreateProjectDialog pickDirectory={actions.pickDirectory} zh={zh} projects={projects} close={()=>create(false)} save={next=>{
+          showSavedProject(next)
           navigate(next.id)
         }}/>}
       </>}
-      {!project?<><div className={css.actions}><small>{t('最近访问','Recent')}</small>{recent.map(id=>{
+      {!project?<>{recent.length>0&&<div className={css.actions}><small>{t('最近访问','Recent')}</small>{recent.map(id=>{
         const e=experiments.find(x=>x.id===id)
         const p=projects.find(x=>x.id===id)
         return <Button key={id} size="sm" variant="outline" onClick={()=>e?open(e):navigate(id)}>{p?.name||e?.name}</Button>
-      })}</div>
+      })}</div>}
       <div className={css.search}>
         {!global&&<select aria-label={t('项目状态','Project status')} value={stageFilter} onChange={e=>setStageFilter(e.target.value)}>
           <option value="">{t('全部状态','All statuses')}</option>
           {stageKeys.map(s=><option key={s} value={s}>{stageLabel(s,zh)}</option>)}
         </select>}
-        <Input type="search" value={term} placeholder={global?t('搜索实验、日志、报告或文件名','Search experiments and files'):t('搜项目、结论、成果','Project or result')} onChange={e=>setTerms(terms.map((x,i)=>i===global?e.target.value:x))}/></div>
+        <Input type="search" value={term} placeholder={global?t('搜索项目、实验、模板或其他记录','Search all records'):t('搜项目、结论、成果','Project or result')} onChange={e=>setTerms(terms.map((x,i)=>i===global?e.target.value:x))}/></div>
       <Tabs id="et-library" labels={[t('全部项目','All projects'),t('全局检索','Global search')]} value={global} onChange={setGlobal}>
-        {global?(found.length?results(found,term):empty):<>
+         {global?<>{results(found,term)}
+          {module==='projects'&&<RelatedResults key={toolRevision} query={term} zh={zh} empty={!found.length}
+            open={openResult}/>}
+        </>:<>
           <div className={css.columns}>
             <span>{t('项目名称','Project')}</span><span>{t('项目状态','Status')}</span>
             <span>{t('进展与结论','Progress and findings')}</span><span>{t('进行中 / 实验总数','Active / total')}</span>
             <span>{t('最近更新 ↓','Updated ↓')}</span>
           </div>
           {listing.map(p=><button key={p.id} className={css.project} onClick={()=>navigate(p.id)}>
-            <span className={css.name}><strong>{p.name}</strong><small>{p.path}</small></span>
+            <span className={css.name}><strong>{p.name}</strong><small>{p.code&&p.code+' · '}{p.path}</small></span>
             <span><StageTag stage={p.result.stage} zh={zh}/></span>
             <span className={css.finding}>
-              <span>{p.result.conclusion||p.recent||p.intro||t('暂无进展','No updates')}</span>
+              <span>{recordSummary(p.result.conclusion||p.recent||p.intro)||t('暂无进展','No updates')}</span>
               {p.result.conclusion&&<small>{resultLabel(p.result,zh)} · {p.result.files.length} {t('份成果文件','files')}</small>}
             </span>
             <span><span className={css.mobileLabel}>{t('进行中 / 实验总数　','Active / total　')}</span>{p.ongoing} / {p.total}</span><small>{stamp(p.updated)}</small>
@@ -217,8 +310,8 @@ export function Tracker({zh,actions,renderLab}:{zh:boolean,actions:FileActions,r
           <strong>{stageLabel(result.stage,zh)} · {date(calendarDay(phaseStart?.time??result.time))}</strong>
           <span>{projectTab===2? t('已收录 '+result.files.length+' 份成果文件，关联 '+result.evidence.length+' 项实验。',result.files.length+' files · '+result.evidence.length+' supporting experiments'):result.conclusion}</span>
         </div>:<ProjectSummary rows={rows} zh={zh}/>}
-        {editingProject&&<StageEditor project={project} rows={rows} zh={zh} close={()=>setEditingProject(false)} save={(next,responsible)=>{
-          update({projects:projects.map(p=>p.id===pid?{...p,responsible,updated:next.time,history:[...p.history,next]}:p)})
+        {editingProject&&<StageEditor project={project} rows={rows} zh={zh} close={()=>setEditingProject(false)} save={async (next,responsible,memberNames)=>{
+          if(!await storeProject({...project,responsible,memberNames,updated:next.time,history:[...project.history,next]}))return
           if(isClosed(next.stage)&&calendar.projectId===pid)setCalendar({...calendar,projectId:''})
           setEditingProject(false)
           setProjectTab(isClosed(next.stage)||next.stage==='review'||next.conclusion?2:0)
@@ -231,6 +324,12 @@ export function Tracker({zh,actions,renderLab}:{zh:boolean,actions:FileActions,r
             <option value="">{t('全部状态','All statuses')}</option>
             {labels.map((x,i)=><option key={i} value={i}>{x}</option>)}
           </select>
+          {result&&!isClosed(result.stage)&&!project.path.startsWith('examples/')&&
+            <CreateExperiment key={project.id} project={project} zh={zh} onCreated={experiment=>{
+              setQuery('');setFilter('')
+              setData(previous=>readTracker(previous))
+              open(experiment)
+            }}/>}
         </div>
         {!rows.length?<p className={css.empty}>{t('当前项目暂无实验。','No experiments in this project.')}</p>
           :!filtered.length?empty:<Gantt rows={filtered} all={rows} query={query} open={e=>open(e,query)} labels={labels} zh={zh}/>}
@@ -241,7 +340,15 @@ export function Tracker({zh,actions,renderLab}:{zh:boolean,actions:FileActions,r
         </Tabs>
       </>:<>
           {fromSearch&&<Button onClick={()=>navigate()} size="sm">{t('← 返回检索结果','← Search results')}</Button>}
-          <Detail timers={<Timers {...moduleProps} initial={eid}/>} key={eid} {...{current,change,labels,t,target,actions,zh,project}}
+          <Detail openSop={({id,body})=>openResult('templates',{entity:'protocol',id,title:body.title,code:body.code??''})} onDeleted={result=>{
+            forgetFiles(project.path,result.files)
+            syncTimers()
+            setData(previous=>({...readTracker(previous),recent:previous.recent.filter(id=>id!==eid)}))
+            setQuery('');setFilter('');setProjectTab(0);navigate(project.id)
+            notice(t('已删除实验 ','Deleted experiment ')+current.code+
+              (result.count?t(`，已将 ${result.count} 个文件移入回收目录`,` · Moved ${result.count} files to recovery folders`)+' · '+result.folders.join(' · '):t('，未移动文件。',' · No files moved.'))+
+              (result.skipped?t(`。已跳过 ${result.skipped} 个共用、缺失或无法安全确认的文件。`,` · Skipped ${result.skipped} shared, missing or unverified files.`):''))
+          }} timers={<Timers {...moduleProps} initial={eid}/>} key={eid} {...{current,change,labels,t,target,actions,zh,project}}
             beforeEdit={file=>{returnTo=file?{project:pid,experiment:eid,file}:undefined}}/>
         </>}
     </ModulePage>

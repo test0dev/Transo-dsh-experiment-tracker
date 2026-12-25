@@ -1,8 +1,9 @@
+import { recordSummary } from './RecordMarkdown.tsx'
 import { useLayoutEffect, useRef } from 'react'
 import { Button } from './design/Controls.tsx'
 import { currentResult, type Project, type Experiment } from './demo.ts'
 import { StageTag, resultLabel } from './ProjectLifecycle.tsx'
-import { ExperimentStatus } from './ExperimentStatus.tsx'
+import { ExperimentStatus, experimentLabels } from './ExperimentStatus.tsx'
 import {
   projectCompletedOn,
   experimentPeriod,
@@ -38,9 +39,7 @@ export function CalendarProjectPreview({
   const panel = useRef<HTMLDivElement>(null)
   const { project, experiment } = preview
   const item = experiment ?? project
-  const labels = zh
-    ? ['方案设计', '湿实验', '报告整理', '已完成', '已终止']
-    : ['Design', 'In progress', 'Reporting', 'Completed', 'Stopped']
+  const labels = experimentLabels(zh)
   const result = currentResult(project)
   const rows = experiments.filter((row) => row.project === project.id)
   const { total, completed, stopped, percent: average } = experimentProgress(rows)
@@ -51,9 +50,9 @@ export function CalendarProjectPreview({
   const period = experiment
     ? experimentPeriod(experiment, projectCompletedOn(project))
     : projectPeriod(project, rows)
-  const summary = experiment
+  const summary = recordSummary(experiment
     ? (experiment.status === 3 && experiment.report) || experiment.summary
-    : result.conclusion || project.intro
+    : result.conclusion || project.intro)
   useLayoutEffect(() => {
     const card = panel.current!
     card.showPopover()
@@ -103,12 +102,17 @@ export function CalendarProjectPreview({
           ×
         </Button>
       </div>
-      <h2>{item.name}</h2>
+      <h2>
+        {item.code && item.code + ' · '}
+        {item.name}
+      </h2>
       {experiment && <small>{project.name}</small>}
       <small>
         {t('负责人', 'Owner')} {(!experiment && project.responsible) || memberLabel(item.ownerId, zh)} ·{' '}
         {period
-          ? period.start + ' – ' + period.end
+          ? experiment?.start.includes('T')
+            ? experiment.start.replace('T', ' ') + ' – ' + experiment.end.replace('T', ' ')
+            : period.start + ' – ' + period.end
           : t('立项', 'Opened') + ' ' + localDate(new Date(project.history[0]!.time))}
       </small>
       {summary && (

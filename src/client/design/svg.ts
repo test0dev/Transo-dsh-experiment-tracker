@@ -18,7 +18,10 @@ function layer(svg: SVGElement, index: number) {
   const root = group
   let offset = 0
   return {
-    node(tag: 'path' | 'rect' | 'circle' | 'text' | 'g' | 'title', values: Record<string, string | number>) {
+    node(
+      tag: 'path' | 'rect' | 'circle' | 'text' | 'g' | 'title',
+      values: Record<string, string | number>,
+    ) {
       const old = root.children[offset++]
       let node: SVGElement
       if (old instanceof SVGElement && old.localName === tag) node = old
@@ -36,8 +39,13 @@ function layer(svg: SVGElement, index: number) {
   }
 }
 
-export function svgPainter(svg: SVGSVGElement, w: number, h: number, exporting: boolean, ink: string) {
-  const height = h + (exporting ? 180 : 0)
+export function svgPainter(
+  svg: SVGSVGElement,
+  w: number,
+  height: number,
+  exporting: boolean,
+  ink: string,
+) {
   attributes(svg, {
     viewBox: '0 0 ' + w + ' ' + height,
     'font-family': 'system-ui, sans-serif',
@@ -66,7 +74,11 @@ export function svgPainter(svg: SVGSVGElement, w: number, h: number, exporting: 
         return
       }
       base.finish()
-      const group = objects.node('g', { 'data-cell': index, role: 'gridcell', 'aria-label': description })
+      const group = objects.node('g', {
+        'data-cell': index,
+        role: 'gridcell',
+        'aria-label': description,
+      })
       base = layer(group, 0)
       const title = base.node('title', {})
       if (title.textContent !== description) title.textContent = description
@@ -120,7 +132,8 @@ export function svgPainter(svg: SVGSVGElement, w: number, h: number, exporting: 
       y += yOffset
       if (width === height && r >= width / 2)
         target.node('circle', { cx: x + width / 2, cy: y + height / 2, r: width / 2, ...common })
-      else target.node('rect', { x, y, width, height, rx: Math.min(r, width / 2, height / 2), ...common })
+      else
+        target.node('rect', { x, y, width, height, rx: Math.min(r, width / 2, height / 2), ...common })
     },
     label(
       text: string,

@@ -1,8 +1,14 @@
+import { save } from '../saveFile.ts'
+import { reservedCodes } from '../../data/database.ts'
+import { designCsv } from './designCsv.ts'
+import { encodeDesign } from '../../data/designFile.ts'
+import { load } from './model.ts'
+import { designTitle, nextCode } from '../../data/designCode.ts'
 import { PDFDocument } from 'pdf-lib'
 import { exportSvg } from './Board.tsx'
 import type { Design } from './model.ts'
 
-export type Format = 'SVG' | 'PNG' | 'PDF' | 'TXT' | 'JSON'
+export type Format = 'CSV' | 'SVG' | 'PNG' | 'PDF' | 'TXT' | 'JSON'
 
 // The only raster step: decode the same standalone SVG at print resolution.
 async function rasterize(source: Blob) {
@@ -25,17 +31,21 @@ async function rasterize(source: Blob) {
   }
 }
 async function encode(d: Design, format: Format, zh: boolean) {
-  if (format === 'JSON')
-    return new Blob([JSON.stringify({ schemaVersion: 1, ...d }, null, 2) + '\n'], {
+  if (format === 'CSV') return new Blob([designCsv(d, zh)], { type: 'text/csv;charset=utf-8' })
+  if (format === 'JSON') {
+    const { file, ...exported } = d
+    return new Blob([JSON.stringify({ schemaVersion: 1, ...exported }, null, 2) + '\n'], {
       type: 'application/json;charset=utf-8',
     })
-  if (format === 'TXT') return new Blob([d.name + '\n\n' + d.notes], { type: 'text/plain;charset=utf-8' })
+  }
+  if (format === 'TXT')
+    return new Blob([designTitle(d) + '\n\n' + d.notes], { type: 'text/plain;charset=utf-8' })
   const vector = exportSvg(d, zh)
   if (format === 'SVG') return vector
   const png = await rasterize(vector)
   if (format === 'PNG') return png
   const doc = await PDFDocument.create()
-  doc.setTitle(d.name)
+  doc.setTitle(designTitle(d))
   const img = await doc.embedPng(await png.arrayBuffer())
   const page = doc.addPage([720, (720 * img.height) / img.width])
   page.drawImage(img, { x: 0, y: 0, ...page.getSize() })
@@ -44,9 +54,17 @@ async function encode(d: Design, format: Format, zh: boolean) {
 
 export async function download(d: Design, format: Format, zh: boolean) {
   const blob = await encode(d, format, zh)
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = d.name.replace(/[\\/:*?"<>|]/g, '-') + '.' + format.toLowerCase()
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+  save(blob, designTitle(d), format.toLowerCase())
+}
+
+export function saveCopy(d: Design) {
+  const now = Date.now()
+  const text = encodeDesign({
+    ...d,
+    code: nextCode(d.kind, [...load(true).items, ...reservedCodes.designs], d.code),
+    id: crypto.randomUUID(),
+    created: now,
+    updated: now,
+  })
+  save(new Blob([text], { type: 'application/json' }), d.name, d.kind)
 }
