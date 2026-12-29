@@ -4,7 +4,7 @@ import { matchText, page, sortByUpdated, type Ctx, type Page } from './context.t
 import { badState, conflict, invalid, notFound, type Params } from './errors.ts'
 import { coerceFields, loadCustomFields } from './fields.ts'
 import { stamp, touch } from './store.ts'
-import { assertPositionFree, loadNodes, pathOf, subtreeIds, type StorageNode } from './storage-tree.ts'
+import { storageOccupancy, assertPositionFree, loadNodes, pathOf, subtreeIds, type StorageNode } from './storage-tree.ts'
 
 import { SAMPLE_STATUSES } from './enums.ts'
 
@@ -65,15 +65,6 @@ export async function listSamples(ctx: Ctx, f: SampleFilter): Promise<Page<Sampl
   return page(sortByUpdated(rows), f.limit, f.offset)
 }
 
-export function occupancyMap(samples: readonly Sample[]): Map<string, number> {
-  const m = new Map<string, number>()
-  for (const s of samples) {
-    if (s.locationId !== undefined && s.status !== 'discarded')
-      m.set(s.locationId, (m.get(s.locationId) ?? 0) + 1)
-  }
-  return m
-}
-
 async function typeDef(ctx: Ctx, type: string): Promise<{ fields: import('./fields.ts').FieldDef[] }> {
   const cfg = await loadCustomFields(ctx.store)
   const def = cfg.sampleTypes[type]
@@ -82,16 +73,9 @@ async function typeDef(ctx: Ctx, type: string): Promise<{ fields: import('./fiel
   return def
 }
 
-function placeIn(
-  nodes: readonly StorageNode[],
-  all: readonly Sample[],
-  locationId: string,
-  exceptId: string | undefined,
-): { locationId: string; locationPath: string } {
-  const others = all.filter(
-    (s) => s.id !== exceptId && s.status !== 'discarded' && s.locationId === locationId,
-  ).length
-  assertPositionFree(nodes, locationId, others)
+async function placeIn(ctx: Ctx, nodes: readonly StorageNode[], locationId: string, exceptId?: string) {
+  const occupied = await storageOccupancy(ctx.store, exceptId)
+  assertPositionFree(nodes, locationId, occupied.get(locationId) ?? 0)
   return { locationId, locationPath: pathOf(nodes, locationId) }
 }
 
@@ -124,7 +108,7 @@ async function registerOne(
   const barcode = input.barcode ?? id
   if (all.some((s) => s.barcode === barcode || s.id === barcode))
     return conflict(`barcode already in use: ${barcode}`)
-  const place = input.location === undefined ? undefined : placeIn(nodes, all, input.location, undefined)
+  const place = input.location === undefined ? undefined : await placeIn(ctx, nodes, input.location, undefined)
   const sample: Sample = stamp(ctx.operator, {
     id,
     barcode,
@@ -250,7 +234,7 @@ async function applyOne(
   switch (action) {
     case 'store': {
       if (input.location === undefined) return invalid('location is required')
-      Object.assign(s, placeIn(nodes, all, input.location, s.id))
+      Object.assign(s, await placeIn(ctx, nodes, input.location, s.id))
       s.status = 'in_stock'
       delete s.holder
       break
@@ -266,7 +250,7 @@ async function applyOne(
       if (input.to === undefined && input.location === undefined)
         return invalid('"to" or "location" is required')
       if (input.location !== undefined) {
-        Object.assign(s, placeIn(nodes, all, input.location, s.id))
+        Object.assign(s, await placeIn(ctx, nodes, input.location, s.id))
         s.status = 'in_stock'
         delete s.holder
         if (input.to !== undefined) {
@@ -284,7 +268,7 @@ async function applyOne(
     case 'return': {
       delete s.holder
       if (input.location !== undefined) {
-        Object.assign(s, placeIn(nodes, all, input.location, s.id))
+        Object.assign(s, await placeIn(ctx, nodes, input.location, s.id))
         s.status = 'in_stock'
       } else {
         s.status = 'returned'

@@ -1,4 +1,4 @@
-import type { StorageKind, StorageNode } from '../../data/lab.ts'
+import type { Material, Batch, Sample, StorageKind, StorageNode } from '../../data/lab.ts'
 export type { StorageKind, StorageNode } from '../../data/lab.ts'
 import type { Ctx } from './context.ts'
 import { badState, conflict, invalid, notFound } from './errors.ts'
@@ -59,8 +59,31 @@ export function subtreeIds(nodes: readonly StorageNode[], id: string): Set<strin
   return out
 }
 
+// Each active batch takes one slot, independent of its quantity. Defaults reserve no space.
+export function occupancyMap(samples: readonly Sample[], batches: readonly Batch[], exceptId?: string) {
+  const counts = new Map<string, number>()
+  for (const row of [...samples, ...batches]) {
+    if (row.id === exceptId || !row.locationId) continue
+    if ('lotNo' in row ? row.status !== 'active' : row.status === 'discarded') continue
+    counts.set(row.locationId, (counts.get(row.locationId) ?? 0) + 1)
+  }
+  return counts
+}
+
+export async function storageOccupancy(store: LabStore, exceptId?: string) {
+  const [samples, batches] = await Promise.all([store.list<Sample>('samples'), store.list<Batch>('batches')])
+  return occupancyMap(samples, batches, exceptId)
+}
+
 export function capacityOf(node: StorageNode): number {
   return node.capacity ?? 1
+}
+
+export function requirePosition(nodes: readonly StorageNode[], locationId: string) {
+  const node = nodeById(nodes, locationId)
+  if (node.kind !== 'position')
+    return badState(`location must be a position (4th level), got ${node.kind}: ${pathOf(nodes, locationId)}`)
+  return node
 }
 
 export function assertPositionFree(
@@ -68,9 +91,7 @@ export function assertPositionFree(
   locationId: string,
   occupiedByOthers: number,
 ): StorageNode {
-  const node = nodeById(nodes, locationId)
-  if (node.kind !== 'position')
-    return badState(`location must be a position (4th level), got ${node.kind}: ${pathOf(nodes, locationId)}`)
+  const node = requirePosition(nodes, locationId)
   if (occupiedByOthers >= capacityOf(node)) return conflict(`position is full: ${pathOf(nodes, locationId)}`)
   return node
 }
@@ -149,6 +170,16 @@ export async function updateNode(
       if (nodes.some((n) => n.id !== id && n.parentId === node.parentId && n.name === name))
         return conflict(`duplicate name under the same parent: ${name}`)
       node.name = name
+      const affected = subtreeIds(nodes, id)
+      for (const kind of ['samples', 'materials', 'batches'] as const) {
+        for (const row of await ctx.store.list<Sample | Material | Batch>(kind)) {
+          if (!row.locationId || !affected.has(row.locationId)) continue
+          const path = pathOf(nodes, row.locationId)
+          if (kind === 'samples') Object.assign(row, { locationPath: path })
+          else Object.assign(row, { locationText: path })
+          await ctx.store.put(kind, row)
+        }
+      }
     }
     if (patch.capacity !== undefined) {
       if (node.kind !== 'position') return invalid('capacity applies to positions only')
@@ -175,7 +206,9 @@ export async function removeNode(ctx: Ctx, id: string, occupiedOf: (id: string) 
     const nodes = await loadNodes(ctx.store)
     const node = nodeById(nodes, id)
     if (nodes.some((n) => n.parentId === id)) return conflict('node still has children')
-    if (occupiedOf(id) > 0) return conflict('node still holds samples')
+    if (occupiedOf(id) > 0) return conflict('node still holds samples or stock')
+    if ((await ctx.store.list<Material>('materials')).some(m => m.locationId === id))
+      return conflict('该位置仍是物料默认存放位置，请先修改物料 / Position used as material default')
     await saveNodes(
       ctx.store,
       nodes.filter((n) => n.id !== id),

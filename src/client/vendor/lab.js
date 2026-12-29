@@ -153,6 +153,10 @@ const enCopy = {
 	"materials.expiry-2": "Expiry",
 	"materials.inactive": "Inactive",
 	"materials.location": "Location",
+	"materials.default-location": "Default storage location",
+	"materials.inherit-location": "Use default for new lots, keep existing lots in place",
+	"materials.location-unset": "Not set",
+	"materials.restart": "Restart Transo to enable shared storage for inventory and samples.",
 	"materials.lot": "Lot",
 	"materials.lot-no": "Lot no.",
 	"materials.low": "Low",
@@ -177,7 +181,7 @@ const enCopy = {
 	"materials.reject": "Reject",
 	"materials.rejected": "Rejected",
 	"materials.scrapped": "Scrapped",
-	"materials.search-material-lot-enter-to": "Search material/lot, Enter to scan",
+	"materials.search-material-lot-enter-to": "Search material, location or lot, Enter to scan",
 	"materials.search-materials": "Search materials",
 	"materials.shelf-life-days": "Shelf life (days)",
 	"materials.status": "Status",
@@ -332,7 +336,7 @@ const enCopy = {
 	"storage.capacity-items": "Capacity (items)",
 	"storage.children-count": "{count} {kind}(s)",
 	"storage.delete-empty-it-first": "Delete (empty it first)",
-	"storage.delete-holds-samples": "Delete (holds samples)",
+	"storage.delete-holds-samples": "Delete (holds samples or stock)",
 	"storage.delete-node": "Delete node",
 	"storage.deleted": "Deleted",
 	"storage.edit-name-and-capacity": "Edit name and capacity",
@@ -505,6 +509,10 @@ const zhCopy = {
 	"materials.expiry-2": "有效期至",
 	"materials.inactive": "停用",
 	"materials.location": "存放位置",
+	"materials.default-location": "默认存放位置",
+	"materials.inherit-location": "新批次沿用默认位置，补货保留原位置",
+	"materials.location-unset": "未设置",
+	"materials.restart": "请重启 Transo 以启用库存与样品共享位置。",
 	"materials.lot": "批号",
 	"materials.lot-no": "批号",
 	"materials.low": "低库存",
@@ -529,7 +537,7 @@ const zhCopy = {
 	"materials.reject": "驳回",
 	"materials.rejected": "已驳回",
 	"materials.scrapped": "已报废",
-	"materials.search-material-lot-enter-to": "搜索物料/批号，回车扫码",
+	"materials.search-material-lot-enter-to": "搜索物料、位置或批号，回车扫码",
 	"materials.search-materials": "搜索物料",
 	"materials.shelf-life-days": "保质期（天）",
 	"materials.status": "状态",
@@ -684,7 +692,7 @@ const zhCopy = {
 	"storage.capacity-items": "容量（个）",
 	"storage.children-count": "{count} 个{kind}",
 	"storage.delete-empty-it-first": "删除（需先清空下级）",
-	"storage.delete-holds-samples": "删除（位置上有样品）",
+	"storage.delete-holds-samples": "删除（位置上有样品或库存）",
 	"storage.delete-node": "删除节点",
 	"storage.deleted": "已删除",
 	"storage.edit-name-and-capacity": "编辑名称与容量",
@@ -4181,7 +4189,16 @@ function Section({ title, actions, children }) {
 		}), children]
 	});
 }
-function Row({ title, meta, end, onClick, lead, glyph, label }) {
+const wrappedRow = { flexWrap: "wrap", rowGap: 0 };
+function rowSubline({ text, title }) {
+	return jsx("span", {
+		className: ui_module_css_default.rowMeta,
+		title,
+		style: { flexBasis: "100%", whiteSpace: "normal", overflowWrap: "anywhere" },
+		children: text
+	});
+}
+function Row({ title, meta, subline, end, onClick, lead, glyph, label }) {
 	const body = /* @__PURE__ */ jsxs(Fragment, { children: [
 		lead !== void 0 && /* @__PURE__ */ jsx("span", {
 			className: ui_module_css_default.checkCell,
@@ -4197,14 +4214,15 @@ function Row({ title, meta, end, onClick, lead, glyph, label }) {
 		}),
 		/* @__PURE__ */ jsxs("span", {
 			className: ui_module_css_default.rowMain,
-			title: [title, meta].filter((x) => typeof x === "string" && x !== "").join("  ·  ") || void 0,
+			style: subline ? wrappedRow : undefined,
+			title: [title, meta, subline?.title].filter((x) => typeof x === "string" && x !== "").join("  ·  ") || void 0,
 			children: [/* @__PURE__ */ jsx("span", {
 				className: cx(ui_module_css_default.rowTitle, (meta === void 0 || meta === "") && ui_module_css_default.rowTitleOnly),
 				children: title
 			}), meta !== void 0 && meta !== "" && /* @__PURE__ */ jsx("span", {
 				className: ui_module_css_default.rowMeta,
 				children: meta
-			})]
+			}), subline && rowSubline(subline)]
 		}),
 		end !== void 0 && /* @__PURE__ */ jsx("span", {
 			className: ui_module_css_default.rowEnd,
@@ -4512,6 +4530,24 @@ function ActionMenu({ label, items, onSelect }) {
 		})
 	});
 }
+function CompactActions({ name, items, onAction }) {
+	const [primary, ...more] = items;
+	return jsxs("span", {
+		className: S.actions,
+		style: { marginTop: 4 },
+		children: [
+			jsx(Button, {
+				size: "sm", variant: more.length ? "outline" : "ghost",
+				onClick: () => onAction(primary.id), children: primary.label
+			}),
+			more.length > 0 && jsx(ActionMenu, {
+				label: name + " " + t("storage.more-actions"),
+				items: more,
+				onSelect: onAction
+			})
+		]
+	});
+}
 function Timeline({ events }) {
 	if (events.length === 0) return /* @__PURE__ */ jsx(Empty, { text: t("equipment.no-records-yet") });
 	return /* @__PURE__ */ jsx("div", {
@@ -4789,6 +4825,18 @@ function LabelModal({ specs, onClose }) {
 }
 // src/client/EquipmentView.tsx
 /** Equipment: ledger with live status, usage, reservations (conflict-free) and maintenance. */
+function equipmentActions(status) {
+	const label = { id: "label", label: t("equipment.label") };
+	if (status === "retired") return [label];
+	const items = [];
+	if (status === "available") items.push({ id: "use", label: t("equipment.start-use") });
+	if (status === "in_use") items.push({ id: "end-use", label: t("equipment.end-use") });
+	if (status === "maintenance") items.push({ id: "end-maintain", label: t("equipment.end-maintenance") });
+	items.push({ id: "reserve", label: t("equipment.reserve") });
+	if (status === "available" || status === "in_use") items.push({ id: "maintain", label: t("equipment.maintain") });
+	return [...items, { id: "edit", label: t("equipment.edit") }, label,
+		{ id: "retire", label: t("equipment.retire"), danger: true }];
+}
 function EquipmentDetail({ id, lab, onClose }) {
 	const query = useQuery(lab, "equipment.get", { id });
 	const [dialog, setDialog] = useState(void 0);
@@ -4834,75 +4882,7 @@ function EquipmentDetail({ id, lab, onClose }) {
 					[t("equipment.note"), eq.note],
 					...(schema?.customFields.equipment ?? []).map((d) => [d.label, eq.fields[d.key] === void 0 ? "" : String(eq.fields[d.key])])
 				] }),
-				/* @__PURE__ */ jsxs("div", {
-					className: S.actions,
-					children: [
-						eq.status === "available" && /* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "primary",
-							onClick: () => {
-								setDialog("use");
-							},
-							children: t("equipment.start-use")
-						}),
-						eq.status === "in_use" && /* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "primary",
-							onClick: () => {
-								setDialog("end-use");
-							},
-							children: t("equipment.end-use")
-						}),
-						eq.status === "maintenance" && /* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "primary",
-							onClick: () => {
-								setDialog("end-maintain");
-							},
-							children: t("equipment.end-maintenance")
-						}),
-						eq.status !== "retired" && /* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "outline",
-							onClick: () => {
-								setDialog("reserve");
-							},
-							children: t("equipment.reserve")
-						}),
-						(eq.status === "available" || eq.status === "in_use") && /* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "outline",
-							onClick: () => {
-								setDialog("maintain");
-							},
-							children: t("equipment.maintain")
-						}),
-						eq.status !== "retired" && /* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "outline",
-							onClick: () => {
-								setDialog("edit");
-							},
-							children: t("equipment.edit")
-						}),
-						eq.status !== "retired" && /* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "outline",
-							onClick: () => {
-								setDialog("retire");
-							},
-							children: t("equipment.retire")
-						}),
-						/* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "ghost",
-							onClick: () => {
-								setDialog("label");
-							},
-							children: t("equipment.label")
-						})
-					]
-				}),
+				jsx(CompactActions, { name: eq.name, items: equipmentActions(eq.status), onAction: setDialog }),
 				/* @__PURE__ */ jsxs(Section, {
 					title: t("equipment.reservations"),
 					children: [reservations.length === 0 && /* @__PURE__ */ jsx(Empty, { text: t("equipment.no-reservations") }), /* @__PURE__ */ jsx("div", {
@@ -5285,7 +5265,56 @@ function expiryTag(batch, days) {
 	});
 	return null;
 }
-function MaterialDetail({ id, lab, expiringDays, onClose }) {
+function locationSummary(locations, fallback) {
+	const paths = locations?.length ? locations : fallback ? [fallback] : [];
+	const title = paths.join("\n");
+	if (!paths.length) return { title: t("materials.location"), text: isZhActive() ? "位置未设置" : "No location" };
+	const groups = new Map();
+	const roots = new Set(paths.map(path => path.split(" / ")[0]));
+	for (const path of paths) {
+		const parts = path.split(" / ");
+		// Shorten four-level paths only. Keep legacy text and distinct storage roots intact.
+		if (parts.length === 4 && roots.size === 1) parts.shift();
+		const slot = parts.pop();
+		const parent = parts.join(" / ");
+		if (!groups.has(parent)) groups.set(parent, []);
+		groups.get(parent).push(slot);
+	}
+	const text = [...groups].map(([parent, slots]) =>
+		[parent, slots.join(isZhActive() ? "、" : ", ")].filter(Boolean).join(" / ")
+	).join(" ｜ ");
+	return { title, text: locations?.length ? text : (isZhActive() ? "默认 · " : "Default · ") + text };
+}
+function BatchActions({ batch, onAction }) {
+	const label = { id: "label", label: t("equipment.label") };
+	return jsx(CompactActions, {
+		name: batch.lotNo,
+		onAction,
+		items: batch.status !== "active" ? [label] : [
+			{ id: "issue", label: txLabel("issue") },
+			{ id: "return", label: txLabel("return") },
+			{ id: "stocktake", label: txLabel("stocktake") },
+			{ id: "location", label: t("materials.location") },
+			label,
+			{ id: "scrap", label: txLabel("scrap"), danger: true }
+		]
+	});
+}
+function materialLocationField(tree, current, mode = "default") {
+	const options = slotOptions(tree, false);
+	const receiving = mode === "receive";
+	const initial = receiving ? "" : current?.locationId ?? (current?.locationText ? "legacy" : "");
+	if (initial && !options.some(o => o.value === initial)) {
+		options.unshift({ value: initial, label: current.locationText || initial });
+	}
+	options.unshift({ value: "", label: t(receiving ? "materials.inherit-location" : "materials.location-unset") });
+	return {
+		key: "locationId", kind: "select", initial, options,
+		label: t(mode === "default" ? "materials.default-location" : "materials.location"),
+		hint: receiving && current.locationText ? t("materials.default-location") + " · " + current.locationText : undefined
+	};
+}
+function MaterialDetail({ id, lab, tree, expiringDays, onClose }) {
 	const query = useQuery(lab, "materials.get", { id });
 	const [dialog, setDialog] = useState(void 0);
 	const close = () => {
@@ -5404,6 +5433,7 @@ function MaterialDetail({ id, lab, expiringDays, onClose }) {
 					[t("materials.min-stock"), material.minStock > 0 ? `${formatQty(material.minStock)} ${material.baseUnit}` : ""],
 					[t("materials.shelf-life-days"), material.shelfLifeDays === void 0 ? "" : String(material.shelfLifeDays)],
 					[t("materials.supplier"), material.supplier],
+					[t("materials.default-location"), material.locationText || t("materials.location-unset")],
 					[t("equipment.note"), material.note],
 					...(schema?.customFields.material ?? []).map((d) => [d.label, material.fields[d.key] === void 0 ? "" : String(material.fields[d.key])])
 				] }),
@@ -5434,6 +5464,7 @@ function MaterialDetail({ id, lab, expiringDays, onClose }) {
 							className: S.row,
 							children: [/* @__PURE__ */ jsxs("span", {
 								className: S.rowMain,
+								style: wrappedRow,
 								children: [
 									/* @__PURE__ */ jsxs("span", {
 										className: S.rowTitle,
@@ -5449,69 +5480,11 @@ function MaterialDetail({ id, lab, expiringDays, onClose }) {
 										className: S.rowMeta,
 										children: [
 											b.id,
-											b.expiry === void 0 ? void 0 : `${t("materials.expiry")} ${formatDate(b.expiry)}`,
-											b.locationText
+											b.expiry === void 0 ? void 0 : `${t("materials.expiry")} ${formatDate(b.expiry)}`
 										].filter(Boolean).join(" · ")
 									}),
-									/* @__PURE__ */ jsxs("span", {
-										className: S.actions,
-										children: [b.status === "active" && /* @__PURE__ */ jsxs(Fragment, { children: [
-											/* @__PURE__ */ jsx(Button, {
-												size: "sm",
-												variant: "outline",
-												onClick: () => {
-													setDialog({
-														kind: "issue",
-														batch: b
-													});
-												},
-												children: txLabel("issue")
-											}),
-											/* @__PURE__ */ jsx(Button, {
-												size: "sm",
-												variant: "outline",
-												onClick: () => {
-													setDialog({
-														kind: "return",
-														batch: b
-													});
-												},
-												children: txLabel("return")
-											}),
-											/* @__PURE__ */ jsx(Button, {
-												size: "sm",
-												variant: "outline",
-												onClick: () => {
-													setDialog({
-														kind: "stocktake",
-														batch: b
-													});
-												},
-												children: txLabel("stocktake")
-											}),
-											/* @__PURE__ */ jsx(Button, {
-												size: "sm",
-												variant: "outline",
-												onClick: () => {
-													setDialog({
-														kind: "scrap",
-														batch: b
-													});
-												},
-												children: txLabel("scrap")
-											})
-										] }), /* @__PURE__ */ jsx(Button, {
-											size: "sm",
-											variant: "ghost",
-											onClick: () => {
-												setDialog({
-													kind: "label",
-													batch: b
-												});
-											},
-											children: t("equipment.label")
-										})]
-									})
+									rowSubline(locationSummary(b.locationText ? [b.locationText] : [])),
+									jsx(BatchActions, { batch: b, onAction: kind => setDialog({ kind, batch: b }) })
 								]
 							}), /* @__PURE__ */ jsxs("span", {
 								className: S.rowEnd,
@@ -5551,6 +5524,14 @@ function MaterialDetail({ id, lab, expiringDays, onClose }) {
 			onClose,
 			children: body()
 		}),
+		dialog?.kind === "location" && jsx(FormModal, {
+			title: t("materials.location") + " · " + dialog.batch.lotNo,
+			fields: [materialLocationField(tree, dialog.batch, "batch")],
+			submitLabel: t("equipment.save"),
+			onClose: close,
+			onSubmit: ({ locationId }) => locationId === "legacy" ? undefined :
+				submit("batches.update", { id: dialog.batch.id, locationId }, t("equipment.saved"))
+		}),
 		material !== void 0 && dialog?.kind === "receive" && (() => {
 			const fields = [
 				{
@@ -5587,10 +5568,7 @@ function MaterialDetail({ id, lab, expiringDays, onClose }) {
 					kind: "date",
 					hint: material.shelfLifeDays === void 0 ? void 0 : t("materials.blank-computed-from-shelf-life")
 				},
-				{
-					key: "location",
-					label: t("materials.location")
-				},
+				materialLocationField(tree, material, "receive"),
 				projectField(schema),
 				{
 					key: "ref",
@@ -5651,6 +5629,7 @@ function MaterialDetail({ id, lab, expiringDays, onClose }) {
 					label: t("materials.supplier"),
 					initial: material.supplier ?? ""
 				},
+				materialLocationField(tree, material),
 				{
 					key: "critical",
 					label: t("materials.critical-issue-needs-approval"),
@@ -5686,10 +5665,9 @@ function MaterialDetail({ id, lab, expiringDays, onClose }) {
 				onSubmit: (values) => {
 					const p = formParams(values, fields);
 					if (typeof p.units === "string") p.units = parseUnitsText(p.units);
-					return submit("materials.update", {
-						id: material.id,
-						...p
-					}, t("equipment.saved"));
+					if (values.locationId === fields.find(f => f.key === "locationId").initial) delete p.locationId;
+					else p.locationId = values.locationId;
+					return submit("materials.update", { id: material.id, ...p }, t("equipment.saved"));
 				}
 			});
 		})(),
@@ -5721,6 +5699,7 @@ function MaterialDetail({ id, lab, expiringDays, onClose }) {
 	] });
 }
 function MaterialsView({ lab, initialDetail }) {
+	const tree = useQuery(lab, "storage.tree", {}).data?.tree ?? [];
 	const [search, setSearch] = useState("");
 	const [q, setQ] = useState("");
 	const [mode, setMode] = useState("");
@@ -5801,6 +5780,7 @@ function MaterialsView({ lab, initialDetail }) {
 			key: "supplier",
 			label: t("materials.supplier")
 		},
+		materialLocationField(tree),
 		{
 			key: "critical",
 			label: t("materials.critical-issue-needs-approval"),
@@ -5826,6 +5806,7 @@ function MaterialsView({ lab, initialDetail }) {
 			children: items.map((m) => /* @__PURE__ */ jsx(Row, {
 				glyph: icon(ICON.archive, 16),
 				title: m.name,
+				subline: locationSummary(m.locations, m.locationText),
 				meta: [
 					m.code,
 					m.category,
@@ -5944,6 +5925,7 @@ function MaterialsView({ lab, initialDetail }) {
 			}),
 			listBody(),
 			detail !== void 0 && /* @__PURE__ */ jsx(MaterialDetail, {
+				tree,
 				id: detail,
 				lab,
 				expiringDays: a?.expiringDays ?? 30,
@@ -6375,6 +6357,24 @@ const ACTIONS = [
 	"return",
 	"discard"
 ];
+function sampleActions(samples, bulk = false) {
+	const allowed = ACTIONS.filter(id => samples.every(sample => ALLOWED[id].includes(sample.status)));
+	const preferred = samples.every(s => s.status === "in_stock") ? "dispense" :
+		allowed.includes("return") ? "return" : "store";
+	const items = allowed.filter(id => id !== "discard").map(id => ({ id, label: actionLabel(id) }));
+	const index = items.findIndex(item => item.id === preferred);
+	if (index > 0) items.unshift(...items.splice(index, 1));
+	if (bulk) {
+		items.push({ id: "labels", label: t("samples.labels") });
+	} else {
+		if (samples[0].status !== "discarded") {
+			items.push({ id: "derive", label: actionLabel("derive") }, { id: "edit", label: t("equipment.edit") });
+		}
+		items.push({ id: "label", label: t("equipment.label") });
+	}
+	if (allowed.includes("discard")) items.push({ id: "discard", label: actionLabel("discard"), danger: true });
+	return items;
+}
 function actionFields(action, lab, tree, bulk) {
 	const locationLabel = bulk ? t("samples.start-position-filled-in-order") : t("samples.position");
 	const note = {
@@ -6500,43 +6500,7 @@ function SampleDetail({ id, lab, tree, onClose, onOpen }) {
 					[t("samples.discard-reason"), sample.discardReason],
 					...customRows
 				] }),
-				/* @__PURE__ */ jsxs("div", {
-					className: S.actions,
-					children: [
-						ACTIONS.filter((a) => ALLOWED[a].includes(sample.status)).map((a) => /* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "outline",
-							onClick: () => {
-								setDialog(a);
-							},
-							children: actionLabel(a)
-						}, a)),
-						sample.status !== "discarded" && /* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "outline",
-							onClick: () => {
-								setDialog("derive");
-							},
-							children: actionLabel("derive")
-						}),
-						sample.status !== "discarded" && /* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "outline",
-							onClick: () => {
-								setDialog("edit");
-							},
-							children: t("equipment.edit")
-						}),
-						/* @__PURE__ */ jsx(Button, {
-							size: "sm",
-							variant: "outline",
-							onClick: () => {
-								setDialog("label");
-							},
-							children: t("equipment.label")
-						})
-					]
-				}),
+				jsx(CompactActions, { name: sample.name, items: sampleActions([sample]), onAction: setDialog }),
 				(lineage.ancestors.length > 0 || lineage.descendants.length > 0) && /* @__PURE__ */ jsx(Section, {
 					title: t("samples.lineage"),
 					children: /* @__PURE__ */ jsxs("div", {
@@ -7003,22 +6967,10 @@ function SamplesView({ lab, initialDetail }) {
 					}), /* @__PURE__ */ jsxs("span", {
 						className: S.actions,
 						children: [
-							ACTIONS.map((a) => /* @__PURE__ */ jsx(Button, {
-								size: "sm",
-								variant: "outline",
-								disabled: !selectedSamples.every((s) => ALLOWED[a].includes(s.status)),
-								onClick: () => {
-									setDialog({ bulk: a });
-								},
-								children: actionLabel(a)
-							}, a)),
-							/* @__PURE__ */ jsx(Button, {
-								size: "sm",
-								variant: "outline",
-								onClick: () => {
-									setDialog("labels");
-								},
-								children: t("samples.labels")
+							jsx(CompactActions, {
+								name: t("samples.selected-count", { count: selectedIds.length }),
+								items: sampleActions(selectedSamples, true),
+								onAction: id => setDialog(id === "labels" ? id : { bulk: id })
 							}),
 							/* @__PURE__ */ jsx(Button, {
 								size: "sm",
@@ -7897,6 +7849,10 @@ function LabPanel({ initialDetail, labTab, labCategory }) {
 	const effectiveOperator = operator.trim() !== "" ? operator.trim() : info?.operator ?? "";
 	const lab = useMemo(() => {
 		const exec = async (command, params = {}) => {
+			if ((params.locationId !== undefined || command === "batches.receive") &&
+				!schema?.commands?.some(c => c.command === command && c.params.includes("locationId"))) {
+				return { ok: false, error: { code: "state", message: t("materials.restart") } };
+			}
 			const result = await callCommand(command, params, operatorRef.current);
 			if (result.ok && !READ_ONLY.test(command)) bump();
 			return result;

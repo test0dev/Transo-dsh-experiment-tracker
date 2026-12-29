@@ -4,7 +4,7 @@ import { homeModules, type Preferences } from '../data/local.ts'
 export type { Preferences } from '../data/local.ts'
 
 export const defaults: Preferences = {
-  home: 'projects',
+  home: 'today',
   view: 'timeGridWeek',
   firstDay: 1,
   holidays: true,

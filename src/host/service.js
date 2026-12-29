@@ -1,3 +1,4 @@
+import { gelCatalog } from '../client/design/gelCatalog.ts'
 import { normalizeCode, validCode } from '../data/designCode.ts'
 import { exampleRows, importDemo } from './examples.js'
 import { managedPath, outputs, writeOutput } from './experimentFiles.js'
@@ -23,7 +24,6 @@ const config = new Map([
   [keys.calendarKey, 'appointment'],
   [keys.timerKey, 'timer'],
   [keys.designKey, 'design'],
-  [keys.templateKey, 'marker'],
 ])
 function documents(snapshot, protocols, lab) {
   const docs = []
@@ -65,6 +65,9 @@ function documents(snapshot, protocols, lab) {
       }
     }
   }
+  for (const item of gelCatalog(JSON.parse(snapshot[keys.templateKey] ?? '[]'))) {
+    add('marker', item, [item.brand, item.version, item.family].join(' '))
+  }
   for (const doc of protocols.docs) {
     if (doc.archived) continue
     const { title, code, domain, method, sections } = doc.body
@@ -96,7 +99,7 @@ function documents(snapshot, protocols, lab) {
     add(
       resources[kind],
       item,
-      [item.id, item.barcode, item.code, item.lotNo, item.model, item.projectId, item.note].join(' '),
+      [item.id, item.barcode, item.code, item.lotNo, item.model, item.projectId, item.locationText, item.note].join(' '),
       item.code || item.barcode || item.lotNo || item.id,
     )
   }
@@ -357,7 +360,7 @@ export function trackerService(protocols, lab, workspaces) {
             return reply({ version })
           }
           if (!request.headers.get('content-type')?.startsWith('application/json')) return reply({}, 415)
-          const { op, rows, query, entity, expected, project, deletion, knownVersion, includeDocuments } = await request.json()
+          const { op, rows, query, entity, id, expected, project, deletion, knownVersion, includeDocuments } = await request.json()
           if (op === 'outputs' && typeof project === 'string') {
             const p = JSON.parse(db.read(projectKey + project) ?? 'null')
             if (!p || p.ownerId !== ownerId) return reply({}, 404)
@@ -395,7 +398,7 @@ export function trackerService(protocols, lab, workspaces) {
           if (op === 'timers') return reply({ raw: db.read(keys.timerKey) })
           if (op === 'search' && typeof query === 'string')
             return reply(
-              lookup(query, entity)
+              lookup(query, entity, typeof id === 'string' ? id : undefined)
                 .slice(0, 100)
                 .map((d) => d.summary),
             )

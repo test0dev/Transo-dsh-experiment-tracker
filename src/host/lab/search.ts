@@ -43,7 +43,7 @@ async function candidates(ctx: Ctx, kinds: readonly EntityKind[] | undefined): P
         entity: 'material',
         id: m.id,
         exact: [m.id, m.code],
-        fuzzy: [m.name, m.category, m.supplier, m.fields],
+        fuzzy: [m.name, m.category, m.supplier, m.locationText, m.fields],
         title: m.name,
         subtitle: m.code,
       })

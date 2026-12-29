@@ -2,7 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { defaults, parsePreferences } from '../src/client/preferences.ts'
 
-test('preferences preserve previous behavior for missing or invalid storage', () => {
+test('Today is the default home unless a valid preference is stored', () => {
+  assert.equal(defaults.home, 'today')
+  assert.equal(parsePreferences({ home: 'projects' }).home, 'projects')
   for (const value of [
     null,
     {},

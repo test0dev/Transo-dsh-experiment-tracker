@@ -127,3 +127,44 @@ test('custom fields on master data, batches and documents', async () => {
     await cleanup()
   }
 })
+
+test('material location defaults apply to new lots only and stock is searchable by actual location', async () => {
+  const { ctx, cleanup } = await tempLab()
+  try {
+    const { id } = await call(ctx, 'materials.create', {
+      code: 'BOX', name: 'Boxes', baseUnit: 'pcs', location: 'Cabinet A',
+    })
+    const receive = async (lotNo, location) =>
+      (await call(ctx, 'batches.receive', { material: id, lotNo, qty: 1, location })).batch
+    assert.equal((await receive('L1')).locationText, 'Cabinet A')
+    assert.equal((await receive('L2', 'Shelf B')).locationText, 'Shelf B')
+    await call(ctx, 'materials.update', { id, location: 'Shelf C' })
+    assert.equal((await call(ctx, 'materials.update', { id, name: 'Boxes 2' })).locationText, 'Shelf C')
+    assert.equal((await receive('L1')).locationText, 'Cabinet A')
+    assert.equal((await receive('L3')).locationText, 'Shelf C')
+    await receive('L4', 'Shelf B')
+    const { items } = await call(ctx, 'materials.list', { q: 'Cabinet A' })
+    assert.deepEqual(items[0].locations.sort(), ['Cabinet A', 'Shelf B', 'Shelf C'])
+    await call(ctx, 'materials.update', { id, location: '' })
+    assert.equal((await receive('L5')).locationText, undefined)
+    assert.equal((await receive('L3')).locationText, 'Shelf C')
+  } finally {
+    await cleanup()
+  }
+})
+
+test('inventory demo resolves both batch positions in the shared tree and avoids duplicate imports', async () => {
+  const { inventoryExample } = await import('../examples/inventory.mjs')
+  const { ctx, cleanup } = tempLab()
+  try {
+    const run = (command, params) => call(ctx, command, params)
+    const { material, batches } = await inventoryExample(run)
+    assert.match(material.locationText, /A01$/)
+    assert.deepEqual(batches.map(b => b.locationText.slice(-3)).sort(), ['A01', 'A02'])
+    assert.equal((await run('storage.tree')).tree[0].occupied, 2)
+    await assert.rejects(inventoryExample(run), /已存在/)
+    assert.equal((await run('doctor')).ok, true)
+  } finally {
+    cleanup()
+  }
+})

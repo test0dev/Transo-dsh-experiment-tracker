@@ -46,18 +46,16 @@ import {
   lineage,
   listSamples,
   listViews,
-  occupancyMap,
   registerSamples,
   sampleAction,
   saveView,
   updateSample,
   SAMPLE_STATUSES,
   type ActionInput,
-  type Sample,
   type SampleAction,
 } from './samples.ts'
 import { scan, search, type EntityKind } from './search.ts'
-import { addNode, addPositions, buildTree, loadNodes, removeNode, updateNode } from './storage-tree.ts'
+import { storageOccupancy, addNode, addPositions, buildTree, loadNodes, removeNode, updateNode } from './storage-tree.ts'
 import { COLLECTIONS, SCHEMA_VERSION } from './store.ts'
 
 export interface CommandDef {
@@ -215,8 +213,8 @@ def(
   '',
   false,
   async (ctx) => {
-    const [nodes, samples] = await Promise.all([loadNodes(ctx.store), ctx.store.list<Sample>('samples')])
-    return { tree: buildTree(nodes, occupancyMap(samples)) }
+    const [nodes, occ] = await Promise.all([loadNodes(ctx.store), storageOccupancy(ctx.store)])
+    return { tree: buildTree(nodes, occ) }
   },
 )
 def(
@@ -240,8 +238,7 @@ def(
   async (ctx, p) => ({ items: await addPositions(ctx, p.req('parent'), p.list('names'), p.num('capacity')) }),
 )
 def('storage.update', 'Rename a node or change capacity', 'id* name capacity note', true, async (ctx, p) => {
-  const samples = await ctx.store.list<Sample>('samples')
-  const occ = occupancyMap(samples)
+  const occ = await storageOccupancy(ctx.store)
   return updateNode(
     ctx,
     p.req('id'),
@@ -250,7 +247,7 @@ def('storage.update', 'Rename a node or change capacity', 'id* name capacity not
   )
 })
 def('storage.remove', 'Remove an empty leaf node', 'id*', true, async (ctx, p) => {
-  const occ = occupancyMap(await ctx.store.list<Sample>('samples'))
+  const occ = await storageOccupancy(ctx.store)
   const id = p.req('id')
   await removeNode(ctx, id, (nodeId) => occ.get(nodeId) ?? 0)
   return { removed: id }
@@ -283,7 +280,7 @@ def('materials.get', 'Material with batches and recent transactions', 'id*', fal
 def(
   'materials.create',
   'Create material master data',
-  'code* name* baseUnit* units(json [{name,factor}]) category critical(bool) minStock shelfLifeDays supplier fields(json) note',
+  'code* name* baseUnit* units(json [{name,factor}]) category critical(bool) minStock shelfLifeDays supplier locationId(storage.tree position ID) location(legacy) fields(json) note',
   true,
   (ctx, p) =>
     createMaterial(ctx, {
@@ -296,6 +293,8 @@ def(
       minStock: p.num('minStock'),
       shelfLifeDays: p.num('shelfLifeDays'),
       supplier: p.str('supplier'),
+      locationId: p.raw.locationId === '' ? '' : p.str('locationId'),
+      location: p.str('location'),
       fields: p.obj('fields'),
       note: p.str('note'),
     }),
@@ -303,7 +302,7 @@ def(
 def(
   'materials.update',
   'Edit material master data',
-  'id* name category units(json) critical(bool) minStock shelfLifeDays supplier fields(json) note status(active|inactive)',
+  'id* name category units(json) critical(bool) minStock shelfLifeDays supplier locationId(storage.tree position ID) location(legacy) fields(json) note status(active|inactive)',
   true,
   (ctx, p) =>
     updateMaterial(ctx, p.req('id'), {
@@ -314,6 +313,8 @@ def(
       minStock: p.num('minStock'),
       shelfLifeDays: p.num('shelfLifeDays'),
       supplier: p.str('supplier'),
+      locationId: p.raw.locationId === '' ? '' : p.str('locationId'),
+      location: p.raw.location === '' ? '' : p.str('location'),
       fields: p.has('fields') ? p.obj('fields') : undefined,
       note: p.str('note'),
       status: p.oneOf('status', ['active', 'inactive'] as const),
@@ -340,7 +341,7 @@ def('batches.get', 'Batch (id, barcode) with its transactions', 'id*', false, as
 def(
   'batches.receive',
   'Receive stock; creates a batch or tops up the batch with the same lotNo',
-  'material* lotNo* qty* unit supplier mfgDate expiry location barcode fields(json) docFields(json) project ref note',
+  'material* lotNo* qty* unit supplier mfgDate expiry locationId(storage.tree position ID) location(legacy) barcode fields(json) docFields(json) project ref note',
   true,
   (ctx, p) =>
     receive(ctx, {
@@ -351,6 +352,7 @@ def(
       supplier: p.str('supplier'),
       mfgDate: p.str('mfgDate'),
       expiry: p.str('expiry'),
+      locationId: p.raw.locationId === '' ? '' : p.str('locationId'),
       location: p.str('location'),
       barcode: p.str('barcode'),
       fields: p.obj('fields'),
@@ -363,11 +365,12 @@ def(
 def(
   'batches.update',
   'Edit batch expiry/location/supplier/fields',
-  'id* expiry location supplier fields(json)',
+  'id* expiry locationId(storage.tree position ID) location(legacy) supplier fields(json)',
   true,
   (ctx, p) =>
     updateBatch(ctx, p.req('id'), {
       expiry: p.str('expiry'),
+      locationId: p.raw.locationId === '' ? '' : p.str('locationId'),
       location: p.str('location'),
       supplier: p.str('supplier'),
       fields: p.has('fields') ? p.obj('fields') : undefined,

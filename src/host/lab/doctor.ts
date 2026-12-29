@@ -2,8 +2,8 @@ import type { Issue, DoctorReport } from '../../data/lab.ts'
 import type { Ctx } from './context.ts'
 import type { Equipment, Reservation } from './equipment.ts'
 import type { Approval, Batch, StockTx } from './materials.ts'
-import { occupancyMap, type Sample } from './samples.ts'
-import { capacityOf, loadNodes } from './storage-tree.ts'
+import type { Sample } from './samples.ts'
+import { occupancyMap, capacityOf, loadNodes } from './storage-tree.ts'
 import { touch } from './store.ts'
 
 const EPS = 1e-6
@@ -28,7 +28,7 @@ export async function doctor(ctx: Ctx, fix: boolean): Promise<DoctorReport> {
     ctx.store.list<Equipment>('equipment'),
     ctx.store.list<Reservation>('reservations'),
     loadNodes(ctx.store),
-    ctx.store.list<{ id: string }>('materials'),
+    ctx.store.list<{ id: string; locationId?: string }>('materials'),
   ])
   const sampleById = new Map(samples.map((s) => [s.id, s]))
   const nodeById = new Map(nodes.map((n) => [n.id, n]))
@@ -80,18 +80,22 @@ export async function doctor(ctx: Ctx, fix: boolean): Promise<DoctorReport> {
       add('error', 'approval-batch', 'approval', a.id, `batch ${a.batchId} missing`)
   }
 
-  const occ = occupancyMap(samples)
+  for (const m of materials) {
+    if (m.locationId && nodeById.get(m.locationId)?.kind !== 'position')
+      add('error', 'material-location', 'material', m.id, 'invalid default storage position')
+  }
+  const occ = occupancyMap(samples, batches)
   for (const [loc, n] of occ) {
     const node = nodeById.get(loc)
     if (node === undefined)
-      add('error', 'sample-location', 'storage', loc, 'location referenced by samples does not exist')
+      add('error', 'sample-location', 'storage', loc, 'referenced storage position does not exist')
     else if (n > capacityOf(node))
       add(
         'error',
         'position-overflow',
         'storage',
         loc,
-        `${String(n)} samples exceed capacity ${String(capacityOf(node))}`,
+        `${String(n)} items exceed capacity ${String(capacityOf(node))}`,
       )
   }
   for (const s of samples) {

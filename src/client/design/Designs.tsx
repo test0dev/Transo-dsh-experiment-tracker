@@ -1,3 +1,4 @@
+import { QuoteResource } from '../QuoteResource.tsx'
 import type { DesignTarget } from './DesignPreview.tsx'
 import { encodeDesign } from '../../data/designFile.ts'
 import { DesignFileIcon, designPath } from './DesignFileIcon.tsx'
@@ -894,6 +895,7 @@ export function Editor({
               <small className={s.designCode}>{d.code}</small>
             )}
           </div>
+          {editCode && <QuoteResource zh={zh} kind={t('设计','Design')} entity="design" id={d.id} name={d.name} code={d.code}/>}
           <DesignActions
             d={d}
             zh={zh}

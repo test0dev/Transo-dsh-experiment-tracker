@@ -153,6 +153,6 @@ export async function refreshAfterTool() {
 }
 
 export type SearchHit = { entity: string; id: string; title: string; code: string; materialId?: string }
-export function searchLocal(query: string) {
-  return request<SearchHit[]>({ op: 'search', query })
+export function searchLocal(query: string, target?: import('./resourceLink.ts').LabLink) {
+  return request<SearchHit[]>({ op: 'search', query, entity: target?.entity, id: target?.id })
 }

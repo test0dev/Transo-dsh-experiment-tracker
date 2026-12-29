@@ -1,6 +1,6 @@
-import { reservedCodes } from '../data/database.ts'
+import { CodeField } from './CodeField.tsx'
 import { suggestProjectCode } from '../data/projects.ts'
-import { createProject } from '../data/database.ts'
+import { createProject, reservedCodes } from '../data/database.ts'
 import { useState, type FormEvent } from 'react'
 import { Button, IconFolderCloseRegular, Input, Modal } from '@deepseek-ai/dsh-client-ui-primitives'
 import { lifecycle, type Project } from './demo.ts'
@@ -27,7 +27,14 @@ export function CreateProjectDialog({
   const [directory, choose] = useState<string>()
   const [error, warn] = useState('')
 
-  const [preset] = useState(() => suggestProjectCode((code) => reservedCodes.projects.includes(code) || projects.some((p) => p.code === code)))
+  const taken = (value: string) => reservedCodes.projects.includes(value) ||
+    projects.some(project => project.code?.toUpperCase() === value)
+  const [code, setCode] = useState(() => suggestProjectCode(taken))
+  const codeIssue = !/^[A-Z]{4}$/.test(code) ? 'format' : taken(code) ? 'duplicate' : null
+  function changeCode(value: string) {
+    setCode(value)
+    warn('')
+  }
   const [id] = useState(() => crypto.randomUUID())
   const [busy, setBusy] = useState(false)
   const [picking, setPicking] = useState(false)
@@ -54,11 +61,7 @@ export function CreateProjectDialog({
     const field = (key: string) => String(form.get(key) ?? '').trim()
     const name = field('name')
     if (!name) return warn(t('请填写项目名称', 'Enter a project name'))
-    const code = field('code').toUpperCase()
-    if (!/^[A-Z]{4}$/.test(code))
-      return warn(t('项目编号须为四位英文字母', 'Use four letters for the project code'))
-    if (reservedCodes.projects.includes(code) || projects.some((p) => p.code === code))
-      return warn(t('项目编号已被使用', 'Project code already in use'))
+    if (codeIssue) return
     if (directory && projects.some((p) => p.path === directory))
       return warn(
         t('该目录已关联其他项目，请选择其他目录', 'This folder is already linked to another project.'),
@@ -121,21 +124,11 @@ export function CreateProjectDialog({
           {t('项目名称', 'Project name')} *
           <Input autoFocus name="name" required maxLength={80} onChange={() => warn('')} />
         </label>
-        <label>
-          {t('项目编号', 'Project code')} *
-          <Input
-            name="code"
-            required
-            defaultValue={preset}
-            maxLength={4}
-            pattern="[A-Za-z]{4}"
-            onChange={(event) => {
-              event.target.value = event.target.value.toUpperCase()
-              warn('')
-            }}
-          />
-          <small>{t('四位英文字母，创建后固定。', 'Four letters. Fixed after creation.')}</small>
-        </label>
+        <CodeField
+          project zh={zh} label={t('项目编号', 'Project code') + ' *'}
+          code={code} change={changeCode} error={codeIssue}
+          generate={() => changeCode(suggestProjectCode(value => value === code || taken(value)))}
+        />
         <ResponsibleField zh={zh} self memberNames={[]} />
         <label>
           {t('项目简介', 'Description')}
@@ -162,7 +155,7 @@ export function CreateProjectDialog({
           <Button type="button" disabled={busy || picking} onClick={close}>
             {t('取消', 'Cancel')}
           </Button>
-          <Button variant="primary" type="submit" disabled={busy || picking}>
+          <Button variant="primary" type="submit" disabled={busy || picking || !!codeIssue}>
             {busy ? t('创建中…', 'Creating…') : t('创建', 'Create')}
           </Button>
         </div>

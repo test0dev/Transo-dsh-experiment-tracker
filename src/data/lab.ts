@@ -200,6 +200,9 @@ export interface UnitDef {
 
 /** 库存物料主档，同一物料可有多个批次。 */
 export interface Material extends LabRecord {
+  /** 新批次的默认存放位置，已有批次保留各自的位置。 */
+  locationId?: string
+  locationText?: string
   code: string
   name: string
   category?: string
@@ -229,6 +232,7 @@ export interface Batch extends LabRecord {
   supplier?: string
   mfgDate?: string
   expiry?: string
+  locationId?: string
   locationText?: string
   /** 当前结存，按基础单位计量。 */
   qty: number

@@ -1129,18 +1129,10 @@
 .templateCard {
   display: flex;
 }
-.templateCard div.card {
-  cursor: default;
-  background: transparent;
-}
 .templateCard .card {
   display: flex;
   flex-direction: column;
   gap: var(--card-pad, 12px);
-}
-.templateCard .actions button {
-  width: auto;
-  padding: 0 8px;
 }
 .templateInfo {
   display: grid;
@@ -1157,8 +1149,23 @@
   font-size: var(--title-size, 16px);
   font-weight: 600;
 }
-.templateInfo small:last-child {
-  margin-right: 48px;
+.templateCard:has(.templateQuote button) .templateInfo {
+  padding-right: 66px;
+}
+.templateQuote {
+  position: absolute;
+  right: calc(var(--card-pad, 12px) + 4px);
+  bottom: calc(var(--card-pad, 12px) + 2px);
+  height: calc(1.6 * var(--title-size, 16px) + 24px);
+}
+.templateQuote [role="alert"] {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  width: 140px;
+  padding: 6px;
+  background: var(--paper);
+  color: var(--dsw-alias-state-error-primary);
 }
 .bandPreview {
   display: grid;
@@ -1237,9 +1244,6 @@
   overflow-y: auto;
   padding: 2px;
   align-content: start;
-}
-.importGrid .templateInfo small:last-child {
-  margin-right: 0;
 }
 .meta strong {display:flex;align-items:baseline}
 .meta strong > span:first-child {overflow:hidden;text-overflow:ellipsis}

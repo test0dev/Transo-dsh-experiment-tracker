@@ -144,6 +144,7 @@ test('unbound workspace delivers to its own tmp, with no global entry, overwrite
   await assert.rejects(call('create', { ...input, experimentId: 'QTSW-0001' }, session))
   for (const expected of ['tmp/test.plate', 'tmp/test (2).plate']) {
     const result = await call('create', input, session)
+    assert.equal(result.link, undefined)
     assert.deepEqual(result.file, { scope: 'temporary', path: expected })
     assert.equal(result.verified, true)
     assert.equal(readDesign(readFileSync(join(cwd, expected), 'utf8'), expected).marks.length, 96)
@@ -220,6 +221,7 @@ test('missing top-level entity in an unambiguous design keeps all 96 readings an
   await assert.rejects(call('create', { ...payload, entity: 'todo' }), /entity/)
   await assert.rejects(call('create', { ...payload, wrong: true }), /wrong/)
   const result = await call('create', payload)
+  assert.equal(result.link, 'transo-lab://design/' + result.id)
   assert.equal(result.measuredCells, 96)
   assert.equal(result.file.experimentId, e.id)
   assert.deepEqual((await call('get', { entity: 'design', id: result.id })).wells, wells)

@@ -1,3 +1,4 @@
+import { QuoteResource } from './QuoteResource.tsx'
 import { RecordMarkdown } from './RecordMarkdown.tsx'
 import { DeleteExperiment } from './DeleteExperiment.tsx'
 import type { DeletionResult } from '../data/database.ts'
@@ -144,6 +145,7 @@ export function Detail({openSop,timers,onDeleted,current:e,change,labels,t,targe
       </div>
       <div className={css.completion}>
         <progress aria-label={t('实验进度','Progress')} value={e.progress} max={100}/><strong>{e.progress}%</strong>
+        {!project.path.startsWith('examples/')&&<QuoteResource zh={zh} kind={t('实验','Experiment')} entity="experiment" id={e.id} name={e.name} code={e.code}/>}
         <Button size="sm" variant="outline" onClick={()=>edit('progress')}>{titles.progress}</Button>
         {e.code&&!project.path.startsWith('examples/')&&<DeleteExperiment workspace={!!project.workspaceId} experiment={e} zh={zh}
           onDeleted={result=>{drafts.delete(e.id);onDeleted(result)}}/>}

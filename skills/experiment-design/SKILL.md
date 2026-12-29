@@ -3,6 +3,8 @@ name: experiment-design
 description: 使用 Transo 实验管理设计、模拟、查看或编辑孔板（含 96 孔实验方案）、电泳和流式布局，交付 .plate、.gel、.flow 文件。直接使用实验管理原生工具。
 ---
 
+用户从侧栏引用的 transo-lab://类型/ID 指向实验管理中的记录。引用仅提供上下文，按用户明确要求操作。需要读取时用 experiment_get 的 entity 和 id 精确定位，不按同名记录猜测，不作为网址或文件打开。引用版本与当前版本不一致时，先说明差异再确认写入。
+
 项目、实验、个人 SOP 和设计可用业务编号或原始 ID 查询、更新和关联。按对象类型使用编号，查询失败时停止，不换 ID 重试。
 
 1. 首先调用 experiment_context，传入 kind 为 plate、gel 或 flow。返回的 project 是当前会话绑定的项目，example 是可直接传给 design 的标准示例，sizes 列出可用行列。交付位置以 designDirectory 为准。已绑定项目使用当前工作区 designs/，指定实验时使用 experiments/<实验编号>/designs/。有工作区但无法判定项目归属时，独立设计交付到当前工作区 tmp/。无工作区、项目已关闭或明确指定的项目不一致时先确认，不要猜测。
@@ -16,3 +18,5 @@ description: 使用 Transo 实验管理设计、模拟、查看或编辑孔板�
 5. 返回 verified 为 true 时已完成文件回读。直接核对 kind、file.projectId、file.experimentId、file.path 及 measuredCells，不再重复查询。scope 为 temporary 时插件已经回读校验，直接交付 tmp/ 下的链接，不再查库。用返回的工作区相对路径交付可点击链接，说明设计编号和模拟范围。scope 为 library 的路径属于公共库，不是工作区文件。
 
 本流程只使用 experiment_* 原生工具。禁止将交付物写入或复制到 ~/.transo 或公共设计库，禁止申请 danger-full-access。缺少 experiment_context 或新版设计工具时，提示完全退出并重启 Transo 后新开会话。不要运行 Shell、搜索主目录、查看插件源码、配置或数据库，也无需申请音乐、桌面、文档或下载目录权限。工具报错立即停止并报告，保留现场，不重试、不另建副本。
+
+交付时简述查阅、新增或修改了哪些设计及具体变化，只读时说明未改动。已入库设计用返回的 link 生成 [编号与名称](链接) 直达设计库，并保留工作区文件链接。查阅时可用已核实的设计 ID 组成 transo-lab://design/ID。临时设计只链接真实文件。失败时明确已保存和未完成的部分，不编造链接。

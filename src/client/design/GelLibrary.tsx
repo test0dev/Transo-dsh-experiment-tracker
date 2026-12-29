@@ -1,3 +1,6 @@
+import { QuoteResource } from '../QuoteResource.tsx'
+import { TemplateActions } from '../templates/TemplateActions.tsx'
+import { gelCatalog } from './gelCatalog.ts'
 import { buildSearch } from '../../data/search.ts'
 import { stores } from '../../data/storage.ts'
 import {localOwner} from '../members.ts'
@@ -33,42 +36,48 @@ function Preview({ item }: { item: GelTemplate }) {
 
 type Props = {
   selected?: string
+  onClose?: () => void
   zh: boolean
   target?: { d: Design; lane: number; setLane: (n: number) => void; remove: () => void }
   apply?: (item: GelTemplate) => void
 }
-export function GelLibrary({ zh, target, apply, selected }: Props) {
+export function GelLibrary({ zh, target, apply, selected, onClose }: Props) {
   const family = target?.d.gel?.family
   const current = target?.d.gel?.references?.[target.lane]
   const t = (cn: string, en: string) => (zh ? cn : en)
   const [kind, choose] = useState<GelTemplate['family']>(family ?? 'protein')
   const [items, set] = useState(readTemplates)
   const [query, search] = useState('')
-  useEffect(() => {
-    const match = items?.find(item => item.id === selected)
-    if (match) { choose(match.family); search(match.name) }
-  }, [selected])
+  const catalog = gelCatalog(items ?? [])
   const [draft, edit] = useState<GelTemplate>()
   const [failed, fail] = useState(false)
+  useEffect(() => {
+    const match = catalog.find(item => item.id === selected)
+    if (match && items) {
+      choose(match.family)
+      search('')
+      edit(match)
+    }
+  }, [selected])
   const { previewSize, sizePicker } = usePreviewSize(zh, 'templates')
   const unit = kind === 'protein' ? 'kDa' : 'bp'
   const name = kind === 'protein' ? 'Marker' : 'Ladder'
-  const catalog = builtins(kind)
-  const local = new Map((items ?? []).filter((x) => x.family === kind).map((x) => [x.id, x]))
-  const defaults = new Set(catalog.map((x) => x.id))
-  const personal = [...local.values()].filter((x) => !defaults.has(x.id))
-  const all = [...personal, ...catalog.map((x) => local.get(x.id) ?? x)]
+  const local = new Set(items?.map(item => item.id))
+  const all = catalog.filter(item => item.family === kind)
   const entries = query.trim() ? buildSearch(all.map(x=>({
     id:x.id,title:x.name,text:[x.brand,x.version,...x.bands.map(b=>b.value)].join(' '),x,
   })))(query).map(hit=>hit.x) : all
-  const isNew = draft && !defaults.has(draft.id) && !local.has(draft.id)
+  const builtin = draft && builtins(draft.family).some(item => item.id === draft.id)
+  const isNew = draft && !builtin && !local.has(draft.id)
   function close() {
+    onClose?.()
     edit(undefined)
     fail(false)
   }
   async function save(value?: GelTemplate) {
-    if (!items || !draft) return
-    const next = items.filter((x) => x.id !== draft.id)
+    const item = value ?? draft
+    if (!items || !item) return
+    const next = items.filter(x => x.id !== item.id)
     if (value) next.unshift({...value,ownerId:value.ownerId??localOwner.id})
     try {
       await stores.templates.save(next)
@@ -171,41 +180,25 @@ export function GelLibrary({ zh, target, apply, selected }: Props) {
       <div className={target ? s.grid + ' ' + s.importGrid : s.grid} data-size={previewSize}>
         {entries.map((item) => {
           const title = [item.name, item.version].filter(Boolean).join(' · ')
-          const content = (
-            <>
-              <Preview item={item} />
-              <span className={s.templateInfo}>
-                <small title={item.brand}>{item.brand || name}</small>
-                <strong title={title}>{title}</strong>
-                <small>
-                  {item.bands.length}
-                  {t(' 条', ' bands')} · {unit}
-                  {local.has(item.id) ? t(' · 我的', ' · Mine') : ''}
-                </small>
-              </span>
-            </>
-          )
           return (
             <article key={item.id} className={s.templateCard}>
-              {apply ? (
-                <button
-                  type="button"
-                  className={s.card}
-                  onClick={() => apply(item)}
-                  aria-label={t('导入 ', 'Import ') + item.brand + ' ' + title}
-                >
-                  {content}
-                </button>
-              ) : (
-                <div className={s.card}>{content}</div>
-              )}
-              {!target && (
-                <div className={s.actions}>
-                  <Button size="sm" disabled={!items} onClick={() => edit(item)}>
-                    {t('编辑', 'Edit')}
-                  </Button>
-                </div>
-              )}
+              <button type="button" className={s.card} disabled={!items && !apply}
+                onClick={() => apply ? apply(item) : edit(item)}
+                aria-label={(apply ? t('导入 ', 'Import ') : '') + templateTitle(item)}>
+                <Preview item={item} />
+                <span className={s.templateInfo}>
+                  <small title={item.brand}>{item.brand || name}</small>
+                  <strong title={title}>{title}</strong>
+                  <small>
+                    {item.bands.length}
+                    {t(' 条', ' bands')} · {unit}
+                    {local.has(item.id) ? t(' · 我的', ' · Mine') : ''}
+                  </small>
+                </span>
+              </button>
+              {!target && !apply && <div className={s.templateQuote}>
+                <QuoteResource compact zh={zh} kind={name} entity="marker" id={item.id} name={templateTitle(item)} />
+              </div>}
             </article>
           )
         })}
@@ -222,11 +215,13 @@ export function GelLibrary({ zh, target, apply, selected }: Props) {
             )}
             <TemplateForm
               zh={zh}
+              key={draft.id}
               initial={draft}
+              actions={!isNew && <TemplateActions zh={zh} title={templateTitle(draft)}
+                copy={() => edit({ ...draft, id: crypto.randomUUID(), name: draft.name.slice(0, 52) + t(' · 副本', ' · Copy') })}
+                remove={local.has(draft.id) ? () => save() : undefined} reset={builtin} />}
               cancel={close}
               commit={save}
-              builtin={defaults.has(draft.id)}
-              reset={local.has(draft.id) ? () => save() : undefined}
             />
           </div>
         </Dialog>
@@ -238,20 +233,17 @@ export function GelLibrary({ zh, target, apply, selected }: Props) {
 function TemplateForm({
   zh,
   initial,
+  actions,
   cancel,
   commit,
-  reset,
-  builtin,
 }: {
   zh: boolean
   initial: GelTemplate
+  actions: React.ReactNode
   cancel: () => void
   commit: (v: GelTemplate) => void
-  reset?: () => void
-  builtin: boolean
 }) {
   const t = (cn: string, en: string) => (zh ? cn : en)
-  const [confirm, ask] = useState(false)
   const [draft, set] = useState(initial)
   const [text, input] = useState(initial.bands.map((b) => b.value).join(', '))
   const protein = draft.family === 'protein'
@@ -334,38 +326,12 @@ function TemplateForm({
           })}
         </div>
       )}
-      <div className={s.row}>
-        {confirm ? (
-          <>
-            <span>
-              {builtin
-                ? t('恢复内置模板？', 'Reset to original?')
-                : t('删除此模板？', 'Delete this template?')}
-            </span>
-            <div className={s.inline}>
-              <Button onClick={() => ask(false)}>{t('取消', 'Cancel')}</Button>
-              <Button className={s.danger} onClick={reset}>
-                {t('确认', 'Confirm')}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div>
-              {reset && (
-                <Button className={s.danger} onClick={() => ask(true)}>
-                  {builtin ? t('恢复默认', 'Reset') : t('删除模板', 'Delete template')}
-                </Button>
-              )}
-            </div>
-            <div className={s.inline}>
-              <Button onClick={cancel}>{t('取消', 'Cancel')}</Button>
-              <Button variant="primary" disabled={!valid || !item.name} onClick={() => commit(item)}>
-                {t('保存模板', 'Save template')}
-              </Button>
-            </div>
-          </>
-        )}
+      <div className={page.dialogButtons}>
+        {actions}
+        <Button onClick={cancel}>{t('取消', 'Cancel')}</Button>
+        <Button variant="primary" disabled={!valid || !item.name} onClick={() => commit(item)}>
+          {t('保存模板', 'Save template')}
+        </Button>
       </div>
     </>
   )

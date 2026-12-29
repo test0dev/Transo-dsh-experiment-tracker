@@ -451,3 +451,9 @@ export function builtins(family: GelFamily): GelTemplate[] {
     bands: bands.map(([value, highlight]) => ({ value, color: '#468cc1', highlight })),
   }))
 }
+
+// Older releases saved edits under the built-in ID. Keep those overrides visible once.
+export function gelCatalog(items: GelTemplate[]) {
+  const local = new Set(items.map(item => item.id))
+  return [...items, ...[...builtins('protein'), ...builtins('nucleic')].filter(item => !local.has(item.id))]
+}

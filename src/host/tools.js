@@ -1,5 +1,11 @@
+import { resourceLink } from '../data/resourceLink.ts'
 import { outputLimit } from './experimentFiles.js'
 import { designLocation, designKind as kind, designProperties } from './designTools.js'
+function writeResult(result) {
+  if (result.indexed === false) return JSON.stringify(result)
+  return JSON.stringify({ ...result, link: resourceLink(result) })
+}
+
 // Native DSH ToolDefinition objects. Register directly on the owning Cordis scope.
 const readable = [
   'project',
@@ -201,7 +207,7 @@ export function registerTools(tools, service) {
           if (Object.keys(args).some((k) => !allowed.includes(k)) ||
               (updating ? !args.revision || !fields.some((k) => args[k]) : !args.text))
             throw Error('Create SOP with title and text. Update with id, revision and changed SOP fields. Stop on error, never duplicate.')
-          return JSON.stringify(await service.saveProtocol(args, session))
+          return writeResult(await service.saveProtocol(args, session))
         }
         if (args.revision !== undefined) throw Error('revision is for personal SOP updates only')
         const hasPlan = [...planFields, 'protocolId', 'status', 'progress', 'report', 'files', 'output'].some(
@@ -237,7 +243,7 @@ export function registerTools(tools, service) {
             throw Error('Use top-level entity="design", title and design.kind (plate, gel or flow).')
           if (args.code || args.date || args.start || args.end || args.text || (!args.title && !args.design))
             throw Error('Use title and design fields only.')
-          return JSON.stringify(service.saveDesign(action, args, session))
+          return writeResult(service.saveDesign(action, args, session))
         }
         if (
           args.design ||
@@ -263,7 +269,7 @@ export function registerTools(tools, service) {
         const input = action === 'append_log' ? { ...args, entity: 'experiment' } : { ...args }
         if (action === 'append_log' && !input.requestId && exec?.callId)
           input.requestId = JSON.stringify([session?.id, exec.callId])
-        return JSON.stringify(await service.mutate(action, input, session))
+        return writeResult(await service.mutate(action, input, session))
       },
     })
   }

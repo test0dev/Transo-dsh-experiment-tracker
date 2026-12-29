@@ -279,22 +279,14 @@
   padding: 4px 0;
   font-size: 12px;
 }
+.chapterMenu {display: none}
 @container (max-width:950px) {
   .detail {
     grid-template-columns: minmax(0, 1fr) 200px;
     gap: 16px;
   }
-  .detail nav {
-    grid-column: 1/-1;
-    position: static;
-    display: flex;
-    overflow: auto;
-  }
-  .detail nav button {
-    flex: none;
-    width: auto;
-    white-space: nowrap;
-  }
+  .detail nav {display: none}
+  .chapterMenu {display: block}
 }
 @container (max-width:660px) {
   .detail {
@@ -306,9 +298,6 @@
   }
   .detail aside img {
     max-width: 280px;
-  }
-  .detail nav {
-    margin-bottom: 12px;
   }
   .bar {
     max-width: 100%;
@@ -352,14 +341,14 @@
 .split {
   display: inline-flex;
   align-items: stretch;
-  border: 1px solid var(--edge);
+  box-shadow: inset 0 0 0 1px var(--edge);
   border-radius: var(--dsw-radius-md, 8px);
 }
-.split > button:first-child {
+.split > button:first-child:not([aria-haspopup]) {
   border-radius: 7px 0 0 7px;
   padding-inline: 14px;
 }
-.split button[aria-haspopup] {
+.split button[aria-haspopup]:not(:first-child) {
   border-left: 1px solid var(--edge);
   border-radius: 0 7px 7px 0;
   padding-inline: 8px;
@@ -476,8 +465,10 @@
 
 .previewSwitch {
   display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
   margin-bottom: 16px;
-  overflow-x: auto;
 }
 .titleRow {
   display: flex;

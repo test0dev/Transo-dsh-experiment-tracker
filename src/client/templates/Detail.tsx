@@ -1,3 +1,5 @@
+import { TemplateActions } from './TemplateActions.tsx'
+import { QuoteResource } from '../QuoteResource.tsx'
 import { CodeField } from '../CodeField.tsx'
 import { codeError, designTitle } from '../../data/designCode.ts'
 import { useState, useLayoutEffect, useRef, useMemo, type ReactNode } from 'react'
@@ -155,7 +157,6 @@ export function Detail({
 
   const [format, view] = useState('body')
   const [menuOpen, toggleMenu] = useState(false)
-  const [deleting, askDelete] = useState(false)
   const [discard, confirm] = useState(false)
   const anchors = useRef<(HTMLElement | null)[]>([])
   const [library, refresh] = useState<ReturnType<typeof load>>()
@@ -170,6 +171,11 @@ export function Detail({
   const { figures, status } = useMemo(() => resolveDesigns(b, designs, zh), [b, designs, zh])
   const version = doc ? 'r' + doc.revision : hit ? 'v1.0' : 'draft'
   const names = sectionNames(zh)
+  const chapters = names.map((name, i) => ({ id: String(i), label: String(i).padStart(2, '0') + '　' + name }))
+  function jump(id: string) {
+    toggleMenu(false)
+    anchors.current[Number(id)]?.scrollIntoView({ block: 'start' })
+  }
   function startEdit() {
     view('body')
     write(body)
@@ -395,68 +401,32 @@ export function Detail({
             editActions(t('保存模板', 'Save template'))
           ) : (
             <>
-              {doc && (
-                <div className={s.split}>
-                  <Button disabled={busy} onClick={doc.archived ? archive : startEdit}>
-                    {doc.archived ? t('恢复', 'Restore') : t('编辑', 'Edit')}
-                  </Button>
-                  <Menu
-                    listClassName={s.actionsMenu}
-                    compact
-                    portal
-                    align="end"
-                    open={menuOpen}
-                    onClose={() => toggleMenu(false)}
-                    items={[
-                      ...(doc.archived ? [] : [{ id: 'archive', label: t('归档', 'Archive') }]),
-                      { id: 'delete', label: t('删除', 'Delete'), danger: true },
-                    ]}
-                    onSelect={(action) => {
-                      toggleMenu(false)
-                      if (action === 'archive') archive()
-                      if (action === 'delete') askDelete(true)
-                    }}
-                    anchor={
-                      <Button
-                        disabled={busy}
-                        aria-label={t('更多模板操作', 'More template actions')}
-                        aria-haspopup="menu"
-                        aria-expanded={menuOpen}
-                        onClick={() => toggleMenu(!menuOpen)}
-                      >
-                        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
-                          <path
-                            d="m4 6 4 4 4-4"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </Button>
-                    }
-                  />
-                </div>
-              )}
-              <Button variant="primary" disabled={busy} onClick={() => copy(b)}>
-                {t('复制为个人模板', 'Copy to personal')}
-              </Button>
+              <TemplateActions zh={zh} title={body.title} busy={busy} archived={doc?.archived}
+                edit={doc && (doc.archived ? archive : startEdit)} copy={() => copy(b)}
+                archive={doc && archive} remove={doc && (() => remove(doc))} />
+              {doc && !doc.archived && <QuoteResource primary zh={zh} kind="SOP" entity="protocol"
+                id={doc.id} name={b.title} code={b.code} revision={doc.revision} />}
+              {hit && <QuoteResource primary zh={zh} kind={t('公共模板', 'Template')} entity="protocol"
+                id={hit.project.id} code={b.code} name={[b.title, hit.method.name, source?.title].filter(Boolean).join(' · ')} />}
             </>
           )}
         </div>
       </div>
       <div className={s.detail}>
         <nav>
-          {names.map((n, i) => (
-            <button key={i} onClick={() => anchors.current[i]?.scrollIntoView({ block: 'start' })}>
-              {String(i).padStart(2, '0')}　{n}
-            </button>
+          {chapters.map(({ id, label }) => (
+            <button key={id} onClick={() => jump(id)}>{label}</button>
           ))}
         </nav>
         <article>
           <header className={s.docHeader}>
             <div className={s.previewSwitch}>
+              <div className={s.chapterMenu}>
+                <Menu open={menuOpen} onClose={() => toggleMenu(false)} items={chapters}
+                  onSelect={jump} compact portal listClassName={s.actionsMenu}
+                  anchor={<Button variant="outline" aria-haspopup="menu" aria-expanded={menuOpen}
+                    onClick={() => toggleMenu(!menuOpen)}>{t('目录', 'Contents')} ▾</Button>} />
+              </div>
               <Segments
                 label={t('内容预览', 'Content preview')}
                 value={format}
@@ -555,35 +525,6 @@ export function Detail({
           {refs}
         </aside>
       </div>
-      {deleting && doc && (
-        <Dialog
-          title={t('删除个人模板？', 'Delete personal template?')}
-          zh={zh}
-          close={() => askDelete(false)}
-        >
-          <p>
-            {t(
-              '将永久删除「' + body.title + '」，此操作无法撤销。',
-              'Permanently delete “' + body.title + '”? This cannot be undone.',
-            )}
-          </p>
-          <div className={s.bar}>
-            <Button disabled={busy} onClick={() => askDelete(false)}>
-              {t('取消', 'Cancel')}
-            </Button>
-            <Button
-              disabled={busy}
-              className={s.error}
-              onClick={() => {
-                askDelete(false)
-                remove(doc)
-              }}
-            >
-              {t('确认删除', 'Confirm deletion')}
-            </Button>
-          </div>
-        </Dialog>
-      )}
       {discard && (
         <Dialog
           title={t('放弃未保存的修改？', 'Discard unsaved changes?')}

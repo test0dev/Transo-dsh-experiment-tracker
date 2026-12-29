@@ -30,6 +30,7 @@ type Selection = {
 export function Templates({ zh, hidden, destination }: { destination?: import('../../data/database.ts').SearchHit; zh: boolean; hidden: boolean }) {
   const t = (cn: string, en: string) => (zh ? cn : en)
   const [tab, select] = useState(0)
+  const [marker, showMarker] = useState<string>()
   const [library, set] = useState<Library>()
   const [error, fail] = useState('')
   const [busy, lock] = useState(false)
@@ -42,15 +43,38 @@ export function Templates({ zh, hidden, destination }: { destination?: import('.
   const [selection, open] = useState<Selection>()
   const [branches, choose] = useState<Hit[]>()
   const { previewSize, sizePicker } = usePreviewSize(zh, 'templates')
+  const target = hidden ? undefined : destination
   useEffect(() => {
+    if (hidden) return
+    if (target?.entity === 'marker') {
+      select(1)
+      showMarker(target.id)
+    }
     const ctrl = new AbortController()
     request<Library>(undefined, ctrl.signal)
-      .then(set)
+      .then(library => {
+        if (ctrl.signal.aborted) return
+        set(library)
+        if (target?.entity !== 'protocol') return
+        select(0)
+        if (selection?.edit) {
+          fail('editing')
+          return
+        }
+        const entry = entries(library, { query: '', domain: '', origin: '', starred: false }, zh)
+          .find(item => item.id === target.id)
+        if (entry) {
+          fail('')
+          choose(undefined)
+          open(undefined)
+          showEntry(entry)
+        }
+      })
       .catch(() => {
         if (!ctrl.signal.aborted) fail('load')
       })
     return () => ctrl.abort()
-  }, [retry,hidden])
+  }, [retry,hidden,target])
   async function run(action: () => Promise<void>) {
     if (busy) return
     lock(true)
@@ -73,19 +97,6 @@ export function Templates({ zh, hidden, destination }: { destination?: import('.
     else if (entry.hits?.length === 1) show(entry.hits[0]!)
     else choose(entry.hits)
   }
-  useEffect(() => {
-    if (destination?.entity === 'marker') select(1)
-    if (destination?.entity !== 'protocol' || !library) return
-    const entry = entries(library, { query: '', domain: '', origin: '', starred: false }, zh)
-      .find(item => item.id === destination.id)
-    if (entry) {
-      select(0)
-      choose(undefined)
-      open(undefined)
-      showEntry(entry)
-    }
-    // Only navigate on a new search selection or the initial library load.
-  }, [destination, !!library])
   function favorite(id: string) {
     const active = !!library?.favorites.includes(id)
     return (
@@ -153,6 +164,7 @@ export function Templates({ zh, hidden, destination }: { destination?: import('.
     open({ id: '', previous, body: { ...body, code: generate() }, edit: true })
   }
   const message =
+    error === 'editing' ? t('请先保存或取消当前编辑，再打开 SOP 链接。', 'Save or cancel the current edit before opening the SOP link.') :
     error === '422'
       ? t('模板编号已被占用，请更换编号。', 'Template code in use. Choose another code.')
       : error === '409'
@@ -350,7 +362,7 @@ export function Templates({ zh, hidden, destination }: { destination?: import('.
           )}
         </div>
         <div className={design.root} hidden={tab !== 1}>
-          <GelLibrary zh={zh} selected={destination?.entity === 'marker' ? destination.id : undefined} />
+          <GelLibrary zh={zh} selected={marker} onClose={() => showMarker(undefined)} />
         </div>
       </Tabs>
     </ModulePage>

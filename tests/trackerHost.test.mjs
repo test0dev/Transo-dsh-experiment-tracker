@@ -1,3 +1,4 @@
+import { parseResourceLink } from '../src/data/resourceLink.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
@@ -178,7 +179,11 @@ test('native tool actions and UI share committed data, invalidation, logs and se
     projectId: p.id,
     title: 'Microscopy',
   })
-  await call('append_log', { id: e.id, text: '交接记录' })
+  const logged = await call('append_log', { id: e.id, text: '交接记录' })
+  assert.equal(logged.link, e.link)
+  for (const record of [p, e]) {
+    assert.equal((await searchLocal('', parseResourceLink(record.link)))[0].id, record.id)
+  }
   assert.equal(await refreshAfterTool(), true)
   assert.equal(JSON.parse(records().get(keys.experimentPrefix + e.id)).logs[0].text, '交接记录')
   assert.equal((await searchLocal('交接'))[0].id, e.id)
@@ -672,4 +677,39 @@ test('API / missing managed file is rejected without losing the existing record'
   const { patch, saved, reload } = await apiExperiment(t)
   await assert.rejects(patch({ files: ['experiments/ZZZZ-0001/raw/not-there.csv'] }))
   assert.deepEqual(await reload(), saved)
+})
+
+
+test('chat links resolve only the requested record and follow SOP revisions', async (t) => {
+  const { call } = setup(t)
+  const sop = await call('create', { entity: 'protocol', title: 'Review', text: 'Review' })
+  const target = parseResourceLink(sop.link)
+  assert.deepEqual(target, { entity: 'protocol', id: sop.id })
+  const [saved] = await searchLocal('', target)
+  assert.equal(saved.id, sop.id)
+  const updated = await call('update', { ...target, title: 'Revised', revision: 1 })
+  assert.equal(updated.link, sop.link)
+  assert.equal((await searchLocal('', { ...target, id: saved.code }))[0].title, 'Revised')
+  assert.deepEqual(await searchLocal('', { ...target, id: 'unknown' }), [])
+  assert.deepEqual(await searchLocal('', { ...target, entity: 'design' }), [])
+  for (const href of ['https://protocol/test','transo-lab://protocol/%ZZ','transo-lab://design/a%2Fb','transo-lab://protocol/id?edit=true']) {
+    assert.equal(parseResourceLink(href), undefined)
+  }
+})
+
+test('Marker and Ladder links resolve built-ins without persisting or duplicating personal overrides', async (t) => {
+  const { call } = setup(t)
+  const marker = builtins('protein')[0]
+  const ladder = builtins('nucleic')[0]
+  const custom = { ...marker, name: 'Personal marker', ownerId }
+  await initialize(legacy({ [keys.templateKey]: JSON.stringify([custom]) }))
+  for (const item of [custom, ladder]) {
+    const target = { entity: 'marker', id: item.id }
+    const [hit] = await searchLocal('', target)
+    assert.equal(hit.title, item.name)
+    assert.equal((await call('get', target)).name, item.name)
+  }
+  const { items } = await call('list', { entity: 'marker' })
+  assert.equal(items.filter(x => x.id === marker.id).length, 1)
+  assert.deepEqual(JSON.parse(stores.templates.raw()), [custom])
 })

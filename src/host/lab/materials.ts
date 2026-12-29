@@ -21,6 +21,7 @@ export type {
 import { matchText, page, sortByUpdated, type Ctx, type Page } from './context.ts'
 import { badState, conflict, invalid, notFound } from './errors.ts'
 import { coerceFields, loadCustomFields } from './fields.ts'
+import { assertPositionFree, loadNodes, pathOf, requirePosition, storageOccupancy } from './storage-tree.ts'
 import { stamp, touch } from './store.ts'
 
 const EPS = 1e-9
@@ -72,6 +73,27 @@ function parseUnits(raw: unknown, baseUnit: string): UnitDef[] {
   })
 }
 
+async function setLocation(ctx: Ctx, row: Material | Batch, input: Pick<MaterialInput, 'locationId' | 'location'>) {
+  const { locationId, location } = input
+  if (locationId === undefined && location === undefined) return
+  if (locationId) {
+    const nodes = await loadNodes(ctx.store)
+    requirePosition(nodes, locationId)
+    row.locationId = locationId
+    row.locationText = pathOf(nodes, locationId)
+  } else {
+    delete row.locationId
+    if (location) row.locationText = location
+    else delete row.locationText
+  }
+}
+
+async function checkBatchSpace(ctx: Ctx, batch: Batch) {
+  if (!batch.locationId || batch.status !== 'active') return
+  const occupied = await storageOccupancy(ctx.store, batch.id)
+  assertPositionFree(await loadNodes(ctx.store), batch.locationId, occupied.get(batch.locationId) ?? 0)
+}
+
 export interface MaterialInput {
   code: string
   name: string
@@ -82,6 +104,8 @@ export interface MaterialInput {
   minStock?: number | undefined
   shelfLifeDays?: number | undefined
   supplier?: string | undefined
+  locationId?: string | undefined
+  location?: string | undefined
   fields?: Record<string, unknown> | undefined
   note?: string | undefined
 }
@@ -109,6 +133,7 @@ export async function createMaterial(ctx: Ctx, input: MaterialInput): Promise<Ma
       ...(input.supplier !== undefined ? { supplier: input.supplier } : {}),
       ...(input.note !== undefined ? { note: input.note } : {}),
     })
+    await setLocation(ctx, m, input)
     await ctx.store.put('materials', m)
     await ctx.store.appendEvent({
       entity: 'material',
@@ -135,6 +160,7 @@ export async function updateMaterial(
     if (patch.minStock !== undefined) m.minStock = patch.minStock
     if (patch.shelfLifeDays !== undefined) m.shelfLifeDays = patch.shelfLifeDays
     if (patch.supplier !== undefined) m.supplier = patch.supplier
+    await setLocation(ctx, m, patch)
     if (patch.note !== undefined) m.note = patch.note
     if (patch.status !== undefined) m.status = patch.status
     if (patch.fields !== undefined)
@@ -153,6 +179,7 @@ export async function updateMaterial(
 export interface MaterialRow extends Material {
   stock: number
   batchCount: number
+  locations: string[]
   nextExpiry?: string
   low: boolean
 }
@@ -185,6 +212,7 @@ export async function listMaterials(
         ...m,
         stock,
         batchCount: live.length,
+        locations: [...new Set(live.flatMap(b => b.locationText ? [b.locationText] : []))],
         ...(exp !== undefined ? { nextExpiry: exp } : {}),
         low: m.minStock > 0 && stock < m.minStock,
       }
@@ -195,7 +223,7 @@ export async function listMaterials(
         (f.critical === undefined || r.critical === f.critical) &&
         (f.status === undefined || r.status === f.status) &&
         (f.lowOnly !== true || r.low) &&
-        matchText(f.q, r.id, r.code, r.name, r.category, r.supplier, r.fields),
+        matchText(f.q, r.id, r.code, r.name, r.category, r.supplier, r.locationText, r.locations, r.fields),
     )
   return page(sortByUpdated(rows), f.limit, f.offset)
 }
@@ -243,6 +271,7 @@ async function writeTx(
   },
 ): Promise<StockTx> {
   const cfg = await loadCustomFields(ctx.store)
+  const wasActive = batch.status === 'active'
   batch.qty = round(batch.qty + qtyBase)
   if (batch.qty < -EPS) return badState(`insufficient stock in ${batch.id}`)
   if (batch.qty <= EPS) {
@@ -251,6 +280,7 @@ async function writeTx(
   } else if (batch.status !== 'active') {
     batch.status = 'active'
   }
+  if (!wasActive || type === 'receive') await checkBatchSpace(ctx, batch)
   const id = await ctx.store.newId('TX', 6)
   const tx: StockTx = stamp(ctx.operator, {
     id,
@@ -288,6 +318,7 @@ export interface ReceiveInput {
   supplier?: string | undefined
   mfgDate?: string | undefined
   expiry?: string | undefined
+  locationId?: string | undefined
   location?: string | undefined
   barcode?: string | undefined
   fields?: Record<string, unknown> | undefined
@@ -336,14 +367,15 @@ export async function receive(
             : {}),
         ...(input.mfgDate !== undefined ? { mfgDate: input.mfgDate } : {}),
         ...(expiry !== undefined ? { expiry } : {}),
-        ...(input.location !== undefined ? { locationText: input.location } : {}),
+        ...(m.locationId ? { locationId: m.locationId } : {}),
+        ...(m.locationText ? { locationText: m.locationText } : {}),
       })
     } else {
       if (input.fields !== undefined)
         batch.fields = coerceFields((await loadCustomFields(ctx.store)).batch, input.fields, batch.fields)
       if (input.expiry !== undefined) batch.expiry = input.expiry
-      if (input.location !== undefined) batch.locationText = input.location
     }
+    await setLocation(ctx, batch, input)
     batch.initialQty = round(batch.initialQty + base)
     const tx = await writeTx(ctx, batch, m, 'receive', base, input.unit ?? m.baseUnit, input.qty, {
       projectId: input.project,
@@ -360,6 +392,7 @@ export async function updateBatch(
   idOrBarcode: string,
   patch: {
     expiry?: string | undefined
+    locationId?: string | undefined
     location?: string | undefined
     supplier?: string | undefined
     fields?: Record<string, unknown> | undefined
@@ -368,7 +401,8 @@ export async function updateBatch(
   return ctx.store.tx(async () => {
     const b = await getBatch(ctx, idOrBarcode)
     if (patch.expiry !== undefined) b.expiry = patch.expiry
-    if (patch.location !== undefined) b.locationText = patch.location
+    await setLocation(ctx, b, patch)
+    await checkBatchSpace(ctx, b)
     if (patch.supplier !== undefined) b.supplier = patch.supplier
     if (patch.fields !== undefined)
       b.fields = coerceFields((await loadCustomFields(ctx.store)).batch, patch.fields, b.fields)

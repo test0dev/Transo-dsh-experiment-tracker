@@ -1,14 +1,15 @@
+import { QuoteResource } from './QuoteResource.tsx'
 import { logSummary } from './logSummary.ts'
 import { recordSummary } from './RecordMarkdown.tsx'
 import {sync as syncTimers} from './timerService.ts'
 import {forgetFiles} from './directory.ts'
 import {CreateExperiment} from './CreateExperiment.tsx'
-import type {SearchHit} from '../data/database.ts'
-import {RelatedResults,TodaySearch} from './RelatedResults.tsx'
+import type {LabLink} from '../data/resourceLink.ts'
+import {refreshAfterTool,searchLocal,type SearchHit} from '../data/database.ts'
+import {RelatedResults,TodaySearch,targets} from './RelatedResults.tsx'
 import {CreateProjectDialog} from './CreateProjectDialog.tsx'
 import {readTracker,commitProject,commitExperiment} from './trackerData.ts'
-import {refreshAfterTool} from '../data/database.ts'
-import {buildSearch,experimentText,projectText} from '../data/search.ts'
+import {buildSearch,experimentText,projectText,normalizeExperimentCode} from '../data/search.ts'
 import {Care} from './Care.tsx'
 import {LabWorkspace} from './LabWorkspace.tsx'
 import {preferences} from './preferences.ts'
@@ -51,8 +52,10 @@ function ProjectSummary({rows,zh}:{rows:Experiment[],zh:boolean}){
 }
 
 let returnTo:{project:string,file:string,experiment?:string}|undefined
-export function Tracker({zh,actions,target:request,consumed}:{zh:boolean,actions:FileActions,target?:DesignTarget,consumed:()=>void}){
-  const [restore]=useState(returnTo)
+export function Tracker({zh,actions,target:request,consumed,visible}:{visible?:boolean,zh:boolean,actions:FileActions,target?:DesignTarget|LabLink,consumed:()=>void}){
+  // Docked tabs retain their own file selection while the Markdown editor is open.
+  const standalone=visible===undefined
+  const [restore]=useState(standalone?returnTo:undefined)
   useLayoutEffect(()=>{returnTo=undefined},[])
   const t=(cn:string,en:string)=>zh?cn:en
   const labels=experimentLabels(zh)
@@ -60,22 +63,23 @@ export function Tracker({zh,actions,target:request,consumed}:{zh:boolean,actions
   const [toolRevision,refresh]=useState(0)
   const [data,setData]=useState(()=>readTracker())
   useEffect(()=>{
+    if(visible===false)return
     let active=true
-    async function check(){
+    async function check(first=false){
       try{
-        if(await refreshAfterTool() && active){
+        if((await refreshAfterTool() || first) && active){
           setData(previous=>readTracker(previous))
           refresh(v=>v+1)
         }
       }catch{/* Retry on the next check. */}
     }
-    void check()
+    void check(true)
     const checkVisible=()=>{if(!document.hidden)void check()}
     const timer=window.setInterval(checkVisible,3000)
     document.addEventListener('visibilitychange',checkVisible)
-    window.addEventListener('focus',check)
-    return ()=>{active=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',checkVisible);window.removeEventListener('focus',check)}
-  },[module])
+    window.addEventListener('focus',checkVisible)
+    return ()=>{active=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',checkVisible);window.removeEventListener('focus',checkVisible)}
+  },[visible])
   const [deletionNotice,notice]=useState('')
   const [workspaceError,warnWorkspace]=useState(false)
   const [storageError,failStorage]=useState(false)
@@ -188,18 +192,44 @@ export function Tracker({zh,actions,target:request,consumed}:{zh:boolean,actions
     setModule(next)
   }
   const [designTarget,setDesignTarget]=useState<DesignTarget>()
+  const [linkError,setLinkError]=useState(false)
   useLayoutEffect(()=>{
     if(!request)return
-    selectModule('designs')
-    setDesignTarget(request)
-    consumed()
+    setLinkError(false)
+    if('path' in request){
+      selectModule('designs')
+      setDesignTarget(request)
+      consumed()
+      return
+    }
+    let cancelled=false
+    async function follow(link:LabLink){
+      try{
+        const matches=await searchLocal('',link)
+        const code=normalizeExperimentCode(link.id.toUpperCase())
+        const hit=matches.find(row=>row.entity===link.entity && (row.id===link.id || row.code===code))
+        if(!hit)throw Error('missing')
+        await refreshAfterTool()
+        if(cancelled)return
+        const latest=readTracker(data)
+        setData(latest)
+        refresh(v=>v+1)
+        openResult(targets[hit.entity]![0],hit,latest.experiments)
+      }catch{
+        if(!cancelled)setLinkError(true)
+      }finally{
+        if(!cancelled)consumed()
+      }
+    }
+    void follow(request)
+    return ()=>{cancelled=true}
   },[request])
-  function openResult(target:ModuleId,hit:SearchHit){
+  function openResult(target:ModuleId,hit:SearchHit,rows=experiments){
     selectModule(target)
     jump(hit)
     if(hit.entity==='project')navigate(hit.id)
     if(hit.entity==='experiment'){
-      const e=experiments.find(item=>item.id===hit.id)
+      const e=rows.find(item=>item.id===hit.id)
       if(e){open(e);setSource(false)}
     }
     if(hit.entity==='appointment'){
@@ -230,7 +260,8 @@ export function Tracker({zh,actions,target:request,consumed}:{zh:boolean,actions
   }
   return <div className={css.shell}>
     <ModuleNav zh={zh} active={module} select={selectModule}/>
-    <TimerAlerts zh={zh}/>
+    {visible!==false&&<TimerAlerts zh={zh}/>}
+    {linkError&&<small role="alert">{t('无法打开该资源，请检查记录是否仍存在。','Cannot open this resource. Check that it still exists.')} <button onClick={()=>setLinkError(false)}>×</button></small>}
     {storageError&&<small role="alert">{t('保存失败，请重试。','Could not save. Please retry.')}</small>}
     {visitedDesigns&&<Designs target={designTarget} revision={toolRevision} projects={projects} experiments={experiments} files={actions} selected={destination?.entity==='design'?destination.id:undefined} zh={zh} hidden={module!=='designs'}/>}
     {visitedTemplates&&<Templates destination={destination} zh={zh} hidden={module!=='templates'}/>}
@@ -252,6 +283,7 @@ export function Tracker({zh,actions,target:request,consumed}:{zh:boolean,actions
             {!project&&demoNotice}
           </div>
           {project&&<div className={css.projectActions}>
+            {!project.path.startsWith('examples/')&&<QuoteResource zh={zh} kind={t('项目','Project')} entity="project" id={project.id} name={project.name} code={project.code}/>}
             {project.workspaceId&&<Button size="sm" variant="outline" onClick={async()=>{
               warnWorkspace(false)
               try{await actions.openWorkspace(project.workspaceId!)}catch{warnWorkspace(true)}
@@ -333,7 +365,7 @@ export function Tracker({zh,actions,target:request,consumed}:{zh:boolean,actions
         </div>
         {!rows.length?<p className={css.empty}>{t('当前项目暂无实验。','No experiments in this project.')}</p>
           :!filtered.length?empty:<Gantt rows={filtered} all={rows} query={query} open={e=>open(e,query)} labels={labels} zh={zh}/>}
-        </>:projectTab===1?<ProjectFiles actions={actions} beforeEdit={file=>{returnTo=file?{project:pid,file}:undefined}} key={pid} project={project} initial={initialFile} onSelect={setInitialFile} zh={zh} rows={rows}/>
+        </>:projectTab===1?<ProjectFiles actions={actions} beforeEdit={file=>{returnTo=standalone&&file?{project:pid,file}:undefined}} key={pid} project={project} initial={initialFile} onSelect={setInitialFile} zh={zh} rows={rows}/>
           :<Outcomes project={project} rows={rows} zh={zh} edit={()=>setEditingProject(true)}
             openFile={name=>{setInitialFile(name);setProjectTab(1)}}
             openEvidence={e=>navigate(pid,e,e.report?3:1)}/>}
@@ -349,7 +381,7 @@ export function Tracker({zh,actions,target:request,consumed}:{zh:boolean,actions
               (result.count?t(`，已将 ${result.count} 个文件移入回收目录`,` · Moved ${result.count} files to recovery folders`)+' · '+result.folders.join(' · '):t('，未移动文件。',' · No files moved.'))+
               (result.skipped?t(`。已跳过 ${result.skipped} 个共用、缺失或无法安全确认的文件。`,` · Skipped ${result.skipped} shared, missing or unverified files.`):''))
           }} timers={<Timers {...moduleProps} initial={eid}/>} key={eid} {...{current,change,labels,t,target,actions,zh,project}}
-            beforeEdit={file=>{returnTo=file?{project:pid,experiment:eid,file}:undefined}}/>
+            beforeEdit={file=>{returnTo=standalone&&file?{project:pid,experiment:eid,file}:undefined}}/>
         </>}
     </ModulePage>
   </div>

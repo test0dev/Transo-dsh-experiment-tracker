@@ -124,3 +124,40 @@ test('position capacity and bulk actions', async () => {
     await cleanup()
   }
 })
+
+test('sample and stock share positions, paths and capacity without reserving defaults', async () => {
+  const { ctx, cleanup } = tempLab()
+  try {
+    const [p1, p2] = await seedTree(ctx)
+    const tree = async () => (await call(ctx, 'storage.tree')).tree[0].children[0].children[0]
+    const { id } = await call(ctx, 'materials.create', {
+      code: 'DEMO-BOX', name: 'Demo box', baseUnit: 'pcs', locationId: p1,
+    })
+    assert.equal((await tree()).children[0].occupied, 0)
+    assert.equal((await callErr(ctx, 'storage.remove', { id: p1 })).code, 'conflict')
+    await callErr(ctx, 'materials.update', { id, locationId: (await tree()).id })
+    const receive = { material: id, lotNo: 'demo', qty: 10 }
+    const { batch } = await call(ctx, 'batches.receive', receive)
+    assert.equal(batch.locationId, p1)
+    await call(ctx, 'batches.receive', receive)
+    assert.equal((await tree()).children[0].occupied, 1)
+    assert.equal((await callErr(ctx, 'samples.create', { name: 'Box', location: p1 })).code, 'conflict')
+    await call(ctx, 'storage.update', { id: (await tree()).id, name: 'Renamed' })
+    const detail = await call(ctx, 'materials.get', { id })
+    assert.match(detail.material.locationText, /Renamed \/ P1$/)
+    assert.equal(detail.batches[0].locationText, detail.material.locationText)
+    await call(ctx, 'batches.update', { id: batch.id, locationId: p2 })
+    await call(ctx, 'samples.create', { name: 'Box', location: p1 })
+    assert.equal((await callErr(ctx, 'batches.update', { id: batch.id, locationId: p1 })).code, 'conflict')
+    assert.equal((await callErr(ctx, 'batches.receive', { ...receive, lotNo: 'other' })).code, 'conflict')
+    await call(ctx, 'stock.issue', { batch: batch.id, qty: 20 })
+    assert.equal((await tree()).children[1].occupied, 0)
+    await call(ctx, 'samples.create', { name: 'Box 2', location: p2 })
+    assert.equal((await callErr(ctx, 'stock.return', { batch: batch.id, qty: 1 })).code, 'conflict')
+    await call(ctx, 'materials.update', { id, locationId: '' })
+    assert.equal((await call(ctx, 'materials.get', { id })).material.locationText, undefined)
+    assert.equal((await call(ctx, 'doctor')).ok, true)
+  } finally {
+    await cleanup()
+  }
+})

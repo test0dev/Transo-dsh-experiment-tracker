@@ -3,6 +3,8 @@ name: experiment-tracker
 description: Transo 实验室管理入口。用户要在本机查询或维护项目、实验、实验日志、方案、样本、物料、设备、饲养培养或待办时使用。孔板、电泳、流式设计直接使用 experiment-design。
 ---
 
+用户从侧栏引用的 transo-lab://类型/ID 指向实验管理中的记录。引用仅提供上下文，按用户明确要求操作。需要读取时用 experiment_get 的 entity 和 id 精确定位，不按同名记录猜测，不作为网址或文件打开。引用版本与当前版本不一致时，先说明差异再确认写入。
+
 项目、实验、个人 SOP 和设计可用业务编号或原始 ID 查询、更新和关联。按对象类型使用编号，查询失败时停止，不换 ID 重试。
 
 先调用 experiment_context 核对会话工作区、项目、操作人和支持的操作。根据需要使用 experiment_search、experiment_list、experiment_get 查询。示例数据和公共设计不能用来推断当前项目。独立设计若无明确项目归属，使用 experiment_create 保存到当前工作区 tmp/，不复制到公共库，不提权。其余未绑定或目标不一致的项目操作请用户确认项目或切换工作区。
@@ -24,3 +26,8 @@ description: Transo 实验室管理入口。用户要在本机查询或维护项
 - 修改模板不会改变实验快照。仅在明确要求切换时给指定实验传 protocolId 重新绑定，已执行实验保留当时版本。
 - 先建立无读数的关联设计，保留布局。执行后用 experiment_update(entity="experiment", id, output={folder:"raw",name:"数据.csv",text:"..."}) 保存原始文件。分析文件用 analysis，文件名不可带目录。模拟记录注明假设和推导，不得冒充实测。
 - 用 experiment_update(entity="design",id,design) 补录结构化读数，不重复创建设计。后续实验通过 files 数组追加同一项目的前序文件相对路径。报告用 report，状态 status 依次为 0 方案、1 执行、2 报告、3 完成、4 终止，progress 为 0 到 100。用 experiment_append_log 留痕，最后回读核对。
+
+## 会话交付
+- 使用实验室资源后，按实际发生的操作简要列出「查阅」「新增」「修改」及关键内容。只读时说明未改动，部分失败时区分已保存与未完成，禁止将计划写成完成结果。
+- 每个新增或修改的资源都用工具返回的 link 做 Markdown 链接，显示名称和业务编号，同一资源合并说明。日志链接到所属实验。SOP 链接到个人模板，标注版本和本次修订要点，不能用实验的 sop.md 快照替代。
+- 查阅的主要依据也给链接。没有 link 时，用已核实的 entity 和 id 组成 [名称](transo-lab://entity/id)，替换实际值，优先使用稳定 ID。例 [打开 SOP PR0007](transo-lab://protocol/PR0007)。不猜编号，不为补链接重复调用工具。工作区文件使用真实文件链接，临时设计只链接文件。

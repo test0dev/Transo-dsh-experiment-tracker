@@ -3,7 +3,7 @@ import { searchLocal, type SearchHit } from '../data/database.ts'
 import type { ModuleId } from './ModuleNav.tsx'
 import css from './page.module.css'
 
-const targets: Record<string, [ModuleId, string, string]> = {
+export const targets: Record<string, [ModuleId, string, string]> = {
   experiment: ['projects', '实验', 'Experiment'],
   sample: ['resources', '样本', 'Sample'],
   equipment: ['resources', '设备', 'Equipment'],
