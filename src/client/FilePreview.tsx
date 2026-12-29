@@ -1,3 +1,4 @@
+import {projectFile} from '../data/database.ts'
 import {IconInfoOutlineRegular,Tooltip} from '@deepseek-ai/dsh-client-ui-primitives'
 import { RecordMarkdown } from './RecordMarkdown.tsx'
 import {fingerprint} from './fingerprint.ts'
@@ -74,16 +75,22 @@ function PreviewBody({entry,zh,blob,document}:{entry:Entry,blob:Blob,zh:boolean,
   return <pre>{content}</pre>
 }
 
-export function FilePreview({entry,project,zh,children,document}:{entry:Entry,project:string,zh:boolean,children?:React.ReactNode,document?:boolean}){
+function bytes(n:number){
+  const i=Math.min(4,Math.floor(Math.log(Math.max(1,n))/Math.log(1024)))
+  return Number((n/1024**i).toFixed(1))+' '+['B','KB','MB','GB','TB'][i]
+}
+
+export function FilePreview({entry,project,zh,children,document,infoOpen}:{entry:Entry,infoOpen:boolean,project:string,zh:boolean,children?:React.ReactNode,document?:boolean}){
   const t=(cn:string,en:string)=>zh?cn:en
   const [loaded,set]=useState<{entry:Entry,blob:Blob}>()
-  const [digest,show]=useState<{entry:Entry,hash:string}>()
+  const [digest,show]=useState<{entry:Entry,hash:string|null}>()
   const [failed,fail]=useState<Entry>()
   useEffect(()=>{
     const controller=new AbortController()
     const {signal}=controller
     async function read(){
       let blob:Blob|undefined=entry.file
+      if(!blob && entry.projectId)blob=await projectFile(entry.projectId,entry.path,signal)
       if(!blob){
         const params=new URLSearchParams({project,file:entry.path})
         const response=await fetch('/api/transo-experiment-tracker/example?'+params,{signal})
@@ -93,23 +100,32 @@ export function FilePreview({entry,project,zh,children,document}:{entry:Entry,pr
       signal.throwIfAborted()
       if(blob.size!==entry.size)throw Error()
       set({entry,blob})
-      const hash=await fingerprint(blob,entry.modified,signal)
-      if(!signal.aborted)show({entry,hash})
     }
     read().catch(()=>{if(!signal.aborted)fail(entry)})
     return ()=>controller.abort()
   },[entry,project])
+  useEffect(()=>{
+    if(!infoOpen||loaded?.entry!==entry||digest?.entry===entry)return
+    const controller=new AbortController()
+    const {signal}=controller
+    fingerprint(loaded.blob,entry.modified,signal).then(hash=>{
+      if(!signal.aborted)show({entry,hash})
+    }).catch(()=>{if(!signal.aborted)show({entry,hash:null})})
+    return ()=>controller.abort()
+  },[infoOpen,entry,loaded,digest])
   const iso=new Date(entry.modified).toISOString()
   const rule=t('SHA-256（文件原始字节 + 最后修改时间，UTC、UTF-8 编码）','SHA-256(file bytes + last modified time in UTC, UTF-8)')+' · '+iso
   const hash=digest?.entry===entry?digest.hash:undefined
   return <>
-    <div className={css.meta}>
-      <div><span>SHA-256</span><code>{hash??(failed===entry?t('计算失败','Unavailable'):t('计算中…','Computing…'))}</code>
+    {infoOpen&&<div className={css.meta}>
+      <div>{entry.path} · {bytes(entry.size)}</div>
+      <div title={iso}>{t('最后修改','Modified')} · {new Date(entry.modified).toLocaleString(zh?'zh-CN':'en-US',{hour12:false})}</div>
+      <div><span>SHA-256</span><code>{hash??(hash===null||failed===entry?t('计算失败','Unavailable'):t('计算中…','Computing…'))}</code>
         <Tooltip label={rule} side="top">
           <span className={css.hashInfo} tabIndex={0} role="img" aria-label={rule}><IconInfoOutlineRegular size={15}/></span>
         </Tooltip>
       </div>
-    </div>
+    </div>}
     <div className={css.body}>
       {loaded?.entry===entry?<PreviewBody key={entry.modified} entry={entry} zh={zh} blob={loaded.blob} document={document}/>:failed===entry?
         <p role="alert">{t('无法读取文件，请重新读取项目目录。','Unable to read file. Reload the project folder.')}</p>:t('加载中…','Loading…')}

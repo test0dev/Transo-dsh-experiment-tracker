@@ -1,7 +1,8 @@
 import { gelCatalog } from '../client/design/gelCatalog.ts'
 import { normalizeCode, validCode } from '../data/designCode.ts'
 import { exampleRows, importDemo } from './examples.js'
-import { managedPath, outputs, writeOutput } from './experimentFiles.js'
+import { directoryIndex, directoryFile } from './directory.js'
+import { managedPath, rootFor, outputs, writeOutput } from './experimentFiles.js'
 import { emptyBody } from '../data/protocol/model.ts'
 import { designTools, designLocation, workspaceFor } from './designTools.js'
 import { dirname } from 'node:path'
@@ -32,6 +33,7 @@ function documents(snapshot, protocols, lab) {
     const { id } = item
     const summary = { entity, id, title: item.title || item.name || item.code || id, code }
     if (entity === 'design') summary.file = designLocation(item)
+    if (entity === 'protocol' && item.file) summary.file = item.file
     if (entity === 'batch') summary.materialId = item.materialId
     docs.push({ ...summary, id: entity + ':' + id, summary, text, record: item })
   }
@@ -73,7 +75,7 @@ function documents(snapshot, protocols, lab) {
     const { title, code, domain, method, sections } = doc.body
     add(
       'protocol',
-      { id: doc.id, title, code, domain, method, sections, revision: doc.revision },
+      { id: doc.id, title, code, domain, method, sections, revision: doc.revision, file: doc.file },
       [domain, method, ...sections].join(' '),
     )
   }
@@ -107,10 +109,11 @@ function documents(snapshot, protocols, lab) {
 }
 
 export function trackerService(protocols, lab, workspaces) {
+  protocols.bindRegistry(workspaces?.registry)
   const db = repository(protocols.open, workspaces?.registry)
   let search,
     version = randomUUID()
-  let lastDesigns
+  let lastDesigns, lastProtocolVersions
   function refreshDesigns() {
     const raw = db.read(keys.designKey)
     if (lastDesigns !== raw) {
@@ -126,7 +129,14 @@ export function trackerService(protocols, lab, workspaces) {
   }
   function lookup(query = '', entity, id) {
     refreshDesigns()
-    search ??= buildSearch(documents(db.snapshot(lastDesigns), protocols.library(), lab))
+    if (!search || !entity || entity === 'protocol') {
+      const library = protocols.library()
+      const versions = library.docs.map(d => d.id + ':' + d.revision).join(',')
+      if (!search || lastProtocolVersions !== versions) {
+        search = buildSearch(documents(db.snapshot(lastDesigns), library, lab))
+        lastProtocolVersions = versions
+      }
+    }
     const rows = search(query).filter((d) => !entity || entity === d.entity)
     if (!id) return rows
     const exact = rows.find((d) => d.summary.id === id)
@@ -170,28 +180,35 @@ export function trackerService(protocols, lab, workspaces) {
     if (session && workspaces?.policy?.()?.resolve({ session }).mode === 'read-only')
       throw Error('Read-only session')
   }
+  const designs = designTools(db, workspaces, write)
   async function saveProtocol(args, session) {
     writable(session)
     const { id = '', revision } = args
     const doc = id && protocols.library().docs.find((d) => d.id === id && !d.archived)
     if (id && (!doc || doc.revision !== revision))
       throw Error('SOP revision conflict or inactive template. Stop and report. Do not create a copy.')
+    const current = designs.context(session).project
+    const projectId = id ? doc.file?.projectId ?? args.projectId : current?.id
+    if ((projectId && projectId !== current?.id) || (args.projectId && args.projectId !== projectId))
+      throw Error('Open the matching project workspace to save this SOP')
+    if (projectId && current.closed) throw Error('Project is closed')
     const body = doc ? doc.body : emptyBody(args.title.trim())
     const previous = JSON.stringify(body)
     if (args.title) body.title = args.title.trim()
     if (args.goal) body.sections[1] = args.goal
     if (args.text) body.sections[9] = args.text
     if (args.deliverable) body.sections[10] = args.deliverable
-    if (doc && JSON.stringify(body) === previous)
-      return { entity: 'protocol', id, revision, updated: doc.updated }
-    const result = await protocols.route.fetch(
+    if (doc && projectId === doc.file?.projectId && JSON.stringify(body) === previous)
+      return { entity: 'protocol', id, revision, updated: doc.updated, file: doc.file, code: body.code }
+    const result = await protocols.saveFromTool(
       new Request('http://localhost' + protocols.route.path, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ op: 'save', id, revision, body }),
-      }),
+      }), projectId,
     )
-    if (result.status === 409) throw Error('SOP revision conflict. Stop and report. Do not create a copy.')
+    if (result.status === 409) throw Error('SOP revision or file conflict. Stop and report. Do not create a copy.')
+    if (result.status === 413) throw Error('SOP exceeds the document size limit')
     if (!result.ok) throw Error('Invalid SOP')
     const saved = await result.json()
     search = undefined
@@ -343,7 +360,7 @@ export function trackerService(protocols, lab, workspaces) {
     },
     lookup,
     mutate,
-    ...designTools(db, workspaces, write),
+    ...designs,
     invalidate() {
       search = undefined
     },
@@ -360,10 +377,18 @@ export function trackerService(protocols, lab, workspaces) {
             return reply({ version })
           }
           if (!request.headers.get('content-type')?.startsWith('application/json')) return reply({}, 415)
-          const { op, rows, query, entity, id, expected, project, deletion, knownVersion, includeDocuments } = await request.json()
-          if (op === 'outputs' && typeof project === 'string') {
+          const { op, rows, query, entity, id, expected, project, deletion, knownVersion, includeDocuments, path } = await request.json()
+          if (['outputs', 'directory', 'file'].includes(op) && typeof project === 'string') {
             const p = JSON.parse(db.read(projectKey + project) ?? 'null')
             if (!p || p.ownerId !== ownerId) return reply({}, 404)
+            const registry = workspaces?.registry()
+            if (op === 'file') return await directoryFile(rootFor(p, registry), path)
+            if (op === 'directory') {
+              const docs = outputs(protocols.open(), p, registry, false, true)
+              const documents = new Map(docs.filter(d => d.divergent !== undefined).map(d =>
+                [d.path, { divergent: d.divergent, text: d.text }]))
+              return reply(await directoryIndex(rootFor(p, registry), documents))
+            }
             return reply(outputs(protocols.open(), p, workspaces?.registry(), true, includeDocuments === true))
           }
           if (op === 'addDemoProject' || op === 'addExamples') {

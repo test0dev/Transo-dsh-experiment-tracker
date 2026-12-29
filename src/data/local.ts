@@ -20,6 +20,7 @@ export type Entry = {
   folder: boolean
   size: number
   modified: number
+  projectId?: string
   file?: File
   divergent?: boolean
 }

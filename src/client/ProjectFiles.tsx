@@ -12,7 +12,7 @@ import {FilePreview} from './FilePreview.tsx'
 import {resultLabel} from './ProjectLifecycle.tsx'
 
 import {useState,useRef,useEffect,useMemo} from 'react'
-import {Button,Input,Tooltip,IconFolderOpenOutlineRegular,IconRefreshOutlineRegular,IconFolderCloseRegular,IconChevronRightOutlineRegular} from '@deepseek-ai/dsh-client-ui-primitives'
+import {Button,Input,Tooltip,IconInfoOutlineRegular,IconFolderOpenOutlineRegular,IconRefreshOutlineRegular,IconFolderCloseRegular,IconChevronRightOutlineRegular} from '@deepseek-ai/dsh-client-ui-primitives'
 import {active,currentResult,type Experiment,type Project} from './demo.ts'
 import {basename,parentOf,remember,selectedDirectory,useDirectory,type Directory,type Entry} from './directory.ts'
 import css from './files.module.css'
@@ -33,11 +33,6 @@ function FolderPicker({label,select}:{label:string,select:(directory:Directory)=
     }}/>
     <Button type="button" variant="outline" size="sm" onClick={()=>input.current?.click()}>{label}</Button>
   </>
-}
-
-function bytes(n:number){
-  const i=Math.min(4,Math.floor(Math.log(Math.max(1,n))/Math.log(1024)))
-  return Number((n/1024**i).toFixed(1))+' '+['B','KB','MB','GB','TB'][i]
 }
 
 function Overview({project,rows,entries,zh,select}:{project:Project,rows:Experiment[],entries:Entry[],zh:boolean,select:(file:string)=>void}){
@@ -64,14 +59,14 @@ function Overview({project,rows,entries,zh,select}:{project:Project,rows:Experim
   </article>
 }
 
-export function ProjectFiles({project,initial,onSelect,zh,rows,actions,beforeEdit,experiment,unlink,editPlan,openSop,openReport}:{
-  editPlan?:()=>void,openSop?:()=>void,openReport?:()=>void
+export function ProjectFiles({project,revision,initial,onSelect,zh,rows,actions,beforeEdit,experiment,unlink,editPlan,openSop,openReport}:{
+  revision?:number,editPlan?:()=>void,openSop?:()=>void,openReport?:()=>void
   experiment?:Experiment,unlink?:(path:string)=>void
   actions:FileActions,beforeEdit:(path:string)=>void
   project:Project,initial?:string,onSelect:(path:string)=>void,zh:boolean,rows:Experiment[]
 }){
   const t=(cn:string,en:string)=>zh?cn:en
-  const {data:directory,failed,reload,example,linkedFiles}=useDirectory(project,experiment)
+  const {data:directory,failed,reload,example,linkedFiles}=useDirectory(project,experiment,revision)
   const documents=useMemo(()=>experiment?experimentDocuments(experiment,zh):[],[experiment,zh])
   const documentFile=documents.find(doc=>documentPath(experiment?.code,doc.path)===initial)
   const body=documentFile?.path===sopPath?experiment?.sop?.body:undefined
@@ -79,6 +74,8 @@ export function ProjectFiles({project,initial,onSelect,zh,rows,actions,beforeEdi
   const data=useMemo(()=>directory??(experiment?{root:project.path,entries:[]}:undefined),[directory,experiment,project.path])
   const [expanded,expand]=useState(()=>new Set([initial??'',...linkedFiles,...documents.map(doc=>documentPath(experiment?.code,doc.path))].flatMap(ancestors)))
   const [term,search]=useState('')
+  const [infoOpen,setInfoOpen]=useState(false)
+  useEffect(()=>setInfoOpen(false),[initial])
   const [busy,working]=useState(false)
   const [notice,notify]=useState('')
   const target=useRef<HTMLButtonElement>(null)
@@ -162,6 +159,14 @@ export function ProjectFiles({project,initial,onSelect,zh,rows,actions,beforeEdi
   }
   const heading=experiment?t('实验文件','Experiment files'):t('项目文件','Project files')
   const file=entries.find(e=>!e.folder&&e.path===initial)
+  const infoLabel=t('文件信息','File information')
+  const fileTitle=<div className={css.fileTitle}>
+    <h2 title={initial}>{file?basename(file.path):documentFile?.name??basename(initial??'')}</h2>
+    {file&&<Tooltip label={infoLabel} side="top">
+      <Button type="button" variant="toolbar" aria-label={infoLabel} aria-expanded={infoOpen}
+        onClick={()=>setInfoOpen(open=>!open)}><IconInfoOutlineRegular size={16}/></Button>
+    </Tooltip>}
+  </div>
   return <section className={css.library} onKeyDown={event=>{if(event.key==='Escape'&&initial)select('')}}>
     <div className={css.split} data-preview={!!initial}>
       <nav className={css.tree} aria-label={heading}>
@@ -188,7 +193,10 @@ export function ProjectFiles({project,initial,onSelect,zh,rows,actions,beforeEdi
       {initial?<aside className={css.preview} aria-label={t('文件预览','File preview')}>
         {documentFile?<>
           <div className={css.bar}>
-            <div><h2>{file?basename(file.path):documentFile.name}</h2><small>{file?(parentOf(relative(file.path))||experiment?.code||t('根目录','Root'))+' · ':t('本地文件不可用，显示记录快照 · ','Local file unavailable, showing snapshot · ')}{file?.divergent?t('文件与实验记录不一致，当前显示磁盘内容','File differs from the record. Showing disk contents.'):documentFile.path===planPath?t('实验记录','Experiment record'):t('关联时的 SOP 快照','Pinned SOP snapshot')}</small></div>
+            <div>{fileTitle}
+              {!file&&<small>{t('本地文件不可用，显示记录快照','Local file unavailable, showing snapshot')}</small>}
+              {file?.divergent&&<small>{t('文件与实验记录不一致，当前显示磁盘内容','File differs from the record. Showing disk contents.')}</small>}
+            </div>
             {documentFile.path===planPath
               ?<Button size="sm" variant="outline" onClick={editPlan}>{t('编辑方案','Edit protocol')}</Button>
               :openSop&&<Button size="sm" variant="outline" onClick={openSop}>{t('查看源模板','View source template')}</Button>}
@@ -196,16 +204,14 @@ export function ProjectFiles({project,initial,onSelect,zh,rows,actions,beforeEdi
             <Button size="sm" onClick={()=>save(file?.file??new Blob([documentFile.text],{type:'text/markdown;charset=utf-8'}),documentFile.name,'md')}>{t('下载','Download')}</Button>
             <Button size="sm" variant="outline" onClick={()=>select('')}>{t('关闭','Close')}</Button>
           </div>
-          {file?<FilePreview key={initial} entry={file} project={basename(project.path)} zh={zh} document={!file.divergent}>
+          {file?<FilePreview infoOpen={infoOpen} key={initial} entry={file} project={basename(project.path)} zh={zh} document={!file.divergent}>
             {!file.divergent&&<DesignFigures figures={figures} zh={zh}/>}
           </FilePreview>:<div className={css.body} key={initial}><RecordMarkdown text={documentFile.text} zh={zh}/>
             <DesignFigures figures={figures} zh={zh}/>
           </div>}
         </>:<>
         <div className={css.bar}>
-          <div title={initial}><h2>{basename(initial)}</h2><small>{parentOf(relative(initial))||t('根目录','Root')} {file&&' · '+bytes(file.size)}</small>
-            {file&&<small title={new Date(file.modified).toISOString()}>{t('最后修改','Modified')} · {new Date(file.modified).toLocaleString(zh?'zh-CN':'en-US',{hour12:false})}</small>}
-          </div>
+          {fileTitle}
           {file&&markdown&&<Button size="sm" variant="outline" disabled={busy} onClick={edit}>
             {needsWorkspace?t('添加工作区并编辑','Add workspace and edit'):t('编辑','Edit')}
           </Button>}
@@ -213,7 +219,7 @@ export function ProjectFiles({project,initial,onSelect,zh,rows,actions,beforeEdi
           <Button size="sm" onClick={()=>copy(root+'/'+initial)}>{t('复制路径','Copy path')}</Button>
           <Button size="sm" variant="outline" onClick={()=>select('')}>{t('关闭','Close')}</Button>
         </div>
-        {file?<FilePreview key={initial} entry={file} project={basename(project.path)} zh={zh}/>:
+        {file?<FilePreview infoOpen={infoOpen} key={initial} entry={file} project={basename(project.path)} zh={zh}/>:
           failed?t('请重新读取项目目录以访问此文件。','Reload the project directory to access this file.'):t('未找到文件','File not found')}
         </>}
       </aside>:experiment?<article className={css.overview}>

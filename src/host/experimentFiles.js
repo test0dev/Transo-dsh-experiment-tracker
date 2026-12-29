@@ -18,7 +18,7 @@ const nameOK = (name) =>
   /^[^./\\:<>|?*"\x00-\x1f][^/\\:<>|?*"\x00-\x1f]{0,119}\.(csv|tsv|md|txt|json)$/iu.test(name)
 const folders = ['raw', 'analysis']
 
-function rootFor(project, registry) {
+export function rootFor(project, registry) {
   const root = project.workspaceId && registry?.get(project.workspaceId)?.path
   if (!root || realpathSync(project.path) !== root) throw Error('workspace')
   return root
@@ -140,7 +140,7 @@ export function syncProjectDocument(project, registry, previous, undo, cleanup) 
   saveDocument(file, before, text, undo, cleanup, true)
 }
 
-function saveDocument(file, previous, text, undo, cleanup, keepExisting = false) {
+export function saveDocument(file, previous, text, undo, cleanup, keepExisting = false) {
   if (existsSync(file)) {
     const stat = lstatSync(file)
     const existing = stat.isFile() && stat.size <= 2 * 1024 * 1024 ? readFileSync(file, 'utf8') : null

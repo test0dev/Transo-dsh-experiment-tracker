@@ -1,8 +1,5 @@
 import {documentPaths} from '../data/experimentDocuments.ts'
-import {projectOutputs} from '../data/database.ts'
-import {stores} from '../data/storage.ts'
-import {load} from './design/model.ts'
-import {encodeDesign} from '../data/designFile.ts'
+import {projectDirectory} from '../data/database.ts'
 import {useMemo} from 'react'
 import type { Entry, Directory } from '../data/local.ts'
 export type { Entry, Directory } from '../data/local.ts'
@@ -49,26 +46,22 @@ export function forgetFiles(root:string, paths:string[]){
   if(dir && paths.length)remember({...dir,entries:dir.entries.filter(item=>!paths.includes(item.path))})
 }
 
-export function useDirectory(project:Project, experiment?:Experiment){
-  const [outputs,setOutputs]=useState<Entry[]>([])
+export function useDirectory(project:Project, experiment?:Experiment,revision?:number){
   const links=experiment?.files.join('\n')
   const [version,refresh]=useState(0)
-  useEffect(()=>{
-    let active=true
-    setOutputs([])
-    if(project.workspaceId)void projectOutputs(project.id).then(rows=>{
-      if(active)setOutputs(rows.map(({path,text,modified,divergent})=>{
-        const file=new File([text],basename(path))
-        return {path,folder:false,size:file.size,modified,file,divergent}
-      }))
-    }).catch(()=>{ /* Legacy hosts still support locally selected directories. */ })
-    return ()=>{active=false}
-  },[project.id,project.workspaceId,project.updated,links,experiment?.updated,version])
   const [data,set]=useState<Directory>()
   const [failed,fail]=useState('')
   useEffect(()=>{
     const controller=new AbortController()
     fail('')
+    if(project.workspaceId){
+      const {signal}=controller
+      const load=()=>projectDirectory(project.id,signal).then(value=>{set(value);fail('')})
+        .catch(()=>{if(!signal.aborted){set(undefined);fail('workspace')}})
+      void load()
+      window.addEventListener('focus',load)
+      return ()=>{controller.abort();window.removeEventListener('focus',load)}
+    }
     const cached=local.get(project.path)
     if(cached){set(cached);return}
     if(!project.path.startsWith('examples/')){set(undefined);fail('permission');return}
@@ -78,28 +71,8 @@ export function useDirectory(project:Project, experiment?:Experiment){
       .then(value=>{if(!controller.signal.aborted)set(value)})
       .catch(err=>{if(!controller.signal.aborted)fail(String(err).slice(0,90))})
     return ()=>controller.abort()
-  },[project.path,version])
-  let raw:string|null=null
-  try {if(project.workspaceId)raw=stores.designs.raw()}catch{/* Keep other project files available during migration. */}
-  const directory=useMemo(()=>{
-    if(!raw&&!outputs.length)return data
-    const designs=raw?load(true,raw).items.filter(d=>d.file?.projectId===project.id):[]
-    if(!designs.length&&!outputs.length)return data
-    const entries=new Map(data?.entries.map(e=>[e.path,e]))
-    for(const entry of outputs){
-      for(let parent=parentOf(entry.path);parent;parent=parentOf(parent))
-        if(!entries.has(parent))entries.set(parent,{path:parent,folder:true,size:0,modified:0})
-      entries.set(entry.path,entry)
-    }
-    for(const d of designs){
-      const path=d.file!.path
-      for(let parent=parentOf(path);parent;parent=parentOf(parent))
-        if(!entries.has(parent))entries.set(parent,{path:parent,folder:true,size:0,modified:0})
-      const file=new File([d.kind==='doc'?d.notes:encodeDesign(d)],basename(path))
-      entries.set(path,{path,folder:false,size:file.size,modified:d.updated,file})
-    }
-    return {root:project.path,entries:[...entries.values()]}
-  },[raw,data,outputs,project.id,project.path])
+  },[project.path,project.id,project.workspaceId,project.updated,links,experiment?.updated,version,revision])
+  const directory=data
   const linkedFiles=useMemo(()=>{
     if(!experiment)return []
     const files=new Set(experiment.files)

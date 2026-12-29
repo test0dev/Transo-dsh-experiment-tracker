@@ -85,8 +85,18 @@ export function persist(rows: Rows, expected?: string | null) {
   return task
 }
 
-export function projectOutputs(project: string) {
-  return request<{path:string;text:string;modified:number;divergent?:boolean}[]>({ op:'outputs',project,includeDocuments:true })
+export async function projectDirectory(project: string, signal: AbortSignal) {
+  const {root, entries} = await request<{root: string; entries: (import('./local.ts').Entry & {text?: string})[]}>({op:'directory',project})
+  signal.throwIfAborted()
+  return {root, entries: entries.map(({text,...entry}) => text === undefined ? {...entry, projectId:project} :
+    {...entry, file:new File([text],entry.path.split('/').at(-1)!,{lastModified:entry.modified})})}
+}
+
+export async function projectFile(project: string, path: string, signal: AbortSignal) {
+  const response = await fetch(endpoint, {method:'POST', signal, headers:{'content-type':'application/json'},
+    body:JSON.stringify({op:'file',project,path})})
+  if (!response.ok) throw Error('storage')
+  return response.blob()
 }
 
 export async function addDemoProject() {

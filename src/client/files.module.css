@@ -53,9 +53,12 @@
 .fileActions{display:flex;align-items:center;gap:2px;margin-left:auto}
 .fileActions .fileAction{width:28px;height:28px;padding:0;color:var(--muted)}
 .fileActions .fileAction:is(:hover,:focus-visible){color:var(--dsw-alias-label-primary)}
-.preview .bar{flex-wrap:wrap;border-bottom:0;padding-bottom:8px}
+.preview .bar{flex-wrap:wrap;padding-block:8px}
+.fileTitle{display:flex;align-items:center;gap:4px;min-width:0}
+.fileTitle button{width:26px;height:26px;padding:0;color:var(--muted)}
+.fileTitle button[aria-expanded=true]{color:var(--blue)}
 .preview .bar>:first-child{flex:1 1 195px}
-.meta{padding:0 16px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);user-select:text}
+.meta{overflow-wrap:anywhere;padding:8px 16px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);user-select:text}
 .meta>div{display:flex;gap:10px;align-items:baseline}
 .meta span{flex:none}
 .meta code{font-size:12px;color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}

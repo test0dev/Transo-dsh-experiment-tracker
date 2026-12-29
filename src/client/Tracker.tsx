@@ -365,7 +365,7 @@ export function Tracker({zh,actions,target:request,consumed,visible}:{visible?:b
         </div>
         {!rows.length?<p className={css.empty}>{t('当前项目暂无实验。','No experiments in this project.')}</p>
           :!filtered.length?empty:<Gantt rows={filtered} all={rows} query={query} open={e=>open(e,query)} labels={labels} zh={zh}/>}
-        </>:projectTab===1?<ProjectFiles actions={actions} beforeEdit={file=>{returnTo=standalone&&file?{project:pid,file}:undefined}} key={pid} project={project} initial={initialFile} onSelect={setInitialFile} zh={zh} rows={rows}/>
+        </>:projectTab===1?<ProjectFiles revision={toolRevision} actions={actions} beforeEdit={file=>{returnTo=standalone&&file?{project:pid,file}:undefined}} key={pid} project={project} initial={initialFile} onSelect={setInitialFile} zh={zh} rows={rows}/>
           :<Outcomes project={project} rows={rows} zh={zh} edit={()=>setEditingProject(true)}
             openFile={name=>{setInitialFile(name);setProjectTab(1)}}
             openEvidence={e=>navigate(pid,e,e.report?3:1)}/>}

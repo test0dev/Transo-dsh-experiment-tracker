@@ -104,6 +104,7 @@ export function designTools(db, workspaces, write) {
     const result = {
       workspace: workspace ? { id: workspace.id, title: workspace.title } : null,
       project: project ? { ...summary(project), closed: isClosed(project.history.at(-1).stage) } : null,
+      protocolDirectory: project ? 'protocols/' : null,
       designDirectory: project ? 'designs/' : workspace ? 'tmp/' : null,
       operator: { id: localOwner.id, name: localOwner.name || '我' },
       capabilities: {
@@ -120,7 +121,7 @@ export function designTools(db, workspaces, write) {
           'marker',
         ],
         designs: designExtensions,
-        workflow: 'Update personal SOP by id and current revision. Stop on error, never duplicate. Create protocol with title and text, pin protocolId on experiment. On resume read logs, files and report first. Use stable requestId for each log. Update with output {folder:raw|analysis,name,text}, files (linked relative paths), status 0-4, progress 0-100 and report. Completion requires report and sets progress to 100. Read a linked text output via experiment_get(entity=experiment,id,file).',
+        workflow: 'Project SOPs are Markdown files in protocols/. Report the returned file.path. Update SOP by id and current revision. Stop on error, never duplicate. Create protocol with title and text, pin protocolId on experiment. On resume read logs, files and report first. Use stable requestId for each log. Update with output {folder:raw|analysis,name,text}, files (linked relative paths), status 0-4, progress 0-100 and report. Completion requires report and sets progress to 100. Read a linked text output via experiment_get(entity=experiment,id,file).',
       },
       ...(kind && {
         example: example(kind),

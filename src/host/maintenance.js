@@ -1,3 +1,4 @@
+import { readProjectProtocol } from './projectProtocols.js'
 import { inspectDesigns } from './designFiles.js'
 import { validRange } from '../data/planning.ts'
 import { existsSync } from 'node:fs'
@@ -35,7 +36,16 @@ export function exportTracker(db, registry) {
     templates: db
       .prepare('SELECT * FROM templates')
       .all()
-      .map((row) => ({ ...row, body: JSON.parse(row.body) })),
+      .map(row => {
+        const index = JSON.parse(row.body)
+        if (!index.projectId || index.sections) return { ...row, body: index }
+        try {
+          const {body, file} = readProjectProtocol(db, registry, index)
+          return { ...row, body, file }
+        } catch {
+          return { ...row, body: index, missing: true }
+        }
+      }),
     favorites: db
       .prepare('SELECT id FROM favorites')
       .all()
@@ -175,7 +185,9 @@ export function checkTracker(protocols, dir, report, fix, registry) {
     counts.protocols++
     ids.add(row.id)
     try {
-      const body = safeBody(JSON.parse(row.body))
+      const index = JSON.parse(row.body)
+      const body = index.projectId && !index.sections
+        ? readProjectProtocol(db, registry, index).body : safeBody(index)
       if (!validCode(body.code) || row.revision < 1 || ![0, 1].includes(row.archived)) throw Error()
       unique('protocol-code', body.code)
       const ref = body.designRef

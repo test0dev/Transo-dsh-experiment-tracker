@@ -42,7 +42,7 @@ const fields = {
     description: 'Experiment plan body. Describe the requested design and verification in Markdown.',
   },
   deliverable: { type: 'string', description: 'Expected outputs, not measured results.' },
-  protocolId: { type: 'string', description: 'Pin the current personal SOP revision by template ID or code. Read-only on completed or stopped experiments.' },
+  protocolId: { type: 'string', description: 'Pin the current SOP revision by template ID or code. Read-only on completed or stopped experiments.' },
   design,
   start: time,
   end: time,
@@ -60,7 +60,7 @@ const descriptions = {
   search: ['Search local tracker records by title, code or content.', { query: string, entity }, ['query']],
   list: ['List local tracker records, optionally filtered by entity.', { entity }, []],
   get: [
-    'Read one tracker record by entity and id. Project, experiment, personal SOP and design codes or IDs are accepted for reads, updates and links. Stop on error. A verified design write already returns the checked path, linkage and number of cells with structured readings.',
+    'Read one tracker record by entity and id. Project, experiment, SOP and design codes or IDs are accepted for reads, updates and links. Stop on error. A verified design write already returns the checked path, linkage and number of cells with structured readings.',
     {
       entity,
       id: string,
@@ -73,7 +73,7 @@ const descriptions = {
     ['entity', 'id'],
   ],
   create: [
-    'For entity=protocol provide title and text (SOP Markdown steps), optional goal and deliverable (quality checks). Use returned id as protocolId on experiments. Create one record. Always provide top-level entity and title. For entity="experiment" include projectId, goal, plan, deliverable, start and end (local YYYY-MM-DDTHH:mm). Ask for missing times. text is only a summary. For a linked file make a separate call {"entity":"design","title":"…","experimentId":"returned experiment id","design":{"kind":"plate",…}}. For standalone designs omit experimentId. Use experiment_context(kind) for the layout. The tool saves and verifies the file in the workspace. No Shell or elevation. Project creates a workspace, todo needs date YYYY-MM-DD.',
+    'For entity=protocol the current project workspace saves protocols/CODE.md and returns file.path. Optional projectId must match that workspace. Outside projects this creates a personal template only. Provide title and text (SOP Markdown steps), optional goal and deliverable (quality checks). Use returned id as protocolId on experiments. Create one record. Always provide top-level entity and title. For entity="experiment" include projectId, goal, plan, deliverable, start and end (local YYYY-MM-DDTHH:mm). Ask for missing times. text is only a summary. For a linked file make a separate call {"entity":"design","title":"…","experimentId":"returned experiment id","design":{"kind":"plate",…}}. For standalone designs omit experimentId. Use experiment_context(kind) for the layout. The tool saves and verifies the file in the workspace. No Shell or elevation. Project creates a workspace, todo needs date YYYY-MM-DD.',
     {
       ...fields,
       projectId: string,
@@ -86,11 +86,12 @@ const descriptions = {
     ['entity', 'title'],
   ],
   update: [
-    'For personal SOPs use entity=protocol, id, current revision from experiment_get and changed fields only (title, goal, text for full steps, deliverable). Existing experiment snapshots stay pinned. Stop on error, never create a replacement. Update experiment status, progress, report, protocolId, append shared files or save one raw/analysis output. Patch a current project design by id with title or design fields. Change title, project intro or experiment summary (text), experiment goal, plan, deliverable, both start and end times, or todo date YYYY-MM-DD. Project, experiment, personal SOP and design codes or IDs are accepted. Other fields are preserved.',
+    'For project and personal SOPs use entity=protocol, id, current revision from experiment_get and changed fields only (title, goal, text for full steps, deliverable). Existing experiment snapshots stay pinned. Stop on error, never create a replacement. Update experiment status, progress, report, protocolId, append shared files or save one raw/analysis output. Patch a current project design by id with title or design fields. Change title, project intro or experiment summary (text), experiment goal, plan, deliverable, both start and end times, or todo date YYYY-MM-DD. Project, experiment, SOP and design codes or IDs are accepted. Other fields are preserved.',
     {
       ...fields,
       id: string,
       revision: { type: 'integer', minimum: 1, description: 'Required only for SOP updates.' },
+      projectId: {type:'string',description:'Only for an explicit request to move an existing personal SOP into its current project as Markdown. Keep id and revision.'},
       status: {
         type: 'integer',
         minimum: 0,
@@ -203,13 +204,13 @@ export function registerTools(tools, service) {
         if (args.entity === 'protocol' && ['create', 'update'].includes(action)) {
           const fields = ['title', 'text', 'goal', 'deliverable']
           const updating = action === 'update'
-          const allowed = updating ? ['entity', 'id', 'revision', ...fields] : ['entity', ...fields]
+          const allowed = updating ? ['entity', 'id', 'revision', 'projectId', ...fields] : ['entity', 'projectId', ...fields]
           if (Object.keys(args).some((k) => !allowed.includes(k)) ||
-              (updating ? !args.revision || !fields.some((k) => args[k]) : !args.text))
+              (updating ? !args.revision || (!args.projectId && !fields.some((k) => args[k])) : !args.text))
             throw Error('Create SOP with title and text. Update with id, revision and changed SOP fields. Stop on error, never duplicate.')
           return writeResult(await service.saveProtocol(args, session))
         }
-        if (args.revision !== undefined) throw Error('revision is for personal SOP updates only')
+        if (args.revision !== undefined) throw Error('revision is for SOP updates only')
         const hasPlan = [...planFields, 'protocolId', 'status', 'progress', 'report', 'files', 'output'].some(
           (k) => Object.hasOwn(args, k),
         )

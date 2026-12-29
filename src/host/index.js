@@ -4,33 +4,22 @@ import { trackerService } from './service.js'
 import { registerTools } from './tools.js'
 import { imageRoute } from './images.js'
 import { protocolRoute } from './protocols.js'
-import { readdir, stat, readFile } from 'node:fs/promises'
+import { directoryIndex } from './directory.js'
+import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const name = 'transo-experiment-tracker'
 const examples = fileURLToPath(new URL('../examples/', import.meta.url))
 
-// Only serve bundled examples. Project file contents are read by the client.
+// Only serve bundled examples.
 export async function exampleIndex(slug) {
   if (
     !/^[a-z-]+$/.test(slug) ||
     !(await readdir(examples, { withFileTypes: true })).some((e) => e.name === slug && e.isDirectory())
   )
     return null
-  const root = join(examples, slug)
-  const entries = []
-  async function visit(parent) {
-    for (const e of await readdir(join(root, parent), { withFileTypes: true })) {
-      if (e.name.startsWith('.') || (!e.isDirectory() && !e.isFile())) continue
-      const path = parent ? parent + '/' + e.name : e.name
-      const info = await stat(join(root, path))
-      entries.push({ path, folder: e.isDirectory(), size: info.size, modified: info.mtimeMs })
-      if (e.isDirectory()) await visit(path)
-    }
-  }
-  await visit('')
-  return { root, entries }
+  return directoryIndex(join(examples, slug))
 }
 
 export function apply(ctx, config = {}) {

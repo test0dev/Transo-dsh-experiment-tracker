@@ -151,7 +151,7 @@ export function Detail({openSop,timers,onDeleted,current:e,change,labels,t,targe
           onDeleted={result=>{drafts.delete(e.id);onDeleted(result)}}/>}
       </div>
     </header>
-    {timers}
+    {e.status!==3&&timers}
     {section!==2&&e.status!==3&&<div className={e.status===4?css.closedBrief:css.brief}>
       <strong>{e.status===4?t('终止说明','Stopped'):t('当前进展','Progress')}</strong>
       <div><RecordMarkdown text={e.summary||t('暂无进展说明','No progress summary')} zh={zh}/></div>
