@@ -44,3 +44,12 @@ jobs:
           git remote set-head origin --delete
           git -c http.followRedirects=false push "https://x-token-auth@bitbucket.org/${GITHUB_REPOSITORY,,}.git" \
             'refs/remotes/origin/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+
+  notify:
+    name: notify-transo-plugin-repo
+    needs: sync
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions: {}
+    uses: ./.github/workflows/notify-plugins.yml
+    secrets:
+      TRANSO_PLUGIN_TOKEN: ${{ secrets.TRANSO_PLUGIN_TOKEN }}
