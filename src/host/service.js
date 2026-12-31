@@ -1,6 +1,5 @@
 import { gelCatalog } from '../client/design/gelCatalog.ts'
 import { normalizeCode, validCode } from '../data/designCode.ts'
-import { exampleRows, importDemo } from './examples.js'
 import { directoryIndex, directoryFile } from './directory.js'
 import { managedPath, rootFor, outputs, writeOutput } from './experimentFiles.js'
 import { emptyBody } from '../data/protocol/model.ts'
@@ -390,14 +389,6 @@ export function trackerService(protocols, lab, workspaces) {
               return reply(await directoryIndex(rootFor(p, registry), documents))
             }
             return reply(outputs(protocols.open(), p, workspaces?.registry(), true, includeDocuments === true))
-          }
-          if (op === 'addDemoProject' || op === 'addExamples') {
-            if (op === 'addDemoProject') await importDemo(db, workspaces)
-            else db.write(exampleRows(dirname(protocols.open().location()), rows, db), false, undefined, true)
-            search = undefined
-            version = randomUUID()
-            refreshDesigns()
-            return reply({ rows: db.snapshot(lastDesigns), reserved: reserved(), version })
           }
           if (op === 'deleteExperiment' && deletion) {
             const result = deleteExperiment(protocols.open(), deletion, workspaces?.registry())

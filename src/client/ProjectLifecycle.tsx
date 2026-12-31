@@ -2,7 +2,7 @@ import { RecordMarkdown, recordSummary } from './RecordMarkdown.tsx'
 import {ResponsibleField} from './LabReferenceFields.tsx'
 import {useState,type FormEvent} from 'react'
 import {Button,Modal,Tag} from '@deepseek-ai/dsh-client-ui-primitives'
-import {active,currentResult,isClosed,lifecycle,stamp,type Experiment,type Project,type ProjectResult,type Stage} from './demo.ts'
+import {active,currentResult,isClosed,lifecycle,stamp,type Experiment,type Project,type ProjectResult,type Stage} from './projectModel.ts'
 import {useDirectory} from './directory.ts'
 import css from './page.module.css'
 
@@ -50,7 +50,7 @@ export function StageEditor({project,rows,zh,save,close}:Context & {
   }
   return <Modal open title={t('更新项目状态与成果','Update project')} closeLabel={t('关闭','Close')} onClose={close} className={css.editDialog}>
     <form className={css.dialogForm} onSubmit={submit}>
-      <ResponsibleField zh={zh} value={project.responsible} self memberNames={project.path.startsWith('examples/')?undefined:project.memberNames??[]}/>
+      <ResponsibleField zh={zh} value={project.responsible} self memberNames={project.memberNames??[]}/>
       <label>{t('项目状态','Status')}
         <select value={stage} onChange={event=>{setStage(event.target.value as Stage);setError('')}}>
           {stageKeys.map(s=><option key={s} value={s}>{stageLabel(s,zh)}</option>)}

@@ -163,7 +163,7 @@ test('calendar cannot infer hidden project or experiment dates', () => {
   assert.deepEqual(schedule([p], [exp], [], 'a'), schedule([p], [], [], 'a'))
 })
 
-test('care snapshot prevents writing through another window and isolates example data', (t) => {
+test('care snapshot prevents writing through another window', (t) => {
   const records = new Map<string, string>()
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   Object.defineProperty(globalThis, 'localStorage', {
@@ -179,7 +179,6 @@ test('care snapshot prevents writing through another window and isolates example
   })
   const registry = { racks: [], records: [] }
   const original = stores.care.write(registry, null)
-  assert.equal(stores.examples.raw(), null)
   records.set(keys.careKey, 'newer')
   assert.throws(() => stores.care.write(registry, original), /conflict/)
   assert.equal(stores.care.raw(), 'newer')

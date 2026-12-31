@@ -5,7 +5,7 @@ export { calendarKey } from '../data/keys.ts'
 import type { Appointment, ScheduleItem, CalendarView } from '../data/planning.ts'
 export type { Appointment, ScheduleItem, CalendarView, CalendarState } from '../data/planning.ts'
 import { active, openProject } from './recordStatus.ts'
-import type { Experiment, Project, Stage } from './demo.ts'
+import type { Experiment, Project, Stage } from './projectModel.ts'
 import { belongsTo } from './members.ts'
 
 const stagePriority: Record<Stage, number> = {

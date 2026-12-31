@@ -18,7 +18,7 @@ import { localOwner } from './members.ts'
 import { TimerForm, TimerLine, useTimers } from './Timers.tsx'
 import { clockText } from './timerModel.ts'
 import { useLocalDay } from './useLocalDay.ts'
-import type { Experiment, Project } from './demo.ts'
+import type { Experiment, Project } from './projectModel.ts'
 import page from './page.module.css'
 import s from './today.module.css'
 

@@ -1,17 +1,11 @@
-import { demoMode } from '../data/storage.ts'
 import { persist, records } from '../data/database.ts'
 import { experimentPrefix } from '../data/keys.ts'
 import { restoreProjects, projectRow } from '../data/projectStore.ts'
-import { demo, type Experiment, type Project, type Picture } from './demo.ts'
+import type { Experiment, Project, Picture } from './projectModel.ts'
 
-export function readTracker(previous?: typeof demo) {
-  const enabled = demoMode.read() === 'enabled'
-  const source = enabled && previous?.projects.some((p) => p.path.startsWith('examples/')) ? previous : demo
-  const projects = restoreProjects(
-    records(),
-    enabled ? source.projects.filter((p) => p.path.startsWith('examples/')) : [],
-  )
-  const experiments = enabled ? source.experiments.filter((e) => demo.experiments.some((d) => d.id === e.id)) : []
+export function readTracker(previous?: { recent: string[] }) {
+  const projects = restoreProjects(records())
+  const experiments: Experiment[] = []
   for (const [key, raw] of records()) if (key.startsWith(experimentPrefix)) experiments.push(JSON.parse(raw))
   return { projects, experiments, recent: (previous?.recent ?? []).filter(id=>projects.some(p=>p.id===id)||experiments.some(e=>e.id===id)) }
 }

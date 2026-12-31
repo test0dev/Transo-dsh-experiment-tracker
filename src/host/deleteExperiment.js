@@ -99,7 +99,7 @@ export function deleteExperiment(db, input, registry) {
     if (!experiment || experiment.code !== confirmation) throw Error('invalid')
     const parent = projectPrefix() + experiment.project
     const project = JSON.parse(get.get(parent)?.body ?? 'null')
-    if (!project || project.ownerId !== localOwner.id || project.path.startsWith('examples/'))
+    if (!project || project.ownerId !== localOwner.id)
       throw Error('invalid')
     for (const stage of project.history) stage.evidence = stage.evidence.filter((item) => item !== id)
     update.run(JSON.stringify(project), parent)

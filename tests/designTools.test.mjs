@@ -39,7 +39,7 @@ async function setup(t, options = {}) {
   return { call, root, other, project, session, all, protocols, service, registry, base }
 }
 
-test('96 孔模拟请求使用当前工作区及标准示例，创建、检索、回读和更新均无需实验或 Shell', async (t) => {
+test('96 孔模拟请求使用当前工作区及空白布局，创建、检索、回读和更新均无需实验或 Shell', async (t) => {
   const { call, root, project } = await setup(t)
   const c = await call('context', { kind: 'plate' })
   assert.equal(c.project.id, project.id)
@@ -118,6 +118,8 @@ test('plate, gel and flow examples use the same editor model and existing experi
   })
   for (const kind of ['plate', 'gel', 'flow']) {
     const { example } = await call('context', { kind })
+    assert.ok(example.marks.every(mark => mark === 0))
+    assert.equal(example.notes, '')
     const result = await call('create', {
       entity: 'design',
       title: kind,
@@ -182,6 +184,8 @@ for (const kind of ['gel', 'flow']) {
   test(kind + ' native design updates preserve unrelated readings and reject invalid indices', async (t) => {
     const { call, root } = await setup(t)
     const { example } = await call('context', { kind })
+    assert.ok(example.marks.every(mark => mark === 0))
+    assert.equal(example.notes, '')
     const readings = { 0: [{ metric: 'X', value: 0, unit: 'AU' }], 1: [{ metric: 'Y', value: 2 }] }
     const created = await call('create', { entity: 'design', title: kind, design: { ...example, readings } })
     const query = { entity: 'design', id: created.id }
@@ -319,43 +323,6 @@ test('SOP revision, raw output, downstream link and report via native tools', as
   await assert.rejects(call('update', { ...downstream, protocolId: sop.id }), /read-only/)
   assert.deepEqual(linked.files, [result.output])
   await assert.rejects(call('update', { ...downstream, files: ['unknown.csv'] }))
-})
-
-test('demo rebinds locally, restores SOP and outputs once and preserves user files', async (t) => {
-  const { registry, base, protocols } = await setup(t)
-  const { importDemo } = await import('../src/host/examples.js')
-  const { repository } = await import('../src/host/repository.js')
-  const { newExperiment } = await import('../src/data/projects.ts')
-  const { emptyBody } = await import('../src/data/protocol/model.ts')
-  const { initial } = await import('../src/client/design/model.ts')
-  const { writeFileSync } = await import('node:fs')
-  const data = JSON.parse(readFileSync(new URL('../examples/whey.json', import.meta.url), 'utf8'))
-  const project = { ...data.project, path: '/old/path', workspaceId: 'invalid' }
-  const experiment = {
-    ...newExperiment(project.id, 'QC'),
-    start: '2026-12-25T09:00',
-    end: '2026-12-25T10:00',
-    code: 'WHEY-0001',
-    sop: { id: 'demo-sop', revision: 2, body: emptyBody('Demo') },
-  }
-  const design = { ...initial(true)[0], file: { projectId: project.id, experimentId: experiment.id } }
-  const path = 'experiments/WHEY-0001/raw/test.csv'
-  experiment.files = [path]
-  const pack = {
-    project,
-    experiments: [experiment],
-    designs: [design],
-    outputs: [{ path, text: 'original' }],
-  }
-  const repo = repository(protocols.open, () => registry)
-  const load = () => importDemo(repo, { registry: () => registry, base }, pack)
-  const p = await load()
-  assert.notEqual(p.workspaceId, project.workspaceId)
-  assert.equal(readFileSync(join(p.path, path), 'utf8'), 'original')
-  writeFileSync(join(p.path, path), 'edited')
-  assert.equal((await load()).workspaceId, p.workspaceId)
-  assert.equal(readFileSync(join(p.path, path), 'utf8'), 'edited')
-  assert.equal(protocols.library().docs[0].revision, 2)
 })
 
 async function singleExperiment(t) {
@@ -511,38 +478,6 @@ test('Tools / output size uses UTF-8 bytes and errors identify the limit', async
   assert.deepEqual((await get()).files, [])
   await update({ output })
   assert.equal((await get()).files.length, 1)
-})
-
-test('WHEY session archive restores all linked files and fixed SOPs without duplicating records', async (t) => {
-  const { registry, base, protocols, call } = await setup(t)
-  const { importDemo } = await import('../src/host/examples.js')
-  const { repository } = await import('../src/host/repository.js')
-  const { experimentPrefix } = await import('../src/data/keys.ts')
-  const pack = JSON.parse(readFileSync(new URL('../examples/whey.json', import.meta.url), 'utf8'))
-  assert.equal(pack.experiments.length, 4)
-  assert.equal(pack.designs.length, 2)
-  assert.equal(pack.outputs.length, 9)
-  const repo = repository(protocols.open, () => registry)
-  const load = () => importDemo(repo, { registry: () => registry, base })
-  const project = await load()
-  assert.equal((await load()).workspaceId, project.workspaceId)
-  assert.equal(protocols.library().docs.length, 4)
-  for (const e of pack.experiments) {
-    const saved = JSON.parse(repo.read(experimentPrefix + e.id))
-    assert.equal(saved.status, 3)
-    assert.equal(saved.progress, 100)
-    assert.equal(saved.sop.body.code, e.sop.body.code)
-    assert.deepEqual(saved.files, e.files)
-    assert.equal(saved.report, e.report)
-  }
-  for (const output of pack.outputs)
-    assert.equal(readFileSync(join(project.path, output.path), 'utf8'), output.text)
-  for (const d of pack.designs) {
-    const saved = await call('get', { entity: 'design', id: d.code })
-    assert.equal(saved.id, d.id)
-    assert.equal(saved.file.experimentId, d.file.experimentId)
-    assert.deepEqual(saved.wells ?? saved.readings, d.wells ?? d.readings)
-  }
 })
 
 for (const status of [3, 4]) {

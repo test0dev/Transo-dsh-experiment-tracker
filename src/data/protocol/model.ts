@@ -84,7 +84,7 @@ export type Body = {
   sections: string[]
   refs: Source[]
   blocks: Block[]
-  /** Embedded examples are retained when a library link is selected or removed. */
+  /** Embedded figures are retained when a library link is selected or removed. */
   designs: Drawing[]
   designRef?: { designId: string; revision: number; snapshot?: Design }
 }

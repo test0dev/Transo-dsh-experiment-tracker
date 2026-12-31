@@ -55,8 +55,8 @@ export const designProperties = {
   gel: { type: 'object' },
 }
 const fields = Object.keys(designProperties)
-const example = (kind) => {
-  const design = make(kind, '示例', true, defaults[kind], true)
+const blankLayout = (kind) => {
+  const design = make(kind, '', true, defaults[kind])
   if (kind === 'gel' || kind === 'flow') design.readings = {}
   return Object.fromEntries(fields.filter((k) => k in design).map((k) => [k, design[k]]))
 }
@@ -93,7 +93,7 @@ export function designTools(db, workspaces, write) {
     if (!workspace) return {}
     if (!workspace.id) return { workspace }
     const records = db.snapshot(null)
-    const projects = restoreProjects(new Map(Object.entries(records)), [])
+    const projects = restoreProjects(new Map(Object.entries(records)))
     const project = projects.find((p) => p.workspaceId === workspace.id && p.ownerId === localOwner.id)
     if (project) records[designKey] = db.read(designKey)
     return { workspace, project, records }
@@ -124,7 +124,7 @@ export function designTools(db, workspaces, write) {
         workflow: 'Project SOPs are Markdown files in protocols/. Report the returned file.path. Update SOP by id and current revision. Stop on error, never duplicate. Create protocol with title and text, pin protocolId on experiment. On resume read logs, files and report first. Use stable requestId for each log. Update with output {folder:raw|analysis,name,text}, files (linked relative paths), status 0-4, progress 0-100 and report. Completion requires report and sets progress to 100. Read a linked text output via experiment_get(entity=experiment,id,file).',
       },
       ...(kind && {
-        example: example(kind),
+        example: blankLayout(kind),
         sizes: sizes[kind],
         createDesign:
           'experiment_create({entity:"design", title, design, experimentId?}). Use the returned experiment id for linked designs. All readings belong inside design. Never use Shell.',
@@ -230,7 +230,7 @@ export function designTools(db, workspaces, write) {
       }
     } catch {
       throw Error(
-        '设计格式错误。请用 experiment_context 获取同类示例，核对行列、分组和读数索引。调整网格尺寸时请提交重新定位的全部读数。',
+        '设计格式错误。请用 experiment_context 获取空白布局，核对行列、分组和读数索引。调整网格尺寸时请提交重新定位的全部读数。',
       )
     }
     if (temporary) {

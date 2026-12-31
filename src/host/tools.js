@@ -30,7 +30,7 @@ const time = { type: 'string', description: 'Local YYYY-MM-DDTHH:mm, required fo
 const design = {
   type: 'object',
   description:
-    'Design fields only. Get a standard example via experiment_context(kind). Omit unchanged fields for updates. Never pass file paths, IDs or codes.',
+    'Design fields only. Get a blank layout via experiment_context(kind). Omit unchanged fields for updates. Never pass file paths, IDs or codes.',
   properties: designProperties,
   additionalProperties: false,
 }
@@ -53,7 +53,7 @@ const fields = {
 }
 const descriptions = {
   context: [
-    '实验管理 / Lab management. Start here to identify the session workspace, project, experiments, designs and available tools. Pass kind for a ready-to-use example (plate defaults to 96 wells). No filesystem search or Shell needed.',
+    '实验管理 / Lab management. Start here to identify the session workspace, project, experiments, designs and available tools. Pass kind for a blank layout (plate defaults to 96 wells). No filesystem search or Shell needed.',
     { kind },
     [],
   ],

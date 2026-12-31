@@ -1,3 +1,4 @@
+import { initial } from './designFixtures.ts'
 import { parseResourceLink } from '../src/data/resourceLink.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -17,11 +18,10 @@ import { protocolRoute } from '../src/host/protocols.js'
 import { trackerService } from '../src/host/service.js'
 import { registerTools } from '../src/host/tools.js'
 import { imageRoute } from '../src/host/images.js'
-import { initial, load } from '../src/client/design/model.ts'
+import { load } from '../src/client/design/model.ts'
 import { builtins } from '../src/client/design/gelTemplates.ts'
 import { checkedDesign } from '../src/data/protocol/validate.ts'
 import {
-  addExamples,
   createProject,
   deleteExperiment,
   initialize,
@@ -59,7 +59,7 @@ const project = {
 const row = keys.projectPrefix() + project.id
 function legacy(data) {
   const storage = new Map(Object.entries(data))
-  return { length: storage.size, key: (i) => [...storage.keys()][i], getItem: (k) => storage.get(k) ?? null }
+  return { get length() { return storage.size }, removeItem: k => storage.delete(k), setItem: (k,v) => storage.set(k,v), key: (i) => [...storage.keys()][i], getItem: (k) => storage.get(k) ?? null }
 }
 function setup(t, registry) {
   const dir = mkdtempSync(join(tmpdir(), 'tracker-'))
@@ -93,7 +93,7 @@ function setup(t, registry) {
   return { start, call: start(), dir }
 }
 
-test('import V1, normalize legacy records, preserve owner assignments, and never resurrect deletions', async (t) => {
+test('import V1, normalize legacy records, discard obsolete assignments, and never resurrect deletions', async (t) => {
   const { call, start } = setup(t)
   const designs = initial(true)
   delete designs[0].code
@@ -125,9 +125,9 @@ test('import V1, normalize legacy records, preserve owner assignments, and never
     unrelated: 'x',
   })
   assert.deepEqual(await initialize(storage), [])
-  assert.equal(records().size, 8)
+  assert.equal(records().size, 7)
   assert.equal(JSON.parse(records().get(row)).updated, 42)
-  assert.equal(JSON.parse(records().get(keys.projectPrefix() + 'P0')).responsible, '李一')
+  assert.equal(records().has(keys.projectPrefix() + 'P0'), false)
   assert.equal(JSON.parse(stores.appointments.raw())[0].ownerId, ownerId)
   assert.match(JSON.parse(stores.designs.raw())[0].code, /^PL/)
   assert.equal(JSON.parse(stores.timers.raw())[0].webhook, timer.webhook)
@@ -573,54 +573,6 @@ test('a mounted client detects file changes without a tool call or restart', asy
   assert.equal(await refreshAfterTool(), false)
 })
 
-test('fresh libraries stay empty until requested and repeating the import keeps edits', async (t) => {
-  setup(t)
-  await initialize(legacy({}))
-  assert.deepEqual(load(true), { items: [], error: false })
-  const examples = initial(true)
-  await addExamples(examples)
-  const saved = load(true).items
-  assert.equal(saved.length, examples.length)
-  saved[0].name = 'Edited locally'
-  await stores.designs.save(saved)
-  await addExamples(initial(false))
-  assert.equal(load(true).items.length, saved.length)
-  assert.equal(load(true).items.find(d => d.id === saved[0].id).name, 'Edited locally')
-})
-
-test('local example archive restores in code order, skips existing IDs and preserves other data', async (t) => {
-  const { dir } = setup(t)
-  await initialize(legacy({ [keys.todoKey]: JSON.stringify([todo]) }))
-  const first = { ...newExperiment(project.id, 'Example', '', 'e1'), ...times, code: 'DEMO-0001' }
-  const second = { ...first, id: 'e2', code: 'DEMO-0002' }
-  const archive = { projects: [{ ...project, code: 'DEMO' }], experiments: [second, first], designs: initial(true) }
-  mkdirSync(join(dir, 'backups'))
-  writeFileSync(join(dir, 'backups/mock-data.json'), JSON.stringify(archive))
-  await addExamples([])
-  const changed = { ...first, name: 'Updated' }
-  await persist({ [keys.experimentPrefix + first.id]: JSON.stringify(changed) })
-  await addExamples([])
-  assert.equal(JSON.parse(records().get(keys.experimentPrefix + first.id)).name, changed.name)
-  assert.equal(JSON.parse(records().get(keys.experimentPrefix + second.id)).code, second.code)
-  assert.equal(load(true).items.length, archive.designs.length)
-  assert.deepEqual(JSON.parse(records().get(keys.todoKey)), [todo])
-})
-
-test('unavailable example workspace rolls back project and design import together', async (t) => {
-  const { dir } = setup(t)
-  await initialize(legacy({}))
-  mkdirSync(join(dir, 'backups'))
-  const designs = initial(true)
-  designs[1].file = { projectId: project.id, path: 'designs/demo.gel' }
-  writeFileSync(join(dir, 'backups/mock-data.json'), JSON.stringify({
-    projects: [{ ...project, code: 'DEMO' }], experiments: [], designs,
-  }))
-  await assert.rejects(addExamples([]), /conflict/)
-  await initialize(legacy({}))
-  assert.equal(records().has(row), false)
-  assert.deepEqual(load(true).items, [])
-})
-
 async function apiExperiment(t) {
   const { start } = setup(t)
   await initialize(legacy({ [row]: JSON.stringify(project) }))
@@ -712,4 +664,71 @@ test('Marker and Ladder links resolve built-ins without persisting or duplicatin
   const { items } = await call('list', { entity: 'marker' })
   assert.equal(items.filter(x => x.id === marker.id).length, 1)
   assert.deepEqual(JSON.parse(stores.templates.raw()), [custom])
+})
+
+test('fresh tracker stays empty after reload, and removed import commands cannot seed it', async t => {
+  const { start } = setup(t)
+  const { readTracker } = await import('../src/client/trackerData.ts')
+  const { parseRegistry } = await import('../src/data/care.ts')
+  const storage = legacy({ [keys.demoKey]: 'enabled', [keys.modeKey]: 'examples', [keys.exampleKey]: '{}' })
+  for (let i = 0; i < 2; i++) {
+    assert.deepEqual(await initialize(storage), [])
+    assert.equal(storage.length, 0)
+    assert.deepEqual(readTracker(), { projects: [], experiments: [], recent: [] })
+    assert.deepEqual(parseRegistry(stores.care.raw()), { racks: [], records: [] })
+    assert.deepEqual(load(true), { items: [], error: false })
+    assert.equal(records().size, 0)
+    for (const op of ['addExamples', 'addDemoProject']) {
+      const response = await fetch('/api/transo-experiment-tracker/data', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op }),
+      })
+      assert.equal(response.status, 400)
+    }
+    start()
+  }
+})
+
+test('migration removes identified designs from browser storage and ignores their files on rescan', async t => {
+  const { dir, start } = setup(t)
+  const { encodeDesign } = await import('../src/data/designFile.ts')
+  const [real] = initial(true)
+  const sample = { ...real, id: 'builtin-plate', name: 'Renamed' }
+  mkdirSync(join(dir, 'designs'), { recursive: true })
+  writeFileSync(join(dir, 'designs/renamed.plate'), encodeDesign(sample))
+  const storage = legacy({ [keys.designKey]: JSON.stringify([sample, real]) })
+  for (let i = 0; i < 2; i++) {
+    assert.deepEqual(await initialize(storage), [])
+    assert.deepEqual(JSON.parse(storage.getItem(keys.designKey)).map(d => d.id), [real.id])
+    assert.deepEqual(load(true).items.map(d => d.id), [real.id])
+    start()
+  }
+})
+
+test('desktop V1 data cannot restore the optical plate project after database recreation', async t => {
+  const { plateProject } = await import('../src/data/legacyExamples.ts')
+  const key = keys.projectPrefix() + plateProject
+  const [real] = initial(true)
+  const rows = {
+    [key]: JSON.stringify({ ...project, id: plateProject, code: 'JOGR', name: 'Renamed' }),
+    [keys.todoKey]: JSON.stringify([{ ...todo, id: '01336a0e-b8b2-4439-b4db-adce085795fe' }, todo]),
+    [keys.timerKey]: JSON.stringify([{ id: '3e09f3c8-5cd7-436f-a785-71c547a94a12' }]),
+    [keys.designKey]: JSON.stringify([{ ...real, id: '93738514-fb43-445b-9246-8c495614aaa2' }, real]),
+  }
+  for (const oldClient of [false, true]) {
+    setup(t)
+    const storage = legacy(rows)
+    if (oldClient) {
+      const response = await fetch('/api/transo-experiment-tracker/data', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ op: 'import', rows }),
+      })
+      assert.deepEqual((await response.json()).skipped, [])
+    }
+    assert.deepEqual(await initialize(storage), [])
+    assert.equal(storage.getItem(key), null)
+    assert.equal(records().has(key), false)
+    assert.deepEqual(JSON.parse(stores.todos.raw()).map(x => x.id), [todo.id])
+    assert.deepEqual(JSON.parse(stores.timers.raw()), [])
+    assert.deepEqual(load(true).items.map(d => d.id), [real.id])
+  }
 })

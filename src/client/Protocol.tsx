@@ -4,7 +4,7 @@ import {documentPath,documentPaths,planPath,sopPath} from '../data/experimentDoc
 import {request,type Library} from './templates/library.ts'
 import {useEffect,useState} from 'react'
 import {Button} from '@deepseek-ai/dsh-client-ui-primitives'
-import type {Experiment,Project} from './demo.ts'
+import type {Experiment,Project} from './projectModel.ts'
 import {basename,useDirectory,fileLabel} from './directory.ts'
 import css from './page.module.css'
 

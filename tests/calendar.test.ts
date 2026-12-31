@@ -12,7 +12,7 @@ import {
   projectPeriod,
   type Appointment,
 } from '../src/client/calendarModel.ts'
-import type { Project, Experiment } from '../src/client/demo.ts'
+import type { Project, Experiment } from '../src/client/projectModel.ts'
 
 const ownerId = localOwner.id
 const project = {

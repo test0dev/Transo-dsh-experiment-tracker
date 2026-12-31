@@ -10,4 +10,4 @@ export function followLabLanguage(locale: {
   subscribe(cb: () => void): () => void
 }): () => void
 
-export const TrackerProjects: import('react').Context<import('../demo.ts').Project[]>
+export const TrackerProjects: import('react').Context<import('../projectModel.ts').Project[]>

@@ -16,7 +16,7 @@ import { recordEdit, stepHistory, type DesignHistory } from './history.ts'
 import { Menu } from '@deepseek-ai/dsh-client-ui-primitives'
 import page from '../page.module.css'
 import { PlateSettings } from './PlateSettings.tsx'
-import { plateSample, plateSummary } from './model.ts'
+import { plateSummary } from './model.ts'
 import { Button, Input, Segments, Dialog, usePreviewSize } from './Controls.tsx'
 import { ModulePage } from '../ModulePage.tsx'
 import { useEffect, useRef, useState, useMemo } from 'react'
@@ -368,9 +368,6 @@ export function Designs({
               </small>
             </div>
             <div className={s.inline}>
-              <Button variant="outline" onClick={() => insert(plateSample(zh))}>
-                {t('＋ 孔板示例', '＋ Plate example')}
-              </Button>
               <Button variant="primary" onClick={() => start(filter === 'all' ? 'plate' : filter)}>
                 {t('＋ 新建设计', '＋ New design')}
               </Button>
@@ -439,7 +436,7 @@ export function Designs({
                       <span>
                         {d.updated
                           ? new Date(d.updated).toLocaleDateString(zh ? 'zh-CN' : 'en-US')
-                          : t('内置示例', 'Example')}
+                          : '—'}
                       </span>
                       {d.kind !== 'doc' && <span>{countMarks(d) + ' / ' + markerFreeSize(d)}</span>}
                     </small>
@@ -525,7 +522,6 @@ export function Designs({
                       (items.filter((x) => x.kind === creating).length + 1),
                   zh,
                   size,
-                  false,
                   family,
                 ),
                 code,

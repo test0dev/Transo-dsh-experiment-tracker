@@ -1,6 +1,6 @@
 import { preferences } from './preferences.ts'
 import { useState, useEffect, useSyncExternalStore } from 'react'
-import type { Experiment, Project } from './demo.ts'
+import type { Experiment, Project } from './projectModel.ts'
 import { Button, Dialog, Input } from './design/Controls.tsx'
 import { localOwner } from './members.ts'
 import { clockText, remaining, validEndpoint, type Timer } from './timerModel.ts'

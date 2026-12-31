@@ -1,3 +1,4 @@
+import { initial } from './designFixtures.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -8,7 +9,7 @@ import {
   numberDesigns,
   validCode,
 } from '../src/data/designCode.ts'
-import { initial, make } from '../src/client/design/model.ts'
+import { make } from '../src/client/design/model.ts'
 import { stepHistory } from '../src/client/design/history.ts'
 import { referenceDesign, resolveDesigns } from '../src/client/templates/designLink.ts'
 import { emptyBody } from '../src/data/protocol/model.ts'

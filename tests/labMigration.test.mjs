@@ -1,3 +1,4 @@
+import { initial } from './designFixtures.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
@@ -6,7 +7,6 @@ import { openLab, tempLab, call, callErr } from './labHelpers.mjs'
 import { trackerService } from '../src/host/service.js'
 import { repository } from '../src/host/repository.js'
 import { todoKey, timerKey, designKey, experimentPrefix } from '../src/data/keys.ts'
-import { initial } from '../src/client/design/model.ts'
 
 test('Lab import is all-or-nothing, retryable and independent of the source after restart', async (t) => {
   const host = tempLab()

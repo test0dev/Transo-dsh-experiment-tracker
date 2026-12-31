@@ -4,7 +4,7 @@ import {useMemo} from 'react'
 import type { Entry, Directory } from '../data/local.ts'
 export type { Entry, Directory } from '../data/local.ts'
 import {useEffect,useState} from 'react'
-import type {Experiment,Project} from './demo.ts'
+import type {Experiment,Project} from './projectModel.ts'
 
 import {parentOf} from './fileTree.ts'
 export {parentOf}
@@ -64,13 +64,8 @@ export function useDirectory(project:Project, experiment?:Experiment,revision?:n
     }
     const cached=local.get(project.path)
     if(cached){set(cached);return}
-    if(!project.path.startsWith('examples/')){set(undefined);fail('permission');return}
-    const slug=project.path.split('/').at(-1)!
-    fetch('/api/transo-experiment-tracker/example?project='+encodeURIComponent(slug),{signal:controller.signal})
-      .then(async r=>{if(!r.ok)throw Error(String(r.status));return await r.json() as Directory})
-      .then(value=>{if(!controller.signal.aborted)set(value)})
-      .catch(err=>{if(!controller.signal.aborted)fail(String(err).slice(0,90))})
-    return ()=>controller.abort()
+    set(undefined)
+    fail('permission')
   },[project.path,project.id,project.workspaceId,project.updated,links,experiment?.updated,version,revision])
   const directory=data
   const linkedFiles=useMemo(()=>{
@@ -83,5 +78,5 @@ export function useDirectory(project:Project, experiment?:Experiment,revision?:n
     }
     return [...files]
   },[directory,experiment])
-  return {linkedFiles,data:directory,failed:directory?'':failed,reload:()=>refresh(v=>v+1),example:project.path.startsWith('examples/')}
+  return {linkedFiles,data:directory,failed:directory?'':failed,reload:()=>refresh(v=>v+1)}
 }

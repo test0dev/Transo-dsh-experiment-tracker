@@ -1,5 +1,6 @@
 import type { Experiment, Project } from './projects.ts'
-import { designKey, isLegacyKey, timerKey, projectPrefix } from './keys.ts'
+import { legacyListKeys, legacyProjectKeys, cleanLegacyRow } from './legacyExamples.ts'
+import { demoKey, modeKey, exampleKey, designKey, isLegacyKey, timerKey, projectPrefix } from './keys.ts'
 
 const endpoint = '/api/transo-experiment-tracker/data'
 type Rows = Record<string, string>
@@ -24,7 +25,7 @@ async function request<T>(body?: { op: string; [key: string]: unknown }): Promis
       : { cache: 'no-store' },
   )
   // Older hosts return HTTP 400 with an empty object for an unknown operation.
-  if ((body?.op === 'addDemoProject' || body?.op === 'addExamples' || body?.op === 'createProject' || body?.op === 'deleteExperiment') && response.status === 400) {
+  if ((body?.op === 'createProject' || body?.op === 'deleteExperiment') && response.status === 400) {
     const error = await response.json().catch(() => null)
     if (error && typeof error === 'object' && !Array.isArray(error) && !Object.keys(error).length)
       throw Error('outdated-host')
@@ -57,6 +58,16 @@ function install(snapshot: Snapshot) {
 // A failed import never clears V1. Already committed keys take precedence on retry.
 export async function initialize(storage: Storage) {
   let snapshot = await request<Snapshot>({ op: 'snapshot' })
+  for (const key of [demoKey, modeKey, exampleKey]) {
+    if (storage.getItem(key) !== null) storage.removeItem(key)
+  }
+  for (const key of [...legacyListKeys, ...legacyProjectKeys]) {
+    const raw = storage.getItem(key)
+    if (raw === null) continue
+    const clean = cleanLegacyRow(key, raw)
+    if (clean === null) storage.removeItem(key)
+    else if (clean !== raw) storage.setItem(key, clean)
+  }
   const rows: Rows = {}
   const imported = new Set(snapshot.imported)
   for (let i = 0; i < storage.length; i++) {
@@ -97,16 +108,6 @@ export async function projectFile(project: string, path: string, signal: AbortSi
     body:JSON.stringify({op:'file',project,path})})
   if (!response.ok) throw Error('storage')
   return response.blob()
-}
-
-export async function addDemoProject() {
-  await queue
-  install(await request<Snapshot>({ op: 'addDemoProject' }))
-}
-
-export async function addExamples(designs: import('./design.ts').Design[]) {
-  await queue
-  install(await request<Snapshot>({ op: 'addExamples', rows: designs }))
 }
 
 export async function createProject(project: Project) {

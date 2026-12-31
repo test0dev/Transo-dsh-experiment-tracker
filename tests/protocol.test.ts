@@ -1,3 +1,4 @@
+import { initial } from './designFixtures.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync, existsSync } from 'node:fs'
@@ -5,7 +6,6 @@ import { entries, template, type Library } from '../src/client/templates/library
 import { markdownPreview, jsonPreview } from '../src/data/protocol/preview.ts'
 import { findHits, sections, emptyBody } from '../src/data/protocol/model.ts'
 import { safeBody } from '../src/data/protocol/validate.ts'
-import { initial } from '../src/client/design/model.ts'
 import { referenceDesign, resolveDesigns } from '../src/client/templates/designLink.ts'
 import { parsePreferences } from '../src/client/preferences.ts'
 
@@ -24,6 +24,7 @@ test('protocol catalog covers all methods, assets, records and JSON round trips'
   assert.equal(new Set(hits.map((h) => h.method.id)).size, 69)
   for (const hit of hits) {
     const b = template(hit)
+    assert.deepEqual(b.designs, [])
     for (const name of [hit.project.id, b.art])
       assert.ok(existsSync(new URL('illustrations/' + name + '.svg', root)))
     assert.equal(b.sections.length, 15)
@@ -106,17 +107,17 @@ test('protocol links use exact IDs, keep snapshots and never substitute unrelate
   assert.throws(() => safeBody({ ...b, designRef: { ...b.designRef!, designId: second.id } }))
 })
 
-test('unlinked templates use their own example or an isolated default', () => {
+test('unlinked templates have no automatic figures', () => {
   const b = emptyBody('New')
   const items = initial(true)
   items[0]!.name = 'Private design'
   const fallback = resolveDesigns(b, items, true)
   assert.equal(fallback.status, 'default')
-  assert.notEqual(fallback.figures[0]?.label, items[0]!.name)
+  assert.deepEqual(fallback.figures, [])
   const hit = library.catalog.flatMap((p) => findHits(p, '23225'))[0]!
   const builtin = template(hit, items)
   assert.equal(builtin.designRef, undefined)
-  assert.equal(resolveDesigns(builtin, items, true).status, 'embedded')
+  assert.deepEqual(resolveDesigns(builtin, items, true).figures, [])
   for (const item of items) safeBody({ ...b, designRef: referenceDesign(item.id, items) })
 })
 

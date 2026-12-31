@@ -252,7 +252,7 @@ export function Detail({
                 disabled={busy || library?.error}
                 onChange={(e) => choose(e.target.value)}
               >
-                <option value="">{t('默认示例', 'Default example')}</option>
+                <option value="">{t('未关联设计', 'No linked design')}</option>
                 {status === 'missing' && (
                   <option disabled value={id}>
                     {b.designRef?.snapshot

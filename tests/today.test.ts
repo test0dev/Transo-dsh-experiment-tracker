@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { dayBrief, durationHint, timerOnDay, timerEndsOn, focusWithTimers } from '../src/client/todayModel.ts'
 import { localOwner } from '../src/client/members.ts'
-import type { Experiment, Project } from '../src/client/demo.ts'
+import type { Experiment, Project } from '../src/client/projectModel.ts'
 import type { Timer } from '../src/client/timerModel.ts'
 
 const ownerId = localOwner.id

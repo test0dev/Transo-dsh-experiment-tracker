@@ -1,9 +1,8 @@
 import { buildSearch } from '../data/search.ts'
-import { careMode, stores } from '../data/storage.ts'
-import type { Project } from './demo.ts'
+import { stores } from '../data/storage.ts'
+import type { Project } from './projectModel.ts'
 import { ResponsibleField, ProjectField } from './LabReferenceFields.tsx'
 import { useRackDrag } from './useRackDrag.ts'
-import { careExamples, exampleKey, initialExampleMode } from './careExamples.ts'
 import { useState, useEffect } from 'react'
 import { Button, Dialog, Input, Segments } from './design/Controls.tsx'
 import {
@@ -25,13 +24,9 @@ import s from './care.module.css'
 
 type Tab = Kind | 'space'
 
-function load(key: string) {
+function load() {
   try {
-    const store = key === exampleKey ? stores.examples : stores.care
-    let raw = store.raw()
-    if (key === exampleKey && raw === null) {
-      raw = store.write(careExamples(), null)
-    }
+    const raw = stores.care.raw()
     return { raw, db: parseRegistry(raw) }
   } catch {
     return null
@@ -40,21 +35,12 @@ function load(key: string) {
 
 export function Care({ zh, projects, destination }: { destination?: import('../data/database.ts').SearchHit; zh: boolean; projects: Project[] }) {
   const t = (cn: string, en: string) => (zh ? cn : en)
-  const [examples, showExamples] = useState(() => {
-    if (destination) return false
-    try {
-      return initialExampleMode({getItem:key=>key===careKey?stores.care.raw():careMode.read()})
-    } catch {
-      return false
-    }
-  })
-  const key = examples ? exampleKey : careKey
-  const [snapshot, setSnapshot] = useState(() => load(key))
+  const [snapshot, setSnapshot] = useState(load)
   const record = snapshot?.db.records.find(r => r.id === destination?.id)
   const [tab, select] = useState<Tab>(destination?.entity === 'rack' ? 'space' : record?.kind ?? 'space')
   const [query, search] = useState(record?.code ?? '')
   const [rackFilter, filterRacks] = useState<Kind | 'all'>('all')
-  const [filter, setFilter] = useState(examples || record ? 'all' : 'active')
+  const [filter, setFilter] = useState(record ? 'all' : 'active')
   const [entry, edit] = useState<Entry>()
   const [rack, configure] = useState<Rack>()
   const { dragging, target, start, move, drop, endDrag, suppressClick } = useRackDrag()
@@ -76,53 +62,24 @@ export function Care({ zh, projects, destination }: { destination?: import('../d
     edit(undefined)
     configure(undefined)
     warn('')
-    setSnapshot(load(key))
+    setSnapshot(load())
   }
   useEffect(() => {
     function sync(e: StorageEvent) {
-      if ((e.key === key || e.key === null) && !entry && !rack) setSnapshot(load(key))
+      if ((e.key === careKey || e.key === null) && !entry && !rack) setSnapshot(load())
     }
     window.addEventListener('storage', sync)
     return () => window.removeEventListener('storage', sync)
-  }, [entry, rack, key])
-  const source = (
-    <Segments<'local' | 'examples'>
-      label={t('档案来源', 'Record source')}
-      value={examples ? 'examples' : 'local'}
-      options={[
-        { value: 'local', label: t('我的档案', 'My records') },
-        { value: 'examples', label: t('示例数据', 'Example data') },
-      ]}
-      onChange={(value) => {
-        const demo = value === 'examples'
-        endDrag()
-        warn('')
-        try {
-          careMode.write(value)
-        } catch {
-          /* Use session state when storage is unavailable. */
-        }
-        showExamples(demo)
-        setSnapshot(load(demo ? exampleKey : careKey))
-        search('')
-        filterRacks('all')
-        setFilter(demo ? 'all' : 'active')
-      }}
-    />
-  )
+  }, [entry, rack])
   if (!snapshot)
     return (
-      <>
-        {source}
-        <p role="alert">{t('无法读取本机档案，已停止写入', 'Local records unavailable. Writes blocked.')}</p>
-      </>
+      <p role="alert">{t('无法读取本机档案，已停止写入', 'Local records unavailable. Writes blocked.')}</p>
     )
   const { db, raw } = snapshot
   const visibleRacks = db.racks.filter((r) => rackFilter === 'all' || r.kind === rackFilter)
   async function commit(change: (db: Registry) => Registry) {
     try {
-      if (examples) stores.examples.write(change(db), raw)
-      else await stores.care.save(change(db), raw)
+      await stores.care.save(change(db), raw)
       if (rack && rackFilter !== 'all') filterRacks(rack.kind)
       close()
     } catch (e) {
@@ -197,11 +154,10 @@ export function Care({ zh, projects, destination }: { destination?: import('../d
             warn('')
             select(v)
             search('')
-            setFilter(examples ? 'all' : 'active')
+            setFilter('active')
           }}
         />
         <div className={page.actions}>
-          {source}
           <Button
             variant="primary"
             onClick={() =>

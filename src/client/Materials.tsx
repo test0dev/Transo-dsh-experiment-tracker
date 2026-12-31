@@ -1,6 +1,6 @@
 import {useState,type FormEvent} from 'react'
 import {Button,Input,Modal} from '@deepseek-ai/dsh-client-ui-primitives'
-import type {Allocation,Experiment,Material} from './demo.ts'
+import type {Allocation,Experiment,Material} from './projectModel.ts'
 import css from './page.module.css'
 
 type Props={

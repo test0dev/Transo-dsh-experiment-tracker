@@ -7,7 +7,7 @@ description: Transo 实验室管理入口。用户要在本机查询或维护项
 
 项目、实验、SOP 和设计可用业务编号或原始 ID 查询、更新和关联。按对象类型使用编号，查询失败时停止，不换 ID 重试。
 
-先调用 experiment_context 核对会话工作区、项目、操作人和支持的操作。根据需要使用 experiment_search、experiment_list、experiment_get 查询。示例数据和公共设计不能用来推断当前项目。独立设计若无明确项目归属，使用 experiment_create 保存到当前工作区 tmp/，不复制到公共库，不提权。其余未绑定或目标不一致的项目操作请用户确认项目或切换工作区。
+先调用 experiment_context 核对会话工作区、项目、操作人和支持的操作。根据需要使用 experiment_search、experiment_list、experiment_get 查询。公共设计不能用来推断当前项目。独立设计若无明确项目归属，使用 experiment_create 保存到当前工作区 tmp/，不复制到公共库，不提权。其余未绑定或目标不一致的项目操作请用户确认项目或切换工作区。
 
 创建、更新项目、实验和待办使用 experiment_create、experiment_update。实验日志使用 experiment_append_log。创建实验前一次询问缺失的项目、名称、目标、计划起止时间（本地时间精确到分钟）、预期交付和方案，不编造实测数据或结论。只需设计文件时直接使用 experiment-design，无需创建实验。
 在 experiment_create 的顶层传 entity="experiment"、projectId、title、start、end、goal（实验目标）、plan（方案正文）、deliverable（预期产出）。从用户已明确的目标、布局和交付要求整理正文，不重复询问。text 只是可选摘要。建档成功后沿用返回的实验 ID，补充资料用 experiment_update，禁止重建。关联设计另调 experiment_create，顶层传 entity="design"、experimentId、title 和 design。按要求写日志后，用 experiment_get 按实验编号核对时间、三项方案资料及日志。设计用 verified、file.experimentId、measuredCells 核验。不要用 Shell 生成或验证数据。工具报错立即停止并报告，保留现场，不重试、不另建副本。

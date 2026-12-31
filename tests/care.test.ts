@@ -1,7 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parsePreferences } from '../src/client/preferences.ts'
-import { careExamples, exampleKey, initialExampleMode, modeKey } from '../src/client/careExamples.ts'
 import {
   careKey,
   moveRecord,
@@ -57,80 +56,27 @@ test('moving and archiving release positions, restore keeps history and cannot d
   assert.equal(db.records[0]?.slot, 'B2')
 })
 
-test('examples have independent storage and never displace existing local records', () => {
-  const saved = new Map<string, string>()
-  const storage = { getItem: (key: string) => saved.get(key) ?? null }
-  assert.notEqual(exampleKey, careKey)
-  assert.equal(initialExampleMode(storage), true)
-  saved.set(careKey, JSON.stringify(db))
-  assert.equal(initialExampleMode(storage), false)
-  saved.set(modeKey, 'examples')
-  assert.equal(initialExampleMode(storage), true)
-  saved.clear()
-  saved.set(modeKey, 'local')
-  assert.equal(initialExampleMode(storage), false)
-})
-
-test('sample registry covers occupancy, unassigned records, archive and movement history', () => {
-  const now = Date.now()
-  const data = parseRegistry(JSON.stringify(careExamples(now)))
-  assert.deepEqual(
-    data.racks.map((r) => data.records.filter((i) => i.rack === r.id).length),
-    [12, 6, 0, 15, 2, 8],
-  )
-  for (const kind of ['animal', 'cell']) {
-    const rows = data.records.filter((i) => i.kind === kind)
-    assert.equal(rows.length, kind === 'animal' ? 24 : 32)
-    assert.equal(rows.filter((i) => i.archived).length, kind === 'animal' ? 3 : 4)
-    assert.equal(rows.filter((i) => !i.rack && !i.archived).length, 3)
-    assert.deepEqual(
-      new Set(rows.flatMap((i) => i.history.map((e) => e.action))),
-      new Set(['create', 'move', 'archive', 'restore', 'edit']),
-    )
-  }
-  const used = new Set()
-  for (const item of data.records) {
-    assert.ok(item.history.every((event, index) => event.time <= (item.history[index - 1]?.time ?? now)))
-    if (!item.rack) continue
-    assert.ok(!item.archived)
-    const rack = data.racks.find((r) => r.id === item.rack)!
-    assert.equal(rack.kind, item.kind)
-    assert.ok(slots(rack).includes(item.slot))
-    const loc = locationOf(data, item)
-    assert.ok(!used.has(loc))
-    used.add(loc)
-  }
-})
-
-test('empty racks do not hide the examples, but explicit local selection wins', () => {
-  const emptyRack = JSON.stringify({ racks: [rack], records: [] })
-  assert.equal(initialExampleMode({ getItem: (k) => (k === careKey ? emptyRack : null) }), true)
-  assert.equal(initialExampleMode({ getItem: (k) => (k === careKey ? emptyRack : 'local') }), false)
-})
-
 test('drag within a rack and between same-kind racks keeps occupancy and history consistent', () => {
-  const source = careExamples()
-  const item = source.records.find((i) => i.rack === 'a1' && i.slot === 'A1')!
+  const source = saveRack(db, { ...rack, id: 'a3', name: 'Room 2' })
+  const item = source.records[0]!
   const find = (data: typeof source) => data.records.find((i) => i.id === item.id)!
-  const moved = moveRecord(source, item, 'a1', 'A3')
+  const moved = moveRecord(source, item, 'r', 'A3')
   assert.equal(find(moved).slot, 'A3')
-  assert.ok(!moved.records.some((i) => i.rack === 'a1' && i.slot === 'A1'))
+  assert.ok(!moved.records.some((i) => i.rack === 'r' && i.slot === 'B2'))
   const other = moveRecord(moved, find(moved), 'a3', 'B2')
-  assert.equal(locationOf(other, find(other)), '西区 · 备用笼架 · B2')
+  assert.equal(locationOf(other, find(other)), 'Room 2 · B2')
   assert.equal(find(other).history.length, item.history.length + 2)
   assert.equal(find(other).history[0]?.action, 'move')
   assert.equal(other.records.length, source.records.length)
-  assert.equal(moveRecord(source, item, 'a1', 'A1'), source)
-  assert.throws(() => moveRecord(source, item, 'c1', 'A2'), /position/)
-  assert.throws(() => moveRecord(source, item, 'a2', 'A1'), /occupied/)
+  assert.equal(moveRecord(source, item, 'r', 'B2'), source)
+  assert.throws(() => moveRecord(source, item, 'missing', 'A2'), /position/)
   assert.throws(() => moveRecord(moved, item, 'a3', 'B1'), /conflict/)
-  assert.throws(() => moveRecord(source, source.records.find((i) => i.archived)!, 'a3', 'B1'), /conflict/)
 })
 
 test('person and project survive a rack move, archive and reload without changing older records', () => {
   assert.equal(parseRegistry(JSON.stringify(db)).records[0]?.project, undefined)
   const linked = saveEntry(db, { ...record, responsible: '陈一', project: 'P-123' })
-  const moved = moveRecord(linked, linked.records[0]!, 'r', 'A1')
+  const moved = moveRecord(linked, linked.records[0]!, 'r', 'B2')
   const archived = saveEntry(moved, { ...moved.records[0]!, archived: true })
   const item = parseRegistry(JSON.stringify(archived)).records[0]!
   assert.equal(item.responsible, '陈一')

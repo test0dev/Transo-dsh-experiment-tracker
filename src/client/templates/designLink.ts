@@ -1,5 +1,5 @@
 import type { Body, Drawing } from '../../data/protocol/model.ts'
-import { initial, type Design } from '../design/model.ts'
+import type { Design } from '../design/model.ts'
 
 type Reference = NonNullable<Body['designRef']>
 
@@ -9,22 +9,11 @@ export function referenceDesign(designId: string, designs: Design[], previous?: 
   return design ? { designId, revision, snapshot: structuredClone(design) } : { designId, revision }
 }
 
-// Defaults are illustrations, never an implicit link to the first user-created design.
 export function resolveDesigns(body: Body, designs: Design[], zh: boolean) {
   const ref = body.designRef
   if (!ref) {
     if (body.designs.length) return { figures: body.designs, status: 'embedded' as const }
-    const example = initial(zh).find((d) => d.kind === 'plate')!
-    const figures: Drawing[] = [
-      {
-        id: example.id,
-        label: example.name,
-        model: example,
-        rev: 1,
-        source: zh ? '默认示例 · 未关联设计库' : 'Example only · Not linked',
-      },
-    ]
-    return { figures, status: 'default' as const }
+    return { figures: [], status: 'default' as const }
   }
   const latest = designs.find((d) => d.id === ref.designId)
   const snapshot = ref.snapshot ?? latest

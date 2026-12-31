@@ -80,7 +80,7 @@ function bytes(n:number){
   return Number((n/1024**i).toFixed(1))+' '+['B','KB','MB','GB','TB'][i]
 }
 
-export function FilePreview({entry,project,zh,children,document,infoOpen}:{entry:Entry,infoOpen:boolean,project:string,zh:boolean,children?:React.ReactNode,document?:boolean}){
+export function FilePreview({entry,zh,children,document,infoOpen}:{entry:Entry,infoOpen:boolean,zh:boolean,children?:React.ReactNode,document?:boolean}){
   const t=(cn:string,en:string)=>zh?cn:en
   const [loaded,set]=useState<{entry:Entry,blob:Blob}>()
   const [digest,show]=useState<{entry:Entry,hash:string|null}>()
@@ -91,19 +91,14 @@ export function FilePreview({entry,project,zh,children,document,infoOpen}:{entry
     async function read(){
       let blob:Blob|undefined=entry.file
       if(!blob && entry.projectId)blob=await projectFile(entry.projectId,entry.path,signal)
-      if(!blob){
-        const params=new URLSearchParams({project,file:entry.path})
-        const response=await fetch('/api/transo-experiment-tracker/example?'+params,{signal})
-        if(!response.ok)throw Error()
-        blob=await response.blob()
-      }
+      if(!blob)throw Error()
       signal.throwIfAborted()
       if(blob.size!==entry.size)throw Error()
       set({entry,blob})
     }
     read().catch(()=>{if(!signal.aborted)fail(entry)})
     return ()=>controller.abort()
-  },[entry,project])
+  },[entry])
   useEffect(()=>{
     if(!infoOpen||loaded?.entry!==entry||digest?.entry===entry)return
     const controller=new AbortController()

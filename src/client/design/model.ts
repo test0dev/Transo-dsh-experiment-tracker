@@ -1,14 +1,11 @@
 import { wellReadings } from './readings.ts'
-import { numberDesigns } from '../../data/designCode.ts'
-import { colors, validScale, parseDesigns } from '../../data/designValidation.ts'
+import { validScale, parseDesigns } from '../../data/designValidation.ts'
 export { colors, sizes, newGel, validScale, validTemplate } from '../../data/designValidation.ts'
 import { stores } from '../../data/storage.ts'
 export { designKey as key } from '../../data/keys.ts'
 import type { Kind, Label, Well, Reading, GelFamily, Gel, Design } from '../../data/design.ts'
 export type { Kind, Label, Well, GelFamily, GelTemplate, Gel, Design } from '../../data/design.ts'
-import { kinds } from '../../data/design.ts'
 export { kinds } from '../../data/design.ts'
-import { make, defaults, withDemoReadings } from '../../data/designFactory.ts'
 export function colorInk(color: string) {
   const light =
     /^#[a-f0-9]{6}$/i.test(color) &&
@@ -128,25 +125,6 @@ export function sizeLabel(kind: Kind, r: number, c: number, zh: boolean) {
         : zh
           ? '文档'
           : 'Document'
-}
-export function initial(zh: boolean) {
-  const names = zh
-    ? ['四色分区示例', '条带标注示例', '分组矩阵示例', '影像交接示例']
-    : ['Color regions', 'Band annotations', 'Group matrix', 'Image handover']
-  const items = kinds.map((kind, i) => make(kind, names[i]!, zh, defaults[kind], true))
-  items.splice(
-    2,
-    0,
-    make('gel', zh ? '核酸片段示例' : 'Fragment annotations', zh, defaults.gel, true, 'nucleic'),
-  )
-  // Stable IDs let repeated example imports preserve edits and references.
-  return numberDesigns(
-    items.map((item) => ({
-      ...withDemoReadings(item, zh),
-      id: 'builtin-' + (item.gel?.family ?? item.kind),
-      updated: 0,
-    })),
-  )
 }
 export function rectangle(d: Design, a: number, b: number) {
   const out: number[] = []
@@ -269,54 +247,4 @@ export function plateFields(d: Design, zh: boolean) {
     p?.finalUL != null && (zh ? '每孔 ' : 'Per well ') + p.finalUL + ' μL',
     p?.extraPercent != null && (zh ? '余量 ' : 'Extra ') + p.extraPercent + '%',
   ].filter(Boolean)
-}
-
-export function plateSample(zh: boolean) {
-  const d = make('plate', zh ? '六色分区 · 孔板示例' : 'Six-color plate example', zh, 4)
-  d.plate = {
-    code: 'DEMO-096',
-    owner: zh ? '示例组' : 'Demo team',
-    date: '2026-12-18',
-    finalUL: 100,
-    extraPercent: 10,
-  }
-  d.notes = zh
-    ? '虚构数据，仅供预览。A2 和 B3 展示多条件，切换单孔标记查看独立编号。'
-    : 'Mock data only. A2 and B3 have multiple conditions. Switch to well labels for individual IDs.'
-  const names = zh
-    ? ['雾蓝', '青瓷', '琥珀', '莓紫', '珊瑚', '石墨']
-    : ['Mist', 'Jade', 'Amber', 'Berry', 'Coral', 'Graphite']
-  d.labels = [1, 0, 3, 2, 4, 7].map((k, i) => {
-    const unit = i < 3 ? 'μg/mL' : 'nM'
-    return withConcentration(
-      {
-        name: names[i]!,
-        color: colors[k]!,
-        note: (zh ? '示例色卡 ' : 'Demo swatch ') + String.fromCharCode(65 + i),
-        stock: 100,
-        stockUnit: unit,
-        additionUL: i + 1,
-      },
-      String(i + 1),
-      unit,
-    )
-  })
-  d.wells = {}
-  let seq = 0
-  for (let i = 0; i < 96; i++) {
-    const r = Math.floor(i / 12),
-      c = i % 12
-    if ((r + c) % 7 === 0) continue
-    const id = (Math.floor(c / 2) + Math.floor(r / 2)) % 6
-    d.marks[i] = id + 1
-    seq++
-    d.wells[i] = {
-      name: 'S' + String(seq).padStart(2, '0'),
-      color: d.labels[id]!.color,
-      note: (zh ? '色卡编号 ' : 'Swatch ') + cellName(d, i),
-      sampled: seq % 5 === 0,
-      extra: i === 1 || i === 14 ? [6] : [],
-    }
-  }
-  return withDemoReadings(d, zh)
 }

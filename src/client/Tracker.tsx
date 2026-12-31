@@ -22,7 +22,7 @@ import {localOwner,memberLabel} from './members.ts'
 import type {FileActions} from './fileActions.ts'
 import {useLayoutEffect,useState,useEffect,useMemo} from 'react'
 import {Button,Input} from '@deepseek-ai/dsh-client-ui-primitives'
-import {active,latest,match,stamp,date,today,calendarDay,currentResult,isClosed,type Experiment} from './demo.ts'
+import {active,latest,match,stamp,date,today,calendarDay,currentResult,isClosed,type Experiment} from './projectModel.ts'
 import {ExperimentStatus,experimentLabels} from './ExperimentStatus.tsx'
 import {Outcomes,StageEditor,StageTag,resultLabel,stageLabel,stageKeys} from './ProjectLifecycle.tsx'
 import {ProjectFiles} from './ProjectFiles.tsx'
@@ -157,21 +157,18 @@ export function Tracker({zh,actions,target:request,consumed,visible}:{visible?:b
     const completedOn=patch.status===undefined||patch.status===current.status
       ?current.completedOn:patch.status===3?localDate(new Date(time)):undefined
     const next={...current,...patch,completedOn,updated:time,events:[...current.events,{ownerId:localOwner.id,time,text}]}
-    if(!project?.path.startsWith('examples/')){
-      try{await commitExperiment(next)}catch(error){
-        if(error instanceof Error&&error.message==='document-conflict'){
-          notice(t('方案或 SOP 文件已在外部修改，请先备份并移开冲突文件。','Plan or SOP edited externally. Back up and move the conflicting file first.'))
-          return false
-        }
-        failStorage(true);return false
+    try{await commitExperiment(next)}catch(error){
+      if(error instanceof Error&&error.message==='document-conflict'){
+        notice(t('方案或 SOP 文件已在外部修改，请先备份并移开冲突文件。','Plan or SOP edited externally. Back up and move the conflicting file first.'))
+        return false
       }
-      failStorage(false)
+      failStorage(true);return false
     }
+    failStorage(false)
     setData(prev=>({...prev,experiments:prev.experiments.map(e=>e.id===next.id?next:e)}))
     return true
   }
   const title=t('实验项目','Projects')
-  const demoNotice=(project?[project]:projects).some(p=>p.path.startsWith('examples/'))&&<small>{t('公开图像 · 模拟记录 · 模拟进度刷新后重置','Public images · simulated records · resets on reload')}</small>
   const results=(list:Experiment[],search:string)=>list.map(e=>
     <button key={e.id} className={css.result} onClick={()=>open(e,search)}>
       <span><strong>{e.name}</strong>　<ExperimentStatus status={e.status} labels={labels}/>
@@ -255,7 +252,7 @@ export function Tracker({zh,actions,target:request,consumed,visible}:{visible?:b
       }}/>
       case 'tools': return <Timers {...moduleProps} selected={destination?.id}/>
       case 'resources':
-      case 'settings': return <LabWorkspace onExamples={()=>{setData(previous=>readTracker(previous));refresh(v=>v+1)}} destination={destination} projects={projects} zh={zh} settings={module==='settings'} onView={view=>setCalendar(c=>({...c,view}))}/>
+      case 'settings': return <LabWorkspace destination={destination} projects={projects} zh={zh} settings={module==='settings'} onView={view=>setCalendar(c=>({...c,view}))}/>
     }
   }
   return <div className={css.shell}>
@@ -273,17 +270,15 @@ export function Tracker({zh,actions,target:request,consumed,visible}:{visible?:b
           <Button size="sm" onClick={()=>navigate()}>{title}</Button> /
           {current?<><Button size="sm" onClick={()=>navigate(pid)}>{project.name}</Button> / {current.code??eid}</>:project.name}
         </nav>
-        {demoNotice}
       </div>}
       {deletionNotice&&<div role="status" className={css.deletionNotice}>{deletionNotice} <Button size="sm" onClick={()=>notice('')}>{t('关闭','Dismiss')}</Button></div>}
       {!current&&<>
         <header className={project?css.projectHeader:css.header}>
           <div>
             <div className={css.titleLine}><h1>{project?.name||t('我的项目','My projects')}</h1>{result&&<StageTag stage={result.stage} zh={zh}/>}</div>
-            {!project&&demoNotice}
           </div>
           {project&&<div className={css.projectActions}>
-            {!project.path.startsWith('examples/')&&<QuoteResource zh={zh} kind={t('项目','Project')} entity="project" id={project.id} name={project.name} code={project.code}/>}
+            <QuoteResource zh={zh} kind={t('项目','Project')} entity="project" id={project.id} name={project.name} code={project.code}/>
             {project.workspaceId&&<Button size="sm" variant="outline" onClick={async()=>{
               warnWorkspace(false)
               try{await actions.openWorkspace(project.workspaceId!)}catch{warnWorkspace(true)}
@@ -356,7 +351,7 @@ export function Tracker({zh,actions,target:request,consumed,visible}:{visible?:b
             <option value="">{t('全部状态','All statuses')}</option>
             {labels.map((x,i)=><option key={i} value={i}>{x}</option>)}
           </select>
-          {result&&!isClosed(result.stage)&&!project.path.startsWith('examples/')&&
+          {result&&!isClosed(result.stage)&&
             <CreateExperiment key={project.id} project={project} zh={zh} onCreated={experiment=>{
               setQuery('');setFilter('')
               setData(previous=>readTracker(previous))

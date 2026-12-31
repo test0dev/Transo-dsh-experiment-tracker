@@ -1,7 +1,7 @@
 import { recordSummary } from './RecordMarkdown.tsx'
 import { useLayoutEffect, useRef } from 'react'
 import { Button } from './design/Controls.tsx'
-import { currentResult, type Project, type Experiment } from './demo.ts'
+import { currentResult, type Project, type Experiment } from './projectModel.ts'
 import { StageTag, resultLabel } from './ProjectLifecycle.tsx'
 import { ExperimentStatus, experimentLabels } from './ExperimentStatus.tsx'
 import {

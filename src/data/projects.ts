@@ -22,7 +22,7 @@ export type Project = Owned & {
   name: string
   /** 项目在本机的目录路径。 */
   path: string
-  /** DSH 工作区的稳定标识，旧项目和示例项目可为空。 */
+  /** DSH 工作区的稳定标识，旧项目可为空。 */
   workspaceId?: string
   /** 业务成员姓名，不用于授予访问权限。 */
   memberNames?: string[]

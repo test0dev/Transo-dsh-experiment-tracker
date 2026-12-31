@@ -2,9 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { loadProjects, saveProject } from '../src/client/projectStore.ts'
 import { localOwner } from '../src/client/members.ts'
-import type { Project } from '../src/client/demo.ts'
+import type { Project } from '../src/client/projectModel.ts'
 
-test('reload restores local projects and assignments but refreshes demo timeline', () => {
+test('reload restores local projects and assignments', () => {
   const values = new Map<string, string>()
   const storage = {
     get length() {
@@ -28,8 +28,8 @@ test('reload restores local projects and assignments but refreshes demo timeline
   const local = { ...project, id: 'other', name: 'B', path: '/test', responsible: '李一' }
   saveProject(storage, local)
   saveProject(storage, { ...project, responsible: '林二', updated: 10 })
-  assert.deepEqual(loadProjects(storage, [project]), [{ ...project, responsible: '林二' }, local])
+  assert.deepEqual(loadProjects(storage), [local, { ...project, responsible: '林二', updated: 10 }])
   saveProject(storage, { ...local, responsible: '林二' })
-  assert.equal(loadProjects(storage, [project]).length, 2)
-  assert.equal(loadProjects(storage, [project])[1]?.responsible, '林二')
+  assert.equal(loadProjects(storage).length, 2)
+  assert.equal(loadProjects(storage)[0]?.responsible, '林二')
 })

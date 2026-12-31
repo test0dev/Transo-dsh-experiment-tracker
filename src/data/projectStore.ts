@@ -4,11 +4,9 @@ import { localOwner } from './identity.ts'
 import { projectPrefix } from './keys.ts'
 const prefix = projectPrefix()
 
-// Demo timelines are relative to today. Only persist their assigned person.
 export function projectRow(project: Project) {
   if (!canUseLocal(project, localOwner.id, 'write')) throw Error('Forbidden')
-  const value = project.path.startsWith('examples/') ? { responsible: project.responsible } : project
-  return { key: prefix + project.id, raw: JSON.stringify(value) }
+  return { key: prefix + project.id, raw: JSON.stringify(project) }
 }
 
 // V1 adapter for compatibility with existing callers.
@@ -17,26 +15,24 @@ export function saveProject(storage: Storage, project: Project) {
   storage.setItem(key, raw)
 }
 
-export function loadProjects(storage: Storage, defaults: Project[]) {
+export function loadProjects(storage: Storage) {
   const rows = new Map<string, string>()
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i)
     if (key?.startsWith(prefix)) rows.set(key, storage.getItem(key) ?? 'null')
   }
-  return restoreProjects(rows, defaults)
+  return restoreProjects(rows)
 }
 
-export function restoreProjects(rows: Map<string, string>, defaults: Project[]) {
-  const projects = new Map(defaults.map((p) => [p.id, p]))
+export function restoreProjects(rows: Map<string, string>) {
+  const projects: Project[] = []
   for (const [key, raw] of rows) {
     if (!key?.startsWith(prefix)) continue
     const id = key.slice(prefix.length)
     try {
       const p = JSON.parse(raw)
       if (!p || (p.responsible !== undefined && typeof p.responsible !== 'string')) continue
-      const existing = projects.get(id)
-      if (existing) projects.set(id, { ...existing, responsible: p.responsible })
-      else if (
+      if (
         p.id === id &&
         p.ownerId === localOwner.id &&
         typeof p.name === 'string' &&
@@ -60,10 +56,10 @@ export function restoreProjects(rows: Map<string, string>, defaults: Project[]) 
             r.evidence.every((s) => typeof s === 'string'),
         )
       )
-        projects.set(id, { ...p, updated: Number.isFinite(p.updated) ? p.updated : p.history.at(-1).time })
+        projects.push({ ...p, updated: Number.isFinite(p.updated) ? p.updated : p.history.at(-1).time })
     } catch {
       /* Ignore an unreadable record without hiding other projects. */
     }
   }
-  return [...projects.values()]
+  return projects
 }

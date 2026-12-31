@@ -152,19 +152,3 @@ test('material location defaults apply to new lots only and stock is searchable 
     await cleanup()
   }
 })
-
-test('inventory demo resolves both batch positions in the shared tree and avoids duplicate imports', async () => {
-  const { inventoryExample } = await import('../examples/inventory.mjs')
-  const { ctx, cleanup } = tempLab()
-  try {
-    const run = (command, params) => call(ctx, command, params)
-    const { material, batches } = await inventoryExample(run)
-    assert.match(material.locationText, /A01$/)
-    assert.deepEqual(batches.map(b => b.locationText.slice(-3)).sort(), ['A01', 'A02'])
-    assert.equal((await run('storage.tree')).tree[0].occupied, 2)
-    await assert.rejects(inventoryExample(run), /已存在/)
-    assert.equal((await run('doctor')).ok, true)
-  } finally {
-    cleanup()
-  }
-})

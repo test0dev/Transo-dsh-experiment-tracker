@@ -1,8 +1,8 @@
-import { protocolCodeAllocator } from '../data/designCode.ts'
+import { cleanLegacyRow } from '../data/legacyExamples.ts'
 import { safeBody } from '../data/protocol/validate.ts'
 import { managedPath, outputs, syncDocuments, syncProjectDocument } from './experimentFiles.js'
 import { designSnapshot, writeDesigns, reservedDesignCodes, inspectDesigns } from './designFiles.js'
-import { projectCode, nextExperimentCode, protocolCodes } from './trackerCodes.js'
+import { projectCode, nextExperimentCode } from './trackerCodes.js'
 import { isDeepStrictEqual } from 'node:util'
 import { isClosed, sopLocked } from '../data/projects.ts'
 import * as keys from '../data/keys.ts'
@@ -38,15 +38,7 @@ export function decode(key, raw) {
   const value = JSON.parse(raw)
   if (key === keys.timerKey && Array.isArray(value) && value.every(isTimer)) return value
   if (key.startsWith(keys.projectPrefix()) && key.length > keys.projectPrefix().length) {
-    // Examples only persist the assigned person, never their rolling timeline.
-    if (
-      value &&
-      !Array.isArray(value) &&
-      typeof value === 'object' &&
-      Object.keys(value).every((k) => k === 'responsible' && typeof value[k] === 'string')
-    )
-      return value
-    return restoreProjects(new Map([[key, raw]]), [])[0]
+    return restoreProjects(new Map([[key, raw]]))[0]
   }
   if (
     key.startsWith(keys.experimentPrefix) &&
@@ -126,13 +118,13 @@ export function repository(open, registry) {
       .prepare('SELECT key FROM tracker_imports')
       .all()
       .map((r) => r.key)
-  function write(rows, importing = false, expected, examples = false) {
+  function write(rows, importing = false, expected) {
     const db = open()
     const undo = [],
       cleanup = []
     const links = new Map()
     function checkAdded(projectId, files, previous = []) {
-      if (importing || examples) return
+      if (importing) return
       for (const path of files) {
         if (!managedPath(path) || previous.includes(path)) continue
         if (!links.has(projectId)) links.set(projectId, new Set())
@@ -160,7 +152,13 @@ export function repository(open, registry) {
         }
         let body, data, documents
         try {
-          data = decode(key, raw)
+          // An older client may still submit its unfiltered browser snapshot.
+          const input = importing ? cleanLegacyRow(key, raw) : raw
+          if (importing && input === null && typeof raw === 'string') {
+            mark.run(key)
+            continue
+          }
+          data = decode(key, input)
           if (!data) throw Error()
           if (key.startsWith(keys.projectPrefix()) && data.id) {
             const existing = JSON.parse(get.get(key)?.body ?? 'null')
@@ -180,24 +178,10 @@ export function repository(open, registry) {
             if (!existing || existing.start !== data.start || existing.end !== data.end) {
               if (!validRange({ start: data.start, end: data.end, allDay: false })) throw Error('schedule')
             }
-            if (examples && data.sop) {
-              const { id, revision, body } = data.sop
-              if (!db.prepare('SELECT 1 FROM templates WHERE id=?').get(id)) {
-                const codes = protocolCodes(db)
-                if (!body.code || codes.includes(body.code)) body.code = protocolCodeAllocator(codes)()
-                db.prepare('INSERT INTO templates(id,revision,body,updated) VALUES(?,?,?,?)').run(
-                  id,
-                  revision,
-                  JSON.stringify(body),
-                  data.updated,
-                )
-              }
-            }
             const code = existing?.code ?? nextExperimentCode(db, project.code)
-            if (examples && data.code !== code) throw Error('conflict')
             data.code = code
             if (!importing && project.workspaceId) documents = { project, existing }
-            if (!importing && !examples && data.status === 3) data.progress = 100
+            if (!importing && data.status === 3) data.progress = 100
             checkAdded(project.id, data.files, existing?.files)
           }
           // Tools may create a todo before the first browser session migrates V1.
@@ -236,7 +220,7 @@ export function repository(open, registry) {
         }
         if (documents) syncDocuments(documents.project, registry?.(), data, documents.existing, undo, cleanup)
         if (key === keys.designKey)
-          body = writeDesigns(db, registry?.(), data, undo, cleanup, expected, examples)
+          body = writeDesigns(db, registry?.(), data, undo, cleanup, expected)
         else insert.run(key, body)
         if (importing) mark.run(key)
         saved[key] = body

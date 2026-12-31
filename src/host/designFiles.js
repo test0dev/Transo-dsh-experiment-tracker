@@ -1,3 +1,4 @@
+import { legacyDesign } from '../data/legacyExamples.ts'
 import { isDeepStrictEqual } from 'node:util'
 import {
   existsSync,
@@ -14,7 +15,6 @@ import { basename, dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { designKey, projectPrefix, experimentPrefix } from '../data/keys.ts'
 import { readDesign, encodeDesign, isDesignFile } from '../data/designFile.ts'
-import { numberDesigns } from '../data/designCode.ts'
 import { parseDesigns } from '../data/designValidation.ts'
 
 const maxBytes = 16 * 1024 * 1024
@@ -118,6 +118,7 @@ export function inspectDesigns(db, registry) {
     .map((row) => [row.code, row.id]))
   const byId = new Map(previous.map((d) => [d.id, d]))
   const roots = folders(db, registry)
+  const ignored = new Set()
   const found = new Map(),
     issues = []
   for (const { dir, file, relative } of roots.values()) {
@@ -144,6 +145,10 @@ export function inspectDesigns(db, registry) {
         const d = doc
           ? { ...doc.doc, rows: 0, cols: 0, marks: [], rowNames: [], colNames: [], id: doc.id, notes: text }
           : readDesign(text, name)
+        if (legacyDesign(d)) {
+          ignored.add(d.id)
+          continue
+        }
         if (retired.has(d.code) && retired.get(d.code) !== d.id) throw Error('duplicate-code')
         const old = byId.get(d.id)
         if (found.has(d.id)) {
@@ -162,7 +167,7 @@ export function inspectDesigns(db, registry) {
       }
     }
   }
-  const missing = previous.filter((d) => !found.get(d.id))
+  const missing = previous.filter((d) => !ignored.has(d.id) && !found.get(d.id))
   for (const d of missing) issues.push(d.file.path)
   const items = previous.map((d) => found.get(d.id)).filter(Boolean)
   for (const [id, d] of found) if (d && !byId.has(id)) items.push(d)
@@ -231,7 +236,7 @@ function storeIndex(db, items, missing) {
 }
 
 // File replacements participate in the caller's SQLite transaction. Keep originals until commit.
-export function writeDesigns(db, registry, designs, undo, cleanup, expected, appendOnly = false) {
+export function writeDesigns(db, registry, designs, undo, cleanup, expected) {
   const { roots, items, missing, legacy, index } = inspectDesigns(db, registry)
   const prior = new Map(items.map((d) => [d.id, d]))
   if (
@@ -243,13 +248,6 @@ export function writeDesigns(db, registry, designs, undo, cleanup, expected, app
   if (legacy && expected !== undefined) conflict()
   const reserved = new Map(reservedDesignCodes(db).map((d) => [d.code, d.id]))
   for (const d of items) reserved.set(d.code, d.id)
-  if (appendOnly) {
-    // Rebinding a project can rediscover its files inside this transaction.
-    // Keep all current files byte-for-byte, including any edits since the backup.
-    designs = designs.filter((d) => !prior.has(d.id))
-    if (new Set(items.map((d) => d.code)).size !== items.length) conflict()
-    numberDesigns(designs, reserved.keys())
-  }
   const next = new Map()
   for (const input of designs) {
     const d = { ...input }

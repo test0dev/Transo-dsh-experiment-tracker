@@ -9,7 +9,7 @@ import {sopLocked,sopSnapshot} from '../data/projects.ts'
 import {Protocol,usePersonalSops} from './Protocol.tsx'
 import {useState, type FormEvent} from 'react'
 import {Button, Input, Modal} from '@deepseek-ai/dsh-client-ui-primitives'
-import {stamp, type Project, type Experiment, type Picture} from './demo.ts'
+import {stamp, type Project, type Experiment, type Picture} from './projectModel.ts'
 import {ExperimentStatus} from './ExperimentStatus.tsx'
 import {ProjectFiles} from './ProjectFiles.tsx'
 import {useDirectory} from './directory.ts'
@@ -48,7 +48,7 @@ function FilePicker({project,files,t}:{project:Project,files:string[],t:Translat
 const field=(form:FormData,key:string)=>String(form.get(key)??'').trim()
 
 export function Detail({openSop,timers,onDeleted,current:e,change,labels,t,target,project,zh,actions,beforeEdit}:Props){
-  // Search results use the section numbers shared with demo.match.
+  // Search results use the section numbers shared with match.
   const sections=[1,2,0,3,4]
   const [tab,setTab]=useState(sections.indexOf(target.section))
   const query=target.search.toLowerCase()
@@ -100,10 +100,8 @@ export function Detail({openSop,timers,onDeleted,current:e,change,labels,t,targe
     }else if(editor==='note'){
       if(!draft.text.trim()&&!draft.pictures.length)return warn(t('请填写内容或添加图片','Enter text or attach an image'))
       let pictures=draft.pictures
-      if(!project.path.startsWith('examples/')){
-        try{pictures=await Promise.all(pictures.map(storePicture))}
-        catch{return warn(t('图片保存失败，请检查格式和大小（每张上限 16 MB）','Image upload failed (16 MB limit)'))}
-      }
+      try{pictures=await Promise.all(pictures.map(storePicture))}
+      catch{return warn(t('图片保存失败，请检查格式和大小（每张上限 16 MB）','Image upload failed (16 MB limit)'))}
       const entry={...draft,pictures,ownerId:localOwner.id,time:Date.now()}
       if(!await change({logs:[entry,...e.logs]},t('追加日志','Log added')))return warn(t('保存失败，请重试','Could not save. Please retry.'))
       if(pictures!==draft.pictures)draft.pictures.forEach(pic=>URL.revokeObjectURL(pic.src))
@@ -145,9 +143,9 @@ export function Detail({openSop,timers,onDeleted,current:e,change,labels,t,targe
       </div>
       <div className={css.completion}>
         <progress aria-label={t('实验进度','Progress')} value={e.progress} max={100}/><strong>{e.progress}%</strong>
-        {!project.path.startsWith('examples/')&&<QuoteResource zh={zh} kind={t('实验','Experiment')} entity="experiment" id={e.id} name={e.name} code={e.code}/>}
+        <QuoteResource zh={zh} kind={t('实验','Experiment')} entity="experiment" id={e.id} name={e.name} code={e.code}/>
         <Button size="sm" variant="outline" onClick={()=>edit('progress')}>{titles.progress}</Button>
-        {e.code&&!project.path.startsWith('examples/')&&<DeleteExperiment workspace={!!project.workspaceId} experiment={e} zh={zh}
+        {e.code&&<DeleteExperiment workspace={!!project.workspaceId} experiment={e} zh={zh}
           onDeleted={result=>{drafts.delete(e.id);onDeleted(result)}}/>}
       </div>
     </header>

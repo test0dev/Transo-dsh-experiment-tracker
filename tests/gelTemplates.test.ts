@@ -24,7 +24,8 @@ import { recordEdit, stepHistory } from '../src/client/design/history.ts'
 
 for (const family of ['protein', 'nucleic'] as const) {
   test(family + ' template imports by value and isolates snapshots across edits, undo and redo', () => {
-    const d = make('gel', 'sample', true, 1, true, family)
+    const d = make('gel', 'sample', true, 1, family)
+    d.marks[2] = 1
     const item = builtins(family)[1]!
     d.gel!.kb = family === 'nucleic'
     d.gel!.guides = [0, 9]
@@ -54,7 +55,7 @@ for (const family of ['protein', 'nucleic'] as const) {
     assert.deepEqual(stepHistory(undo.stack, undo, true)!.design, next)
   })
   test(family + ' variable length scale and custom styling survive storage and unit display', () => {
-    const d = make('gel', 'sample', true, 1, false, family)
+    const d = make('gel', 'sample', true, 1, family)
     d.gel!.kb = family === 'nucleic'
     const item = builtins(family)[1]!
     const next = { ...d, ...applyTemplate(d, item) }
@@ -105,7 +106,7 @@ test('reference catalog preserves distinct variants, colors and bright bands on 
   assert.equal(bands.length, 120)
   assert.equal(bands.filter((b) => b.highlight).length, 18)
   for (const x of all) {
-    const result = applyTemplate(make('gel', 'test', true, 0, false, x.family), x)
+    const result = applyTemplate(make('gel', 'test', true, 0, x.family), x)
     assert.deepEqual(result.gel?.template, x)
     assert.deepEqual(
       result.gel?.scale,
@@ -116,7 +117,7 @@ test('reference catalog preserves distinct variants, colors and bright bands on 
 
 for (const family of ['protein', 'nucleic'] as const) {
   test(family + ' lane imports protect sample columns, carry metadata and survive reload', () => {
-    const d = make('gel', 'test', true, 0, false, family)
+    const d = make('gel', 'test', true, 0, family)
     const [first, second] = builtins(family)
     d.marks[0] = 1
     d.colNames[0] = 'Sample'
@@ -153,7 +154,7 @@ for (const family of ['protein', 'nucleic'] as const) {
 
 for (const family of ['protein', 'nucleic'] as const) {
   test(family + ' reference insertion keeps readings in the original lane and at their scale value', () => {
-    const d = make('gel', 'mock', true, 1, false, family)
+    const d = make('gel', 'mock', true, 1, family)
     const values = [{ metric: 'Mock', value: 0, unit: 'AU' }]
     d.readings = { [2 * d.cols + 1]: values }
     const next = { ...d, ...applyTemplate(d, builtins(family)[0]!, 1) }

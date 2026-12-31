@@ -1,3 +1,4 @@
+import { initial } from './designFixtures.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -15,7 +16,7 @@ import {
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { designCsv } from '../src/client/design/designCsv.ts'
-import { initial, moveMarks, erase, patchWells, assign } from '../src/client/design/model.ts'
+import { moveMarks, erase, patchWells, assign } from '../src/client/design/model.ts'
 import { readDesign, encodeDesign } from '../src/data/designFile.ts'
 import { designKey, projectPrefix, experimentPrefix } from '../src/data/keys.ts'
 import { protocolRoute } from '../src/host/protocols.js'

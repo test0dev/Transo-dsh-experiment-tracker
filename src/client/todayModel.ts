@@ -4,7 +4,7 @@ import { stores } from '../data/storage.ts'
 export { todoKey } from '../data/keys.ts'
 import type { Todo, BriefItem } from '../data/planning.ts'
 export type { Todo, BriefItem } from '../data/planning.ts'
-import type { Experiment, Project } from './demo.ts'
+import type { Experiment, Project } from './projectModel.ts'
 import {
   localTime,
   localDate,

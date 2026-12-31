@@ -31,7 +31,6 @@ export const stores = {
   templates: jsonStore<Entities['templates'][]>(keys.templateKey),
   preferences: jsonStore<Entities['preferences']>(keys.preferencesKey),
   care: jsonStore<Registry>(keys.careKey),
-  examples: jsonStore<Registry>(keys.exampleKey),
   holidays: (year: number) => jsonStore<Entities['holidays']>(keys.holidayKey(year)),
 }
 
@@ -42,7 +41,5 @@ function textStore<T extends string>(key: string) {
     write: (value: T) => localStorage.setItem(key, value),
   }
 }
-export const demoMode = textStore<'enabled' | 'disabled'>(keys.demoKey)
-export const careMode = textStore<'examples' | 'local'>(keys.modeKey)
 export const previewSize = (gallery: 'designs' | 'templates') =>
   textStore<'small' | 'medium' | 'large'>(keys.previewKey(gallery))

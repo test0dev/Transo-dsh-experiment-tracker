@@ -35,5 +35,5 @@ export type { Design, Gel, GelTemplate, GelFamily, Kind as DesignKind, Label, We
 export type { Preferences, Directory, Entry as FileEntry, Holiday } from './local.ts'
 export type * as Lab from './lab.ts'
 export * as keys from './keys.ts'
-export { stores, careMode, previewSize } from './storage.ts'
+export { stores, previewSize } from './storage.ts'
 export { loadProjects, saveProject } from './projectStore.ts'

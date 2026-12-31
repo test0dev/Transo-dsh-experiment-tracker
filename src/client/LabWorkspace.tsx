@@ -1,9 +1,6 @@
-import { addDemoProject } from '../data/database.ts'
-import { demoMode } from '../data/storage.ts'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
 import { DataMaintenance } from './DataMaintenance.tsx'
 import { stores } from '../data/storage.ts'
-import type { Project } from './demo.ts'
+import type { Project } from './projectModel.ts'
 import { LabPage, TrackerProjects } from './vendor/lab.js'
 import { useState } from 'react'
 import { Segments, Input, usePreviewSize } from './design/Controls.tsx'
@@ -12,7 +9,7 @@ import { preferences, type Preferences } from './preferences.ts'
 import s from './labWorkspace.module.css'
 
 type Resource = 'samples' | 'equipment' | 'materials'
-type Category = 'general' | 'reference' | 'fields' | 'data' | 'examples'
+type Category = 'general' | 'reference' | 'fields' | 'data'
 type ViewChange = (view: Preferences['view']) => void
 
 export function LabWorkspace({
@@ -21,14 +18,12 @@ export function LabWorkspace({
   settings,
   destination,
   onView,
-  onExamples,
 }: {
   zh: boolean
   projects: Project[]
   destination?: import('../data/database.ts').SearchHit
   settings: boolean
   onView: ViewChange
-  onExamples: () => void
 }) {
   const t = (cn: string, en: string) => (zh ? cn : en)
   const initial: Resource = destination?.entity === 'equipment' ? 'equipment'
@@ -43,7 +38,6 @@ export function LabWorkspace({
     ['reference', t('人员与项目', 'People & projects')],
     ['fields', t('自定义字段', 'Custom fields')],
     ['data', t('数据维护', 'Data tools')],
-    ['examples', t('示例数据', 'Example data')],
   ] as const
   return (
     <TrackerProjects.Provider value={projects}>
@@ -67,8 +61,6 @@ export function LabWorkspace({
                 <PreferencesPanel zh={zh} onView={onView} />
               ) : category === 'data' ? (
                 <DataMaintenance zh={zh} />
-              ) : category === 'examples' ? (
-                <ExampleData zh={zh} onAdded={onExamples} />
               ) : (
                 <LabPage labTab="settings" labCategory={category} />
               )}
@@ -206,41 +198,5 @@ function PreferencesPanel({ zh, onView }: { zh: boolean; onView: ViewChange }) {
         )}
       </small>
     </div>
-  )
-}
-
-function ExampleData({ zh, onAdded }: { zh: boolean; onAdded: () => void }) {
-  const t = (cn: string, en: string) => (zh ? cn : en)
-  const [busy, setBusy] = useState(false)
-  const [message, report] = useState('')
-  async function add() {
-    setBusy(true)
-    report('')
-    try {
-      await addDemoProject()
-      demoMode.write('disabled')
-      onAdded()
-      report(t('示例数据已就绪。', 'Example data is ready.'))
-    } catch (err) {
-      const reason = err instanceof Error ? err.message : ''
-      report(reason === 'outdated-host'
-        ? t('请重启 Transo 后再试。', 'Restart Transo and try again.')
-        : ['workspace', 'conflict', 'duplicate-code'].includes(reason)
-          ? t('请检查原工作区是否可用，或项目编号是否冲突。', 'Check the original workspace and project codes.')
-          : t('添加失败，请检查本地备份。', 'Could not add examples. Check the local backup.'))
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <section className={s.prefs}>
-      <h2>{t('示例数据', 'Example data')}</h2>
-      <small>{t('添加一个乳清蛋白质检演示项目，并绑定本机工作区。个人日历会显示实验排期。', 'Add one whey protein QC demo with its own workspace and calendar.')}</small>
-      <div>
-        {t('仅补充缺失记录，保留已有修改。不会导入旧版示例。', 'Keep existing records and edits. Legacy examples are excluded.')}
-        <Button disabled={busy} onClick={add}>{busy ? t('添加中…', 'Adding…') : t('添加示例数据', 'Add example data')}</Button>
-      </div>
-      {message && <small role="status">{message}</small>}
-    </section>
   )
 }

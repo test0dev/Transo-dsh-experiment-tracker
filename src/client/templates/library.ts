@@ -1,6 +1,5 @@
-import { initial, type Design } from '../design/model.ts'
+import type { Design } from '../design/model.ts'
 import { referenceDesign } from './designLink.ts'
-import { preset } from '../../data/protocol/sample.ts'
 import type { Body, Project, Hit } from '../../data/protocol/model.ts'
 import {
   emptyBody,
@@ -99,17 +98,6 @@ export async function request<T>(payload?: unknown, signal?: AbortSignal): Promi
 }
 
 export function template({ project: p, method: m, source }: Hit, designs: Design[] = []): Body {
-  const examples = initial(true)
-  const plate = examples.find((d) => d.kind === 'plate')
-  const gel = examples.find((d) => d.gel?.family === 'protein')
-  const dna = examples.find((d) => d.gel?.family === 'nucleic')
-  const flow = examples.find((d) => d.kind === 'flow')
-  const drawing = (
-    { plate: m.id.endsWith('03') ? undefined : plate, gel, dna, flow } as Record<
-      string,
-      Design | undefined
-    >
-  )[p.sample]
   const refs = source
     ? [source, ...m.refs.filter((r) => r.id !== source.id && r.type !== source.type)]
     : m.refs
@@ -129,25 +117,7 @@ export function template({ project: p, method: m, source }: Hit, designs: Design
   b.method = method
   b.refs = refs
   const tag = source ? ' · ' + [source.vendor, source.sku].filter(Boolean).join(' ') : ''
-  const mapping = preset(m.id)
-  const notes = mapping
-    ? ''
-    : drawing
-      ? drawing.kind === 'plate'
-        ? '孔位坐标与分组名称在设计图中对应。颜色只用于区分分组。'
-        : drawing.kind === 'flow'
-          ? '分组矩阵记录行列标签。封面散点图仅用于识别项目。'
-          : '泳道索引、标注和刻度保存在设计图中。条带为布局示意，不代表实测结果。'
-      : '记录样本编号、分组依据与文件之间的对应关系，可附设计图。'
-  if (drawing) {
-    drawing.id = 'sample-' + m.id
-    drawing.updated = 0
-    b.designs = [
-      { id: drawing.id, rev: 1, model: drawing, label: drawing.name, source: '实验管理 · 设计库示例' },
-    ]
-  }
-  if (mapping)
-    b.designs = [{ id: 'sample-' + m.id, rev: 1, label: mapping.name, mapping, source: '设计库示例' }]
+  const notes = '记录样本编号、分组依据与文件之间的对应关系，可附设计图。'
   b.sections = [
     [p.id, m.id, p.domain, method, m.en].join(' · ') +
       tag +

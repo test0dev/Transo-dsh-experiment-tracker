@@ -1,13 +1,12 @@
+import { initial, plateSample } from './designFixtures.ts'
 import { test } from 'node:test'
 import { wellReadings, readingSeries, cellReading, readingColor } from '../src/client/design/readings.ts'
 import { notesText } from '../src/client/design/notes.ts'
 import assert from 'node:assert/strict'
 import {
-  plateSample,
   plateGrid,
   wellsInBox,
   plateSummary,
-  initial,
   kinds,
   make,
   sizes,
@@ -85,7 +84,7 @@ test('gel presets have independent scales and unit switching preserves bp values
 test('all gel grids leave reference rails outside editable cells', () => {
   for (const family of ['protein', 'nucleic'] as const)
     for (const n of sizes.gel.keys()) {
-      const d = make('gel', 'Demo', false, n, false, family)
+      const d = make('gel', 'Demo', false, n, family)
       assert.equal(d.gel?.family, family)
       for (const [w, h] of [
         [750, 380],
@@ -98,7 +97,8 @@ test('all gel grids leave reference rails outside editable cells', () => {
     }
 })
 test('old gel opens without dropping the original marks, no automatic write', () => {
-  const old = make('gel', 'old', true, 0, true)
+  const old = make('gel', 'old', true, 0)
+  old.marks[1] = 1
   delete old.gel
   const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
   Object.defineProperty(globalThis, 'localStorage', {
@@ -315,7 +315,7 @@ test('gel scales round-trip in the displayed unit and reject incomplete values',
 })
 test('gel marquee excludes reference rails and selects lane centers', () => {
   for (const family of ['protein', 'nucleic'] as const) {
-    const d = make('gel', '', true, 2, false, family)
+    const d = make('gel', '', true, 2, family)
     const grid = { ...gelGeometry(d, 800, 450, false), offset: 0 }
     assert.deepEqual(wellsInBox(d, grid, home, { left: 0, top: 0, width: grid.left, height: 450 }), [])
     assert.deepEqual(

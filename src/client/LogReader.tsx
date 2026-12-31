@@ -1,7 +1,7 @@
 import { logSummary } from './logSummary.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Modal } from '@deepseek-ai/dsh-client-ui-primitives'
-import {type Entry,type Experiment,type Picture} from './demo.ts'
+import {type Entry,type Experiment,type Picture} from './projectModel.ts'
 import css from './page.module.css'
 
 export function LogBody({entry,preview=false}:{entry:Entry,preview?:boolean}){

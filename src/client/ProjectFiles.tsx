@@ -13,7 +13,7 @@ import {resultLabel} from './ProjectLifecycle.tsx'
 
 import {useState,useRef,useEffect,useMemo} from 'react'
 import {Button,Input,Tooltip,IconInfoOutlineRegular,IconFolderOpenOutlineRegular,IconRefreshOutlineRegular,IconFolderCloseRegular,IconChevronRightOutlineRegular} from '@deepseek-ai/dsh-client-ui-primitives'
-import {active,currentResult,type Experiment,type Project} from './demo.ts'
+import {active,currentResult,type Experiment,type Project} from './projectModel.ts'
 import {basename,parentOf,remember,selectedDirectory,useDirectory,type Directory,type Entry} from './directory.ts'
 import css from './files.module.css'
 
@@ -66,7 +66,7 @@ export function ProjectFiles({project,revision,initial,onSelect,zh,rows,actions,
   project:Project,initial?:string,onSelect:(path:string)=>void,zh:boolean,rows:Experiment[]
 }){
   const t=(cn:string,en:string)=>zh?cn:en
-  const {data:directory,failed,reload,example,linkedFiles}=useDirectory(project,experiment,revision)
+  const {data:directory,failed,reload,linkedFiles}=useDirectory(project,experiment,revision)
   const documents=useMemo(()=>experiment?experimentDocuments(experiment,zh):[],[experiment,zh])
   const documentFile=documents.find(doc=>documentPath(experiment?.code,doc.path)===initial)
   const body=documentFile?.path===sopPath?experiment?.sop?.body:undefined
@@ -173,7 +173,7 @@ export function ProjectFiles({project,revision,initial,onSelect,zh,rows,actions,
         <div className={css.bar}><h2>{heading}</h2>
           <div className={css.fileActions}>
             <FileAction label={t('打开文件夹','Open folder')} onClick={openFolder}><IconFolderOpenOutlineRegular size={17}/></FileAction>
-            {(example||project.workspaceId)&&<FileAction label={t('刷新文件列表','Refresh file list')} onClick={reload}><IconRefreshOutlineRegular size={17}/></FileAction>}
+            {project.workspaceId&&<FileAction label={t('刷新文件列表','Refresh file list')} onClick={reload}><IconRefreshOutlineRegular size={17}/></FileAction>}
           </div>
         </div>
         <div className={css.search}><Input type="search" placeholder={t('搜索文件或文件夹','Find files or folders')} value={term} onChange={e=>search(e.target.value)}/></div>
@@ -204,7 +204,7 @@ export function ProjectFiles({project,revision,initial,onSelect,zh,rows,actions,
             <Button size="sm" onClick={()=>save(file?.file??new Blob([documentFile.text],{type:'text/markdown;charset=utf-8'}),documentFile.name,'md')}>{t('下载','Download')}</Button>
             <Button size="sm" variant="outline" onClick={()=>select('')}>{t('关闭','Close')}</Button>
           </div>
-          {file?<FilePreview infoOpen={infoOpen} key={initial} entry={file} project={basename(project.path)} zh={zh} document={!file.divergent}>
+          {file?<FilePreview infoOpen={infoOpen} key={initial} entry={file} zh={zh} document={!file.divergent}>
             {!file.divergent&&<DesignFigures figures={figures} zh={zh}/>}
           </FilePreview>:<div className={css.body} key={initial}><RecordMarkdown text={documentFile.text} zh={zh}/>
             <DesignFigures figures={figures} zh={zh}/>
@@ -219,7 +219,7 @@ export function ProjectFiles({project,revision,initial,onSelect,zh,rows,actions,
           <Button size="sm" onClick={()=>copy(root+'/'+initial)}>{t('复制路径','Copy path')}</Button>
           <Button size="sm" variant="outline" onClick={()=>select('')}>{t('关闭','Close')}</Button>
         </div>
-        {file?<FilePreview infoOpen={infoOpen} key={initial} entry={file} project={basename(project.path)} zh={zh}/>:
+        {file?<FilePreview infoOpen={infoOpen} key={initial} entry={file} zh={zh}/>:
           failed?t('请重新读取项目目录以访问此文件。','Reload the project directory to access this file.'):t('未找到文件','File not found')}
         </>}
       </aside>:experiment?<article className={css.overview}>

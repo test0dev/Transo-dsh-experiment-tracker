@@ -16,7 +16,7 @@ import { Button, Input, Segments, Dialog } from './design/Controls.tsx'
 import { localOwner, memberLabel } from './members.ts'
 import { openProject } from './recordStatus.ts'
 import { stageLabel } from './ProjectLifecycle.tsx'
-import type { Project, Experiment, Stage } from './demo.ts'
+import type { Project, Experiment, Stage } from './projectModel.ts'
 import {
   calendarPriority,
   localDate,

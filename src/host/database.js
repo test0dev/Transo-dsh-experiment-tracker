@@ -1,3 +1,4 @@
+import { removeLegacyExamples } from './legacyExamples.js'
 import { databaseName } from '../data/keys.ts'
 import { migrateTrackerCodes } from './trackerCodes.js'
 import { DatabaseSync } from 'node:sqlite'
@@ -87,6 +88,7 @@ export function database(file = join(trackerDirectory, databaseName)) {
       `)
       migrateCodes(connection)
       migrateTrackerCodes(connection)
+      removeLegacyExamples(connection)
       db = connection
       return db
     } catch (error) {
